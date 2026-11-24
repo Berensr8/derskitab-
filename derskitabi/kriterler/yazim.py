@@ -58,6 +58,8 @@ BLOK_MIN_KELIME = 6
 # demektir. Bir blokta bu kadar kelimede görülürse blok "PDF okuma sorunu" sayılır.
 DUSMUS_HARF_ESIGI = 3
 _MATEMATIK = re.compile(r"(?:arc)?(?:sin|cos|tan|cot|sec|csc|log|ln|lim)[a-zθαβ]{0,2}", re.I)
+# 1-3 küçük harf + en az 2 büyük harf (+ isteğe bağlı kesmeli ek): mRNA, tRNA'nın, siRNA, pH (K50)
+_KUCUK_ONEKLI_KISALTMA = re.compile(r"[a-zçğıöşü]{1,3}[A-ZÇĞİÖŞÜ]{1,}(?:'[^\W\d_]*)?$")
 KALIN_UNLULER = set("aıouâû")
 UNLULER = set("aeıioöuüâîû")
 _SORU_UYUMU = {"a": "ı", "ı": "ı", "â": "ı", "e": "i", "i": "i", "î": "i",
@@ -193,6 +195,8 @@ def _atlanma_sebebi(metin: str, m: re.Match, ilk: bool, son: bool) -> str | None
         return "kısaltma / ölçü birimi"
     if kelime.isupper() and len(kelime) <= 5:
         return "büyük harfli kısaltma"
+    if _KUCUK_ONEKLI_KISALTMA.match(sade):  # K50: K45'te mRNA/tRNA/rRNA 33 yanlış alarm (33/33 hata değil)
+        return "küçük harf önekli kısaltma (mRNA, tRNA, pH)"
     if "'" in sade and sade.split("'")[0][:1].isupper():
         return "özel isim + ek"
     if kelime[0].isupper() and not BUYUK_HARF_DENETIMI:
@@ -421,6 +425,43 @@ _RE_BIR_TAKIM = re.compile(
 )
 _RE_BIRIM_GR = re.compile(r"\b(\d+(?:[.,]\d+)?)\s+(gr)\b(?![a-zA-ZçğıöşüÇĞİÖŞÜ.])", re.I)
 _RE_YANLIS_KELIME = re.compile(r"\b(coğrafik)\b", re.I)
+_AYLAR = "Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık"
+_RE_AY_YIL = re.compile(rf"(?<![\w-])({_AYLAR})\s?[-–]\s?((?:1[5-9]|20)\d{{2}})(?![\d-])")
+
+
+_DEVLET_BAS = ("Devleti", "İmparatorluğu", "Hanlığı", "Beyliği", "Krallığı", "Kağanlığı", "Sultanlığı",
+               "Cumhuriyeti")
+_RE_DEVLET = re.compile(
+    rf"(?<![\w])((?:[A-ZÇĞİÖŞÜ][\wçğıöşüâîû]+ )+(?:{'|'.join(_DEVLET_BAS)}))"
+    r"(?:([’'])(?:[a-zçğıöşü]+)|(n[ıiuü]n|n[ae]|n[ıiuü]|nd[ae](?:n|ki)?|yl[ae]))(?![\wçğıöşü’'])")
+DEVLET_EN_AZ_KESMELI = 5
+
+
+def devlet_adi_kesme_denetimi(bloklar: list[Blok], kitap_bloklari: list[Blok] | None = None) -> list[Tespit]:
+    """K50: Çok kelimeli devlet adına gelen ekin kesmeyle ayrılmaması ('Avrupa Hun Devletiyle' → 'Devleti'yle').
+    Kesme modülü 'devlet' cins ad olduğu için (TDK kurum istisnası) bunları atlıyor. Yalnız kitap bu adları
+    tutarlı biçimde kesmeyle yazıyorsa (en az 5 kesmeli ve kesmesizlerin en az 3 katı) kesmesizler işaretlenir:
+    tespit hem TDK'ya hem kitabın kendi yazımına aykırıdır. Alıntıdakiler (Gençliğe Hitabe: 'Türk Cumhuriyetini')
+    alıntı ayırmasıyla düşük önceliğe iner."""
+    kesmeli = kesmesiz = 0
+    for b in kitap_bloklari or bloklar:
+        for m in _RE_DEVLET.finditer(b.metin):
+            if m.group(2):
+                kesmeli += 1
+            else:
+                kesmesiz += 1
+    if kesmeli < DEVLET_EN_AZ_KESMELI or kesmeli < 3 * kesmesiz:
+        return []
+    tespitler = []
+    for b in bloklar:
+        for m in _RE_DEVLET.finditer(b.metin):
+            if m.group(3):
+                parca = m.group(0)
+                tespitler.append(_tespit(
+                    b, "devlet_adi_kesme", 0.75, parca,
+                    f"Devlet adına gelen ek kesmeyle ayrılır ('{m.group(1)}’{m.group(3)}' olmalı, TDK); kitap bu "
+                    f"adları {kesmeli} kez kesmeyle yazıyor."))
+    return tespitler
 
 
 def iki_nokta_bosluk_denetimi(bloklar: list[Blok], kitap_bloklari: list[Blok] | None = None) -> list[Tespit]:
@@ -657,6 +698,14 @@ def kural_denetimi(blok: Blok) -> list[Tespit]:
                 f"Ek, boşluk ve açılış tırnağıyla yazılmış ('{m.group(1)}’{m.group(2)}' olmalı)."
             ))
 
+        # K50: ay adı ile yıl arasına kısa çizgi konmaz ('Kasım-2013' → 'Kasım 2013'); ay aralığı
+        # ('Kasım-Aralık') ve yıl aralığı ('2013-2014') etkilenmez.
+        for m in _RE_AY_YIL.finditer(metin):
+            tespitler.append(_tespit(
+                blok, "ay_yil_cizgi", 0.75, m.group(0),
+                f"Ay adı ile yıl arasına kısa çizgi konmaz ('{m.group(1)} {m.group(2)}' olmalı, TDK)."
+            ))
+
     if blok.tur != "paragraf" or _aralikli_mi(metin):
         return tespitler
 
@@ -773,6 +822,7 @@ def analiz_et(bloklar: list[Blok], denetciler: tuple[Denetci, Denetci] | None = 
 
     kural_tespitleri += nispet_i_denetimi(bloklar, kitap_bloklari)
     kural_tespitleri += iki_nokta_bosluk_denetimi(bloklar, kitap_bloklari)
+    kural_tespitleri += devlet_adi_kesme_denetimi(bloklar, kitap_bloklari)
 
     kitap_kelimeleri = kitap_kelime_sayilari(kitap_bloklari or bloklar)
     terimler = kitaba_ozel_terimler({tr_kucuk(t.metin_parcasi) for t in kelime_tespitleri},

@@ -3,7 +3,8 @@
 import unittest
 
 from derskitabi.kriterler.alinti import (ALINTI_NOTU, DUSUK_GUVEN, ad_gibi_mi, alinti_bloklari,
-                                         alintilari_isaretle, eski_dil_mi, imza_mi, replik_bloklari)
+                                         alintilari_isaretle, dizgi_harfi_mi, eski_dil_mi, imza_mi,
+                                         replik_bloklari, resmi_metin, tirnakli_mi)
 from derskitabi.model import Blok, Tespit
 
 SIIR = "Ah bu türküler köy türküleri Karanlık kuyularda açılmış çiçekler gibi Kiminin reyhasından geçilmez"
@@ -199,6 +200,38 @@ class IsaretlemeTesti(unittest.TestCase):
         self.assertTrue(eski_dil_mi(b1, sahte_arac))
         self.assertFalse(eski_dil_mi(b2, sahte_arac))  # modern şapkalı kelimeler alıntı sayılmaz (K41-ek)
         self.assertFalse(eski_dil_mi(b3, sahte_arac))
+
+
+class TirnakliAlintiTesti(unittest.TestCase):
+    """K50: baştan sona tırnak içindeki paragraf alıntıdır; dizgi kazası alıntıda da iner(mez)."""
+
+    def test_tirnakli_paragraf(self):
+        uzun = ("“[Suriye valisi iken] Görevden alınmayı kabullenemeyen ve yeni valiyi tanımayan Muâviye ile Hz. Ali "
+                "arasında savaş çıktı ve Hz. Ali şehid edildi (661).”")
+        self.assertTrue(tirnakli_mi(blok(1, (0, 0, 1, 1), uzun)))
+        self.assertTrue(tirnakli_mi(blok(1, (0, 0, 1, 1), uzun + " (1998).")))
+        self.assertFalse(tirnakli_mi(blok(1, (0, 0, 1, 1), "“Tarih bilimdir.”")))  # kısa
+        self.assertFalse(tirnakli_mi(blok(1, (0, 0, 1, 1), "Hz. Ali " + uzun[1:])))  # tırnakla başlamıyor
+
+    def test_dizgi_kazasi_alintida_inmez(self):
+        gecerli = {"ırgatları"}
+        arac = (lambda k: k in gecerli, lambda k: k in gecerli)
+        self.assertTrue(dizgi_harfi_mi("lrgatları", arac))
+        self.assertFalse(dizgi_harfi_mi("kırallığı", arac))
+        t = [Tespit(1, 2, (0, 0, 1, 1), "yazim", "a", 0.75, alt_tur="morfoloji", metin_parcasi="lrgatları"),
+             Tespit(1, 2, (0, 0, 1, 1), "yazim", "b", 0.75, alt_tur="morfoloji", metin_parcasi="kırallığı")]
+        sonuc = alintilari_isaretle(t, {(1, 2): "tırnak içinde alıntı"}, arac)
+        self.assertEqual([x.guven_skoru for x in sonuc], [0.75, DUSUK_GUVEN])
+        self.assertIn("tırnak içinde, kaynaktan aktarılan metin", sonuc[1].aciklama)
+
+
+class ResmiMetinTesti(unittest.TestCase):
+    def test_kitap_basindaki_hitabe_sayfasi(self):
+        b = [Blok(5, 1, (0, 0, 1, 1), "GENÇLİĞE HİTABE", None, "kisa"),
+             Blok(5, 2, (0, 0, 1, 1), "Ey Türk gençliği! Birinci vazifen, Türk istiklalini, Türk Cumhuriyetini...", None, "paragraf")]
+        self.assertEqual(resmi_metin(b), "Gençliğe Hitabe")
+        ders = [Blok(117, 1, (0, 0, 1, 1), "Ey Türk gençliği! Birinci vazifen ... metnini inceleyiniz.", "117", "paragraf")]
+        self.assertIsNone(resmi_metin(ders))  # ders içi sayfa bütünüyle alıntı sayılmaz
 
 
 if __name__ == "__main__":

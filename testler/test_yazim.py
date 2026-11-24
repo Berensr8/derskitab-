@@ -351,6 +351,14 @@ class K44DokuzKuralTesti(unittest.TestCase):
         self.assertEqual([x for x in kural_denetimi(blok("Ona ‘canım’ de dedi. Bu 1953’te oldu."))
                           if x.alt_tur == "kesme_bosluk"], [])
 
+    def test_k50_ay_yil_cizgi(self):
+        t = kural_denetimi(blok("Kasım-2013 Taş ocağı. Afet sonrası Aralık - 2015 görüntüsü."))
+        self.assertEqual([(x.alt_tur, x.metin_parcasi, x.guven_skoru) for x in t if x.alt_tur == "ay_yil_cizgi"],
+                         [("ay_yil_cizgi", "Kasım-2013", 0.75), ("ay_yil_cizgi", "Aralık - 2015", 0.75)])
+        # Ay aralığı, yıl aralığı ve doğru yazım yakalanmaz
+        self.assertEqual([x for x in kural_denetimi(blok("Kasım-Aralık aylarında, 2013-2014 yıllarında, Kasım 2013'te."))
+                          if x.alt_tur == "ay_yil_cizgi"], [])
+
     def test_6_yonerge_soru_isareti(self):
         t = kural_denetimi(blok("Bu duruma örnek veriniz? Sebebini açıklayınız?"))
         self.assertEqual([(x.alt_tur, x.metin_parcasi, x.guven_skoru) for x in t],
@@ -378,6 +386,18 @@ class K44DokuzKuralTesti(unittest.TestCase):
         self.assertEqual([(x.alt_tur, x.metin_parcasi, x.guven_skoru) for x in t],
                          [("yanlis_kelime", "coğrafik", 0.75), ("yanlis_kelime", "Coğrafik", 0.75)])
         self.assertEqual(kural_denetimi(blok("Uygun coğrafi koşullarda coğrafya önemlidir.")), [])
+
+
+class DevletAdiKesmeTesti(unittest.TestCase):
+    def test_kitap_kesmeli_yaziyorsa_kesmesiz_isaretlenir(self):
+        from derskitabi.kriterler.yazim import devlet_adi_kesme_denetimi
+        kesmeli = [blok("Osmanlı Devleti’nin, Roma İmparatorluğu’na, Hun Devleti’yle, Uygur Kağanlığı’nda, "
+                        "Türkiye Cumhuriyeti’nin")]
+        hedef = blok("Avrupa Hun Devletiyle ilgili metni ve Osmanlı Devleti kuruldu cümlesini okuyunuz.")
+        t = devlet_adi_kesme_denetimi([hedef], kesmeli + [hedef])
+        self.assertEqual([(x.alt_tur, x.metin_parcasi) for x in t], [("devlet_adi_kesme", "Avrupa Hun Devletiyle")])
+        # Kitap kesmeyi tutarlı kullanmıyorsa işaretlenmez
+        self.assertEqual(devlet_adi_kesme_denetimi([hedef], [hedef]), [])
 
 
 if __name__ == "__main__":

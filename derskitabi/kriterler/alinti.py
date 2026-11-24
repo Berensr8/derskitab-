@@ -15,6 +15,9 @@ Bir blok iki yoldan alıntı sayılır:
      ("KARAGÖZ — …", "HARPAGON: …") ya da konuşma çizgisiyle başlayan ("— Neler sorarlar?") en az
      3 blok varsa bunlar alıntıdır (konuşmacılı biçimde en az 2 farklı konuşmacı, biri tekrar konuşuyor,
      söz küçük harf içeriyor: içindekiler satırları — "OKUMA: ŞİİR" — ve tanım listeleri — "ADH: …" — elenir).
+  4. Tırnaklı paragraf (K50): paragraf baştan sona tırnak içinde ve en az 12 kelime (Tarih kitaplarında
+     kaynak metin alıntısı, altında "Yazar, yıl, s. N"). Alıntıda da hata sayılan dizgi kazası
+     ('lrgatları': ı yerine l) düşük önceliğe inmez.
 v3 (K29): imzalı alıntı sayfanın başına kadar çıkıyorsa önceki sayfaların sonundan aynı yazı tipiyle
 devam eder (roman ve hikâye parçaları sayfalarca sürer; imza son sayfadadır). İmza metinle aynı puntoda olabilir, daha kalın yazılmış ve "Yazar, Eser" biçimindeyse
 ("Necip Fazıl Kısakürek, Çile" yarı kalın, şiir normal) — altında alıntının yazı tipinde devam eden
@@ -317,6 +320,52 @@ def onceki_sayfalara_uzat(bolge: list[Blok], sayfalar: dict, bicimler: dict) -> 
     return ek
 
 
+TIRNAK_EN_AZ_KELIME = 12
+TIRNAK_ACAN = "“\"‘'«"
+TIRNAK_KAPAYAN = "”\"’'»"
+TIRNAK_SEBEBI = "tırnak içinde alıntı"
+_SON_EKLER = re.compile(r"[\s.,;:…)]*(?:\(\d{3,4}\))?[\s.]*$")
+
+
+def tirnakli_mi(b: Blok) -> bool:
+    """K50: Paragraf baştan sona tırnak içinde mi (Tarih kitaplarında kaynak metin alıntısı: “… şehid edildi
+    (661).” ve altında 'Yiğit, 2007, s. 54.')? Sondaki nokta ve parantezli yıl atlanır; en az
+    TIRNAK_EN_AZ_KELIME kelime (kısa tırnaklı ifadeler — terim, slogan — alıntı sayılmaz)."""
+    m = _SON_EKLER.sub("", " ".join(b.metin.split()))
+    return (len(m) > 1 and m[0] in TIRNAK_ACAN and m[-1] in TIRNAK_KAPAYAN
+            and len(m.split()) >= TIRNAK_EN_AZ_KELIME)
+
+
+def dizgi_harfi_mi(kelime: str, denetciler) -> bool:
+    """K50: Alıntıda da hata sayılan dizgi kazası: 'l' / 'I' / '1' harfi 'ı' ya da 'i' yerine dizilmiş
+    ('lrgatları' → 'ırgatları'). Tek bir harf değiştirince kelime iki araca göre de geçerli oluyorsa True."""
+    for i, c in enumerate(kelime):
+        if c in "lI1":
+            for yeni in "ıi":
+                aday = kelime[:i] + yeni + kelime[i + 1:]
+                if all(yazim._gecerli(d, aday) for d in denetciler):
+                    return True
+    return False
+
+
+_RESMI_METINLER = {"Gençliğe Hitabe": ("ey türk gençliği", "birinci vazifen"),
+                   "İstiklal Marşı": ("korkma, sönmez bu şafaklarda", "sönmeden yurdumun üstünde tüten")}
+RESMI_SAYFA_EN_FAZLA = 10  # bu sayfalar her MEB kitabının başında; ders içinde bu metinleri işleyen sayfalar hariç
+
+
+def resmi_metin(sayfa_bloklari: list[Blok]) -> str | None:
+    """Sayfa kitabın başındaki İstiklal Marşı ya da Gençliğe Hitabe sayfası mı? (Mehmet Âkif'in ve Atatürk'ün
+    metinleri; özgün yazımları korunur.) Metnin kendisinden ayırt edici bir ifade geçmeli; yalnız ilk
+    RESMI_SAYFA_EN_FAZLA sayfa (ders içinde bu metinleri anlatan sayfaların bütünü alıntı sayılmasın)."""
+    if not sayfa_bloklari or sayfa_bloklari[0].sayfa_no > RESMI_SAYFA_EN_FAZLA:
+        return None
+    metin = yazim.tr_kucuk(" ".join(" ".join(b.metin.split()) for b in sayfa_bloklari))
+    for ad, ifadeler in _RESMI_METINLER.items():
+        if any(i in metin for i in ifadeler):
+            return ad
+    return None
+
+
 def alinti_bloklari(bloklar: list[Blok], bicimler: dict, denetciler=None) -> dict:
     """{(sayfa_no, blok_no): sebep} — sebep imzanın metni ya da "eski dil"."""
     denetciler = denetciler or yazim.varsayilan_denetciler()
@@ -341,27 +390,39 @@ def alinti_bloklari(bloklar: list[Blok], bicimler: dict, denetciler=None) -> dic
                     sonuc[(x.sayfa_no, x.blok_no)] = b.metin.strip()
         for anahtar, sebep in replik_bloklari(sayfa_bloklari).items():
             sonuc.setdefault(anahtar, sebep)
+        resmi = resmi_metin(sayfa_bloklari)
+        if resmi:  # K50: her MEB kitabının başındaki İstiklal Marşı / Gençliğe Hitabe sayfası bütünüyle alıntıdır
+            for b in sayfa_bloklari:
+                sonuc.setdefault((b.sayfa_no, b.blok_no), resmi)
         for b in sayfa_bloklari:
             if (b.sayfa_no, b.blok_no) not in sonuc and b.tur in ("paragraf", "kisa") and eski_dil_mi(b, denetciler):
                 sonuc[(b.sayfa_no, b.blok_no)] = "eski dil"
+            elif (b.sayfa_no, b.blok_no) not in sonuc and b.tur == "paragraf" and tirnakli_mi(b):
+                sonuc[(b.sayfa_no, b.blok_no)] = TIRNAK_SEBEBI
     return sonuc
 
 
-KESME_TURLERI = {"ozel_ad_kesme", "kisaltma_kesme", "sayi_kesme", "gereksiz_kesme"}
+KESME_TURLERI = {"ozel_ad_kesme", "kisaltma_kesme", "sayi_kesme", "gereksiz_kesme", "devlet_adi_kesme"}
 
 
-def alintilari_isaretle(tespitler: list[Tespit], alintilar: dict) -> list[Tespit]:
+def alintilari_isaretle(tespitler: list[Tespit], alintilar: dict, denetciler=None) -> list[Tespit]:
     """Alıntı bloklarındaki kelime tespitleri düşük önceliğe iner (silinmez); TDK kurallarına
-    dokunulmaz (noktalama boşluğu gibi dizgi hataları alıntıda da kitabın hatasıdır)."""
+    dokunulmaz (noktalama boşluğu gibi dizgi hataları alıntıda da kitabın hatasıdır). Dizgi kazası gibi görünen
+    kelime ('lrgatları') de alıntıda inmez (K50)."""
     sonuc = []
     for t in tespitler:
         sebep = alintilar.get((t.sayfa_no, t.blok_no))
         if sebep is None:
             sonuc.append(t)
             continue
+        if t.alt_tur == "morfoloji" and t.metin_parcasi and dizgi_harfi_mi(
+                t.metin_parcasi, denetciler or yazim.varsayilan_denetciler()):
+            sonuc.append(t)
+            continue
         if t.alt_tur == "morfoloji":
             kaynak = {"eski dil": "eski Türkçe ya da edebî dil işaretleri var", "tiyatro repliği": "tiyatro repliği",
-                      "diyalog": "hikâye diyaloğu"}.get(sebep, f"kaynak: {sebep}")
+                      "diyalog": "hikâye diyaloğu",
+                      TIRNAK_SEBEBI: "tırnak içinde, kaynaktan aktarılan metin"}.get(sebep, f"kaynak: {sebep}")
             sonuc.append(replace(t, guven_skoru=min(t.guven_skoru, DUSUK_GUVEN), aciklama=t.aciklama +
                                  f" {ALINTI_NOTU} ({kaynak}): kelime yazarın kendi yazımı ya da eski yazım olabilir"
                                  " — düşük öncelik."))

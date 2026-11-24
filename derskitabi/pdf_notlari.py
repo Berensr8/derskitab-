@@ -53,6 +53,8 @@ KURAL_ADLARI = {"noktalama_bosluk": "noktalamadan sonra boşluk", "bag_te_ta": "
                "birim_gr": "gram kısaltması (gr → g)",
                "yanlis_kelime": "yanlış türetilmiş kelime",
                "kesme_bosluk": "kesme işaretinden sonra boşluk",
+               "ay_yil_cizgi": "ay ile yıl arasında kısa çizgi",
+               "devlet_adi_kesme": "devlet adına gelen ekte kesme eksik",
                "sayfa_okuma": "dil modeli sayfa okuma önerisi"}
 UYARI = "Bu not sistemin önerisidir, kesin hata değildir; editör kontrolü gerekir."
 

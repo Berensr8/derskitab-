@@ -36,7 +36,8 @@ Denetci = Callable[[str], bool]
 _HARF = r"A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû"
 _KUCUK = r"a-zçğıöşüâîû"
 _KELIME = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
-_WEB = re.compile(r"\S*(?:www\.|https?://|@|\.(?:com|gov|edu|org|net|tr)\b)\S*", re.I)
+_WEB = re.compile(r"\S*(?:www\.|https?://|@|\.(?:com|gov|edu|org|net|tr|int|info|io|eu|uk|de|fr)\b"
+                  r"|\.[a-z]{2,6}/\S)\S*", re.I)  # K51: '.int', alan adı + '/' (satıra bölünmüş adres)
 KISALTMALAR = {"s", "vb", "vs", "bk", "bkz", "örn", "yy", "sf", "no", "dr", "prof", "doç", "hz",
                "çev", "haz", "ed", "bs", "c", "m.ö", "m.s",
                "km", "cm", "mm", "m", "kg", "g", "ha", "lt", "sn", "dk"}
@@ -519,7 +520,8 @@ def kural_denetimi(blok: Blok) -> list[Tespit]:
         onceki_kelime = re.split(r"[^\w]", m.group(1))[-1].lower()
         sonraki = metin[m.end():m.end() + 15].split()[0] if metin[m.end():].strip() else ""
         if (onceki_kelime in KISALTMALAR or len(onceki_kelime) <= 1
-                or any(c.isdigit() for c in m.group(1) + sonraki)):
+                or any(c.isdigit() for c in m.group(1) + sonraki)
+                or (m.group(2) == "." and re.match(r"[^\W\d_]\.", sonraki))):  # K51: kısaltma zinciri ('Brj.G.')
             continue  # kısaltma, "x,y" gibi değişken, formül/birim
         ucnokta = metin[m.end():].startswith(("(…", "(..."))
         parca = metin[max(0, m.start(2) - 12):m.end(2) + 12].strip()

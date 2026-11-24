@@ -213,6 +213,12 @@ class TirnakliAlintiTesti(unittest.TestCase):
         self.assertFalse(tirnakli_mi(blok(1, (0, 0, 1, 1), "“Tarih bilimdir.”")))  # kısa
         self.assertFalse(tirnakli_mi(blok(1, (0, 0, 1, 1), "Hz. Ali " + uzun[1:])))  # tırnakla başlamıyor
 
+    def test_alintidaki_bitisik_ayri_yazarin_yazimi(self):
+        t = [Tespit(1, 2, (0, 0, 1, 1), "yazim", "'Hiç bir' bitişik yazılır (TDK).", 1.0, alt_tur="bitisik_ayri",
+                    metin_parcasi="hiç bir")]
+        sonuc = alintilari_isaretle(t, {(1, 2): "tırnak içinde alıntı"}, (lambda k: False, lambda k: False))
+        self.assertEqual(sonuc[0].guven_skoru, DUSUK_GUVEN)
+
     def test_dizgi_kazasi_alintida_inmez(self):
         gecerli = {"ırgatları"}
         arac = (lambda k: k in gecerli, lambda k: k in gecerli)

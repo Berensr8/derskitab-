@@ -351,6 +351,14 @@ class K44DokuzKuralTesti(unittest.TestCase):
         self.assertEqual([x for x in kural_denetimi(blok("Ona ‘canım’ de dedi. Bu 1953’te oldu."))
                           if x.alt_tur == "kesme_bosluk"], [])
 
+    def test_k51_kisaltma_zinciri_ve_adres(self):
+        t = [x for x in kural_denetimi(blok("Ç. Çay Brj.G. Baraj Gölü ve publi- cations.iom.int/books/world "
+                                             "adresi. Yağmur durdu.Sonra güneş çıktı. Kaynak: Ünlü,M. (2022)."))
+             if x.alt_tur == "noktalama_bosluk"]
+        self.assertEqual([x.metin_parcasi for x in t if "Brj" in x.metin_parcasi or "iom" in x.metin_parcasi], [])
+        self.assertTrue(any("durdu.Sonra" in x.metin_parcasi for x in t))  # gerçek hata yakalanmaya devam eder
+        self.assertTrue(any("Ünlü,M." in x.metin_parcasi for x in t))  # virgülden sonra baş harf: hata
+
     def test_k50_ay_yil_cizgi(self):
         t = kural_denetimi(blok("Kasım-2013 Taş ocağı. Afet sonrası Aralık - 2015 görüntüsü."))
         self.assertEqual([(x.alt_tur, x.metin_parcasi, x.guven_skoru) for x in t if x.alt_tur == "ay_yil_cizgi"],

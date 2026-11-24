@@ -403,6 +403,8 @@ def alinti_bloklari(bloklar: list[Blok], bicimler: dict, denetciler=None) -> dic
 
 
 KESME_TURLERI = {"ozel_ad_kesme", "kisaltma_kesme", "sayi_kesme", "gereksiz_kesme", "devlet_adi_kesme"}
+# K51: bitişik/ayrı yazım ('hiç bir') ve düzeltme işareti de yazarın ya da dönemin yazım tercihidir (MEB TYMM 2.4.1)
+YAZAR_YAZIMI_TURLERI = KESME_TURLERI | {"bitisik_ayri", "duzeltme_isareti_nispet"}
 
 
 def alintilari_isaretle(tespitler: list[Tespit], alintilar: dict, denetciler=None) -> list[Tespit]:
@@ -426,7 +428,7 @@ def alintilari_isaretle(tespitler: list[Tespit], alintilar: dict, denetciler=Non
             sonuc.append(replace(t, guven_skoru=min(t.guven_skoru, DUSUK_GUVEN), aciklama=t.aciklama +
                                  f" {ALINTI_NOTU} ({kaynak}): kelime yazarın kendi yazımı ya da eski yazım olabilir"
                                  " — düşük öncelik."))
-        elif t.alt_tur in KESME_TURLERI:
+        elif t.alt_tur in YAZAR_YAZIMI_TURLERI:
             yeni_aciklama = t.aciklama.replace(" (TDK)", "").replace("(TDK)", "").strip()
             yeni_aciklama += (f" {ALINTI_NOTU}: Alıntıysa yazımı korunur; dipnot var mı kontrol edin "
                               "(MEB TYMM 2.4.1) — düşük öncelik.")
@@ -439,7 +441,7 @@ def alintilari_isaretle(tespitler: list[Tespit], alintilar: dict, denetciler=Non
 def pdf_ile_isaretle(pdf_yolu, bloklar: list[Blok], tespitler: list[Tespit]) -> list[Tespit]:
     """Kelime tespiti olan sayfalarda alıntıları bulur ve işaretler (yazı tipleri PDF'ten okunur).
     İmzası sonraki sayfalarda olabileceği için tespitli sayfaların ardındaki sayfalar da okunur."""
-    tespitli = {t.sayfa_no for t in tespitler if t.alt_tur in ({"morfoloji"} | KESME_TURLERI)}
+    tespitli = {t.sayfa_no for t in tespitler if t.alt_tur in ({"morfoloji"} | YAZAR_YAZIMI_TURLERI)}
     if not tespitli:
         return tespitler
     sayfalar = {s + i for s in tespitli for i in range(ALINTI_EN_FAZLA_SAYFA)}

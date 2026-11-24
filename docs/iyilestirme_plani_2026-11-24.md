@@ -8,7 +8,7 @@ bağımsız ölçüm → final.
 
 1. **Geliştirme verisi ile ölçüm verisi ayrı.** Şimdiye kadarki bütün bağımsız ölçümler (K39, K42, K45, K49)
    artık geliştirme verisidir: iyileştirmeler bunlara bakılarak yapılır, sonuçları "şişkin" diye yazılır.
-   Gerçek başarı yalnız sonda, hiç görülmemiş kitaplarda tek bir ölçümle (K51) gösterilir.
+   Gerçek başarı yalnız sonda, hiç görülmemiş kitaplarda tek bir ölçümle (K52) gösterilir.
 2. **Önce ön kayıt.** Her kriterin ölçütü ve ölçüm yöntemi, son ölçümden önce yazılıp commit edilir.
 3. **Basılı sayfa esastır (K50 dersi).** Kurul yalnız metni gördüğü için PDF metin katmanı farkları iki yönde
    yanlış etiket üretebiliyor. Son ölçümde metin katmanı kontrolü glif kutusuyla da yapılır; tartışmalı adaylar
@@ -33,7 +33,7 @@ bağımsız ölçüm → final.
 | 1 | 24–30 Kasım | **Yazım.** Yanlış alarm analizi (K49'da morfoloji 22/35 hata değil), kaçan türler için kurallar (ay-yıl kısa çizgisi, özel ada gelen ekin kesmesi, sık yapılan kelime yanlışları, düzeltme işareti), sayfa okumaya PDF bozulması ve tekrar eden başlık süzgeci. Geliştirme ölçümü (dört ölçümün ~100 gerçek hatası, ~300 etiketli uyarı). | — |
 | 2 | 1–7 Aralık | **Bilgi tutarsızlığı.** Gerçek kitaplarda ilk bağımsız ölçüm (sistemin gösterdiği ve eşik altında kalan çiftlerden örnek, kurul oylaması), sonra iyileştirme. | 1 kurul turu |
 | 3 | 8–14 Aralık | **Okunabilirlik ve müfredat.** Okunabilirlik: işaretli/işaretsiz paragraf çiftlerini kurulun karşılaştırması; ölçüte göre uyarı yeniden tanımlanır. Müfredat: bildirilen eksik kavramların kurulca doğrulanması, tema içinde arama denemesi. | 1 kurul turu |
-| 4 | 15–21 Aralık | **K51 son bağımsız ölçüm.** Ön kayıt (bütün kriterler), 2 yeni kitap (indirme onayı), sistem koşusu, A okuması ve kurul. | indirme onayı, A okuması + kurul |
+| 4 | 15–21 Aralık | **K52 son bağımsız ölçüm.** Ön kayıt (bütün kriterler), 2 yeni kitap (indirme onayı), sistem koşusu, A okuması ve kurul. | indirme onayı, A okuması + kurul |
 | 5 | 22–28 Aralık | Sonuçlar, ürün metinleri, final rapor ve sunum. | kişisel kısımlar |
 
 Haftalık raporlar (H9 ve sonrası) bu planın ilerleyişinden doldurulur.

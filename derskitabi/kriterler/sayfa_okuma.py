@@ -24,6 +24,7 @@ varsayılan KAPALI; kullanıcı açıkça seçerse çalışır.
 import hashlib
 import json
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import replace
@@ -83,6 +84,12 @@ SURZGEC_ADLARI = {
     "satir_sonu_tiresi": "satır sonu tiresi kalıntısı",
     "mevcut_tespit": "mevcut sistem zaten işaretlemiş (nota eklendi)",
     "tekrar": "aynı sayfada aynı aday tekrarı",
+    # K50 süzgeçleri (K49 bağımsız ölçümünün yanlış alarmlarından; etkisi yeni kitapta ölçülecek)
+    "kucuk_harfe_cevirme": "yalnız büyük harfi küçültüyor (başlık ve ad yazımı tercihi)",
+    "pdf_karakteri": "kitaptaki metinde PDF'e özgü bozuk karakter var",
+    "yapay_bosluk": "kaldırılan boşluk basılı sayfada yok (satır sonu ya da harita yazısı)",
+    "kelime_degisimi": "cümleyi yeniden yazıyor (kelime ekliyor ya da siliyor)",
+    "tekrar_kaldirma": "yalnız tekrarlanan kelimeyi siliyor (PDF'te iki kez çizilmiş başlık)",
 }
 
 
@@ -167,6 +174,87 @@ def satir_sonu_tiresi_mi(kitaptaki: str, onerilen: str) -> bool:
     return bool(kok) and _norm(onerilen).rstrip("-‐").startswith(kok)
 
 
+def kucuk_harfe_cevirme_mi(kitaptaki: str, onerilen: str) -> bool:
+    """Fark yalnız harf boyu ve öneri büyük harfleri azaltıyor ('Bu Ünitede Öğrenilecek…' → 'bu ünitede…',
+    'Hakana' → 'hakana'). K49'da bu türün 8'i de hata değildi; büyütmeler ('suv' → 'SUV') gerçek olabildiği için
+    atılmaz."""
+    if kitaptaki == onerilen or tr_kucuk(kitaptaki) != tr_kucuk(onerilen):
+        return False
+    return sum(c.isupper() for c in onerilen) < sum(c.isupper() for c in kitaptaki)
+
+
+def pdf_karakteri_var_mi(kitaptaki: str) -> bool:
+    """Kitaptaki metinde yazı tipine özgü (özel kullanım alanı), tanımsız ya da birleşen işaret karakteri var:
+    'olacakt\\uf0f5r', 'Sur\\ufffdye', 'inanç̧'. Basılı sayfada sorun yok, PDF okuma sorunu."""
+    return any(unicodedata.category(c) in ("Co", "Cn", "Mn") or c == "�" for c in kitaptaki)
+
+
+def _uzaklik(a: str, b: str) -> int:
+    onceki = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        simdi = [i]
+        for j, y in enumerate(b, 1):
+            simdi.append(min(onceki[j] + 1, simdi[j - 1] + 1, onceki[j - 1] + (x != y)))
+        onceki = simdi
+    return onceki[-1]
+
+
+_ROMA = re.compile(r"^[IVXLCDM]+$")
+
+
+def _harf_kelimeleri(metin: str) -> list[str]:
+    return [tr_kucuk(w) for w in re.findall(r"[^\W\d_]+", metin) if not _ROMA.match(w)]
+
+
+def kelime_degisimi_mi(kitaptaki: str, onerilen: str) -> bool:
+    """Öneri cümleyi yeniden yazıyor: önerideki bir kelimenin kitapta 2 harften yakın karşılığı yok ya da kitaptaki
+    bir kelime öneride yok ('iş birlikli' → 'iş birliğine dayalı', 'COVID-19' → 'Koronavirüs (COVID-19)').
+    Yazım düzeltmesi bir kelimeyi birkaç harf değiştirir; birleştirme/ayırma ('Ksilem de' → 'Ksilemde') boşluk
+    yok sayılarak karşılaştırılır. Roma rakamları ('XIII.' → '13.') sayılmaz."""
+    k, o = _harf_kelimeleri(kitaptaki), _harf_kelimeleri(onerilen)
+    if "".join(k) == "".join(o):
+        return False
+    yeni = any(min((_uzaklik(w, x) for x in k), default=99) > 2 for w in o)
+    silinen = any(len(w) >= 3 and min((_uzaklik(w, x) for x in o), default=99) > 2 for w in k)
+    return yeni or silinen
+
+
+def tekrar_kaldirma_mi(kitaptaki: str, onerilen: str) -> bool:
+    """Öneri yalnız tekrarlanan kelimeleri siliyor ('EKONOMİK EKONOMİK FAALİYETLER VE FAALİYETLER VE' →
+    'EKONOMİK FAALİYETLER VE'; 'ÜNİTE ÜNİTE' → 'ÜNİTE'): PDF'te gölgeli/iki kez çizilmiş başlık."""
+    k, o = kitaptaki.split(), onerilen.split()
+    return len(o) < len(k) and set(o) == set(k) and len(set(k)) < len(k)
+
+
+def yapay_bosluk_mu(rawdict: dict | None, kitaptaki: str, onerilen: str) -> bool:
+    """Öneri yalnız boşluk siliyor ve silinen boşluk basılı sayfada yok: kitaptaki metin tek satırda bulunmuyorsa
+    boşluk satır sonudur ('metre/' + 'saniye', 'https://doi.' + 'org/…'); tek satırdaysa harfler arası açıklık
+    punto boyunun %5'inden azdır (eğri harita yazısı: 'Haz ar Deniz i'). Gerçek boşluk hatası ('Ksilem de',
+    '1953’ te') basılı sayfada da görünür (~%13–28 punto)."""
+    k = " ".join(kitaptaki.split())
+    if rawdict is None or re.sub(r"\s", "", k) != re.sub(r"\s", "", onerilen) or len(k.split()) <= len(onerilen.split()):
+        return False
+    silinen = len(k.split()) - len(onerilen.split())
+    for blok in rawdict["blocks"]:
+        for satir in blok.get("lines", []):
+            harfler = [(c, sp["size"]) for sp in satir["spans"] for c in sp["chars"]]
+            j = "".join(c["c"] for c, _ in harfler).find(k)
+            if j < 0:
+                continue
+            dar = 0
+            for i in range(max(j, 1), min(j + len(k), len(harfler) - 1)):
+                if harfler[i][0]["c"] == " " and harfler[i][1] > 0:
+                    acik = (harfler[i + 1][0]["bbox"][0] - harfler[i - 1][0]["bbox"][2]) / harfler[i][1]
+                    dar += acik < 0.05
+            return dar >= silinen
+    return True  # tek satırda yok: silinen boşluk satır sonu
+
+
+def harf_degisiyor_mu(kitaptaki: str, onerilen: str) -> bool:
+    """Öneri harf ya da rakam değiştiriyor mu (yalnız noktalama/boşluk değil)?"""
+    return re.sub(r"[\W_]", "", kitaptaki) != re.sub(r"[\W_]", "", onerilen)
+
+
 def _eslesir(a: str, b: str) -> bool:
     x, y = _norm(a), _norm(b)
     return len(x) >= 2 and len(y) >= 2 and (x in y or y in x)
@@ -205,8 +293,9 @@ def _aciklama(kitaptaki: str, onerilen: str, gerekce: str, alintida: bool) -> st
 def uygula(tespitler: list[Tespit], bloklar: list[Blok], sayfalar: set[int] | None = None,
            alintilar: dict | None = None, okuyucu: Okuyucu | None = None, onbellek: dict | None = None,
            ilerleme: Callable[[str], None] | None = None, kitap_adi: str = "Kitap",
-           bekci: Bekci | None = None) -> tuple[list[Tespit], Counter]:
+           bekci: Bekci | None = None, pdf_yolu=None) -> tuple[list[Tespit], Counter]:
     """Sayfaları okutur; (mevcut tespitler [bazılarına not eklenmiş] + sayfa okuma tespitleri, sayaçlar) döner.
+    pdf_yolu verilirse boşluk silen önerilerde basılı sayfadaki açıklığa bakılır (K50 yapay boşluk süzgeci).
 
     sayfalar: yalnız bu sayfalar okunur (None = hepsi). Girdi liste değişmez. Model cevap veremeyen sayfa
     atlanır (uyarı yazılır, önbelleğe alınmaz); çalışma durmaz."""
@@ -225,6 +314,15 @@ def uygula(tespitler: list[Tespit], bloklar: list[Blok], sayfalar: set[int] | No
         if sayfalar is None or b.sayfa_no in sayfalar:
             sayfa_bloklari[b.sayfa_no].append(b)
     sirali = sorted(s for s, bl in sayfa_bloklari.items() if sayfa_metni(bl))
+    belge, rawdictler = None, {}
+
+    def _rawdict(sno: int) -> dict | None:
+        nonlocal belge
+        if sno not in rawdictler:
+            import pymupdf
+            belge = belge or pymupdf.open(pdf_yolu)
+            rawdictler[sno] = belge[sno - 1].get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT)
+        return rawdictler[sno]
 
     for i, sno in enumerate(sirali, start=1):
         bl = sayfa_bloklari[sno]
@@ -263,6 +361,16 @@ def uygula(tespitler: list[Tespit], bloklar: list[Blok], sayfalar: set[int] | No
                 sayac["iki_nokta_satir_sonu"] += 1
             elif satir_sonu_tiresi_mi(k, o):
                 sayac["satir_sonu_tiresi"] += 1
+            elif kucuk_harfe_cevirme_mi(k, o):
+                sayac["kucuk_harfe_cevirme"] += 1
+            elif pdf_karakteri_var_mi(k):
+                sayac["pdf_karakteri"] += 1
+            elif tekrar_kaldirma_mi(k, o):
+                sayac["tekrar_kaldirma"] += 1
+            elif kelime_degisimi_mi(k, o):
+                sayac["kelime_degisimi"] += 1
+            elif pdf_yolu and yapay_bosluk_mu(_rawdict(sno), k, o):
+                sayac["yapay_bosluk"] += 1
             elif (cakisan := [j for j in mevcut_idx if _eslesir(k, sonuc[j].metin_parcasi)]):
                 for j in cakisan:
                     if MEVCUT_NOTU not in sonuc[j].aciklama:
@@ -272,7 +380,9 @@ def uygula(tespitler: list[Tespit], bloklar: list[Blok], sayfalar: set[int] | No
                 sayac["tekrar"] += 1
             else:
                 gorulen.add((blok.blok_no, _norm(k)))
-                alintida = (blok.sayfa_no, blok.blok_no) in alintilar
+                # alıntıda yalnız harf değiştiren öneri düşük önceliğe iner; noktalama/boşluk dizgi hatası alıntıda da
+                # kitabın hatasıdır (K50)
+                alintida = (blok.sayfa_no, blok.blok_no) in alintilar and harf_degisiyor_mu(k, o)
                 sayac["alinti_dusuk"] += alintida
                 yeni.append(Tespit(sayfa_no=blok.sayfa_no, blok_no=blok.blok_no, bbox=blok.bbox, kriter="yazim",
                                    aciklama=_aciklama(k, o, g, alintida),
@@ -287,6 +397,8 @@ def uygula(tespitler: list[Tespit], bloklar: list[Blok], sayfalar: set[int] | No
         f"{sayac['model_adayi']} aday → {sayac['tespit']} tespit"
         + (f"; atılan: {atilan}" if atilan else "")
         + (f"; {sayac['atlanan_sayfa']} sayfa atlandı" if sayac["atlanan_sayfa"] else ""))
+    if belge is not None:
+        belge.close()
     return sonuc + yeni, sayac
 
 

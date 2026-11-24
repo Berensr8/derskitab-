@@ -124,7 +124,7 @@ def calistir(klasor: Path) -> dict:
                     yazim_t, _sayac = sayfa_okuma.uygula(
                         yazim_t, bloklar, sayfalar=secili, alintilar=sayfa_okuma.alintilari_bul(pdf, bloklar, secili),
                         onbellek=onbellek, ilerleme=lambda m: il.mesaj("yazim", m),
-                        kitap_adi=ayar.get("kitap_adi") or pdf.stem)
+                        kitap_adi=ayar.get("kitap_adi") or pdf.stem, pdf_yolu=pdf)
                 finally:
                     sayfa_okuma.onbellek_kaydet(onbellek, onbellek_yolu)
         tespitleri_kaydet(yazim_t, klasor / "yazim_tespitler.json")

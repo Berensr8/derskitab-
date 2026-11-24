@@ -208,5 +208,52 @@ class UrunMetniTesti(unittest.TestCase):
         self.assertIn("Bağımsız ölçümde (K49)", ozet.kisa_aciklama(t))
 
 
+class K50SuzgecTesti(unittest.TestCase):
+    """K50: K49 bağımsız ölçümündeki yanlış alarmlardan çıkarılan süzgeçler."""
+
+    def test_kucuk_harfe_cevirme(self):
+        self.assertTrue(so.kucuk_harfe_cevirme_mi("Bu Ünitede Öğrenilecek Kavramlar", "Bu ünitede öğrenilecek kavramlar"))
+        self.assertTrue(so.kucuk_harfe_cevirme_mi("Hakana", "hakana"))
+        self.assertFalse(so.kucuk_harfe_cevirme_mi("suv modeli", "SUV modeli"))  # büyütme gerçek olabilir
+        self.assertFalse(so.kucuk_harfe_cevirme_mi("Kırıkale", "Kırıkkale"))
+
+    def test_pdf_karakteri(self):
+        self.assertTrue(so.pdf_karakteri_var_mi("olacaktr"))
+        self.assertTrue(so.pdf_karakteri_var_mi("Sur�ye"))
+        self.assertTrue(so.pdf_karakteri_var_mi("inanç̧"))
+        self.assertFalse(so.pdf_karakteri_var_mi("Kırıkale"))
+
+    def test_kelime_degisimi(self):
+        self.assertTrue(so.kelime_degisimi_mi("iş birlikli çalışmayla", "iş birliğine dayalı çalışmayla"))
+        self.assertTrue(so.kelime_degisimi_mi("COVID-19", "Koronavirüs (COVID-19)"))
+        self.assertTrue(so.kelime_degisimi_mi("Gulf Stream okyanus akıntısının", "Gulf Stream akıntısının"))
+        for k, o in [("Ksilem de", "Ksilemde"), ("taş levha üzerin yapılmış", "taş levha üzerine yapılmış"),
+                     ("XIII. Yüzyılın", "13. yüzyılın"), ("Commasie", "Coomassie"), ("Kap atışı", "Kalp atışı")]:
+            self.assertFalse(so.kelime_degisimi_mi(k, o), k)
+
+    def test_tekrar_kaldirma(self):
+        self.assertTrue(so.tekrar_kaldirma_mi("ÜNİTE ÜNİTE", "ÜNİTE"))
+        self.assertFalse(so.tekrar_kaldirma_mi("Ksilem de", "Ksilemde"))
+
+    def test_yapay_bosluk(self):
+        def satir(metin, araliklar, boy=10.0):
+            x, harfler = 0.0, []
+            for c, ara in zip(metin, araliklar):
+                harfler.append({"c": c, "bbox": (x, 0, x + 5, 10)})
+                x += 5 + ara
+            return {"blocks": [{"lines": [{"spans": [{"size": boy, "chars": harfler}]}]}]}
+        # 'Haz ar': boşluk karakteri var ama harfler bitişik (eğri harita yazısı)
+        self.assertTrue(so.yapay_bosluk_mu(satir("Haz ar", [0, 0, -2.5, -2.5, 0, 0]), "Haz ar", "Hazar"))
+        # 'Ksilem de': gerçek boşluk (punto boyunun ~%20'si)
+        self.assertFalse(so.yapay_bosluk_mu(satir("Ksilem de", [0] * 5 + [1, 1, 0, 0]), "Ksilem de", "Ksilemde"))
+        # tek satırda bulunmuyor: satır sonu
+        self.assertTrue(so.yapay_bosluk_mu(satir("metre/", [0] * 6), "metre/ saniye", "metre/saniye"))
+        self.assertFalse(so.yapay_bosluk_mu(None, "metre/ saniye", "metre/saniye"))
+
+    def test_alintida_yalniz_harf_degisimi_iner(self):
+        self.assertTrue(so.harf_degisiyor_mu("kıralın", "kralın"))
+        self.assertFalse(so.harf_degisiyor_mu("‘kıramazsınız’ Şöyle", "‘kıramazsınız.’ Şöyle"))
+
+
 if __name__ == "__main__":
     unittest.main()

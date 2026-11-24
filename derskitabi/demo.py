@@ -263,7 +263,7 @@ def main() -> None:
         try:
             yazim_tespitleri, _sayac = sayfa_okuma.uygula(
                 yazim_tespitleri, bloklar, sayfalar=secili, alintilar=sayfa_okuma.alintilari_bul(pdf, bloklar, secili),
-                onbellek=onbellek, ilerleme=lambda m: print(" ", m, flush=True), kitap_adi=pdf.stem)
+                onbellek=onbellek, ilerleme=lambda m: print(" ", m, flush=True), kitap_adi=pdf.stem, pdf_yolu=pdf)
         finally:
             sayfa_okuma.onbellek_kaydet(onbellek, onbellek_yolu)
     tespitleri_kaydet(yazim_tespitleri, klasor / "yazim_tespitler.json")

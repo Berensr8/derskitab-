@@ -1,0 +1,20 @@
+# Bağımsız değerlendirme 5 (K53, tutarlılık) — sistem çıktısı kilidi
+
+- Ölçülen ürün kodu: `1af6d4d`; kilit anındaki commit: `076349c`; tohum `20261125`
+- Bu dosya kurul oylamasından önce commit edilir; aşağıdaki dosyalar sonradan değişmez.
+
+| Kitap | Aday çift | T1 nüfus → örnek | T2 | T3 | T4 |
+|---|---:|---|---|---|---|
+| Tarih 9 | 1947 | 32 → 32 | 47 → 15 | 95 → 10 | 1773 → 5 |
+| Coğrafya 9 | 2724 | 13 → 13 | 52 → 15 | 164 → 10 | 2495 → 5 |
+| Biyoloji 12 | 3559 | 13 → 13 | 99 → 15 | 218 → 10 | 3229 → 5 |
+
+Parmak izleri (SHA-256, LF):
+
+- `veri/bagimsiz5/tarih9_tutarlilik_adaylar.json`: `772cf4529d548d89f844f7fa9fc2ba05f3e0fa1c9726e095eded1685c60c9613`
+- `veri/bagimsiz5/tarih9_tutarlilik_tespitler.json`: `ca217b346aea558357535b05744e7ed6725c585a3058a284cade1689378a5e5d`
+- `veri/bagimsiz5/cografya9_tutarlilik_adaylar.json`: `256c887289140003362ad4b826d7b39c6c768345e76e9341cd7cbc38edbd830d`
+- `veri/bagimsiz5/cografya9_tutarlilik_tespitler.json`: `2ce44ba36a474e936c3fc7a8335bc520accd6e0080dcb6e061525da27f5893cc`
+- `veri/bagimsiz5/biyoloji12_tutarlilik_adaylar.json`: `4397a4096573f23a55ac61a408f0f69015f005004bb7c206dfd38688516e4877`
+- `veri/bagimsiz5/biyoloji12_tutarlilik_tespitler.json`: `f99fabce0d706f9ccf0c709748a47ed7297f1273250a3ec6fbf11231565136b6`
+- `veri/bagimsiz5/orneklem.json`: `8523d710c3ddb70e48a753f75d7e0256bf2a54676b014bfdb94a8c5cbf2d7bee`

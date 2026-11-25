@@ -149,18 +149,32 @@ def kayip_asamasi(m: dict) -> str:
     return "aday değil: benzerlik eşiği altında" if all(secildi) else "aday değil: bilgi cümlesi seçilmedi"
 
 
-a_list = [m for m in anahtar.values() if a_kaynakli(m)]
+ON_KAYITLI = ("gemini", "chatgpt")  # ölçüt 3 yalnız bunlarla; deepseek ön kayıt dışı ek okuyucu
+
+
+def on_kayitli_a(m: dict) -> bool:
+    return any(k.get("A", {}).get("okuyucu") in ON_KAYITLI for k in m["kaynaklar"])
+
+
+a_hepsi = [m for m in anahtar.values() if a_kaynakli(m)]
+a_list = [m for m in a_hepsi if on_kayitli_a(m)]
 a_gercek = [m for m in a_list if sonuc[m["kimlik"]] == "CELISKI"]
 bulunan = [m for m in a_gercek if sistem_katman(m) == "T1"]
+a_gercek_hepsi = [m for m in a_hepsi if sonuc[m["kimlik"]] == "CELISKI"]
+bulunan_hepsi = [m for m in a_gercek_hepsi if sistem_katman(m) == "T1"]
+R["A_deepseek_dahil"] = {"cift": len(a_hepsi), "gercek": len(a_gercek_hepsi), "bulunan": len(bulunan_hepsi),
+                         "bulma_wilson": wilson(len(bulunan_hepsi), len(a_gercek_hepsi)),
+                         "kayip_asamasi": dict(Counter(kayip_asamasi(m) for m in a_gercek_hepsi
+                                                       if m not in bulunan_hepsi))}
 R["A"] = {"cift": len(a_list), "gercek": len(a_gercek), "bulunan": len(bulunan),
           "bulma": round(len(bulunan) / len(a_gercek), 3) if a_gercek else None,
           "bulma_wilson": wilson(len(bulunan), len(a_gercek)),
           "kitap": {k: {"gercek": sum(m["kitap"] == k for m in a_gercek),
                         "bulunan": sum(m["kitap"] == k for m in bulunan)} for k in KITAPLAR},
           "kayip_asamasi": dict(Counter(kayip_asamasi(m) for m in a_gercek if m not in bulunan)),
-          "okuyucu": {o: {"cift": sum(any(k.get("A", {}).get("okuyucu") == o for k in m["kaynaklar"]) for m in a_list),
+          "okuyucu": {o: {"cift": sum(any(k.get("A", {}).get("okuyucu") == o for k in m["kaynaklar"]) for m in a_hepsi),
                           "gercek": sum(any(k.get("A", {}).get("okuyucu") == o for k in m["kaynaklar"])
-                                        for m in a_gercek)} for o in ("gemini", "chatgpt")},
+                                        for m in a_gercek_hepsi)} for o in ("gemini", "chatgpt", "deepseek")},
           "dayanaksiz": len(json_oku(CIKTI / "A_birlesik.json")["dayanaksiz"])}
 
 # --- Ölçütler (ön kayıt §4) ---
@@ -182,4 +196,5 @@ for k in KITAPLAR:
     print(f"  {KITAP_AD[k]}: {kitap_t1[k]}")
 print("Aday içi kayıp:", kayip, "toplam tahmin", R["aday_ici_kayip_toplam_tahmin"])
 print("A:", R["A"])
+print("A (DeepSeek dahil, ölçüt dışı):", R["A_deepseek_dahil"])
 print("Ölçütler:", R["olcut"])

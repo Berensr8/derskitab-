@@ -1,15 +1,19 @@
-"""K53 adım 3: A okuyucularının (Gemini, ChatGPT) çelişki listelerini okur, cümleleri kitapta yerleştirir,
+"""K53 adım 3: A okuyucularının (Gemini, ChatGPT; ek olarak DeepSeek) çelişki listelerini okur, cümleleri kitapta yerleştirir,
 aynı çiftleri birleştirir (ön kayıt testseti/k53_on_kayit.md §2).
 
-Girdi: bagimsiz_degerlendirme5/A_<kitap>_<okuyucu>.txt
+Girdi: bagimsiz_degerlendirme5/A_<kitap>_<okuyucu>.txt ya da <kitap>_<okuyucu>.txt (ör. coğrafya_gpt.txt)
 Çıktı: veri/bagimsiz5/A_birlesik.json (kurula gidecek A çiftleri + dayanaksız satırlar ve sebepleri)
 """
 import re
+import unicodedata
 
 from k53_ortak import CIKTI, KITAPLAR, PAKET, json_yaz
 from k53_cumle import ayni_cift, yerlestir
 
-OKUYUCULAR = ["gemini", "chatgpt"]
+OKUYUCULAR = ["gemini", "chatgpt", "deepseek"]  # deepseek ön kayıtta yok: ek okuyucu, ölçüt dışında raporlanır
+ON_KAYITLI = ("gemini", "chatgpt")
+DOSYA_KITAP = {"tarih9": ("tarih",), "cografya9": ("cografya", "coğrafya"), "biyoloji12": ("biyoloji",)}
+DOSYA_OKUYUCU = {"gemini": ("gemini",), "chatgpt": ("gpt",), "deepseek": ("deepseek",)}
 
 
 def hucreler(satir: str) -> list[str]:
@@ -26,12 +30,27 @@ def temiz(h: str) -> str:
     return h.strip().strip("\"“”«»'").strip()
 
 
+def dosya(kitap: str, okuyucu: str):
+    """A_<kitap>_<okuyucu>.txt ya da öğrencinin verdiği ad (ör. coğrafya_gpt.txt)."""
+    adaylar = [p for p in PAKET.glob("*.txt") if not p.name.startswith(("A_talimat", "KURUL"))
+               and p.name not in {f"A_{k}.txt" for k in DOSYA_KITAP}
+               and any(unicodedata.normalize("NFC", p.stem.lower()).startswith(("a_" + k, k))
+                       for k in (kitap,) + DOSYA_KITAP[kitap])
+               and any(o in p.stem.lower() for o in DOSYA_OKUYUCU[okuyucu])]
+    if len(adaylar) > 1:
+        raise SystemExit(f"DUR: {kitap}/{okuyucu} için birden çok dosya: {adaylar}")
+    return adaylar[0] if adaylar else None
+
+
 def satirlar(kitap: str, okuyucu: str) -> list[dict]:
-    yol = PAKET / f"A_{kitap}_{okuyucu}.txt"
-    if not yol.exists():
+    yol = dosya(kitap, okuyucu)
+    if yol is None:
         return []
+    metin = yol.read_text(encoding="utf-8")
+    if "\t" not in metin and "|" not in metin:
+        raise SystemExit(f"DUR: {yol.name} içinde sütun ayracı yok (kopyalarken tablo biçimi kaybolmuş)")
     sonuc = []
-    for satir in yol.read_text(encoding="utf-8").splitlines():
+    for satir in metin.splitlines():
         h = hucreler(satir)
         if len(h) < 6 or not re.fullmatch(r"\d{1,3}", h[0]):
             continue
@@ -44,6 +63,8 @@ def satirlar(kitap: str, okuyucu: str) -> list[dict]:
 maddeler, dayanaksiz, sayac = [], [], {}
 for kitap in KITAPLAR:
     for okuyucu in OKUYUCULAR:
+        if dosya(kitap, okuyucu) is None:
+            print(f"UYARI: {kitap}/{okuyucu} cevabı yok")
         ham = satirlar(kitap, okuyucu)
         sayac[f"{kitap}/{okuyucu}"] = len(ham)
         for r in ham:

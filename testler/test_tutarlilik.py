@@ -243,10 +243,14 @@ class AnalizTesti(unittest.TestCase):
         self.assertEqual(len(tespitler), 1)  # Malazgirt çifti yine bulundu
         self.assertFalse(any("Lübnan" in k for k in onbellek))
 
-    def test_yalniz_biri_celiski_derse_guven_yarim(self):
-        tespitler = analiz_et(KITAP, sahte_gomucu, sahte_hakem(ikinci_gorus_katiliyor=False))
-        self.assertEqual([t.guven_skoru for t in tespitler], [0.5])
+    def test_yalniz_biri_celiski_derse_dusuk_oncelik(self):
+        # K56: tek modelin uyarısı silinmez, düşük önceliğe iner; kayıtta K22 anlamıyla 0,5 kalır
+        kayit = []
+        tespitler = analiz_et(KITAP, sahte_gomucu, sahte_hakem(ikinci_gorus_katiliyor=False), kayit=kayit)
+        self.assertEqual([t.guven_skoru for t in tespitler], [tutarlilik.TEK_MODEL_GUVENI])
         self.assertIn("yalnız gemma4", tespitler[0].aciklama)
+        self.assertIn("düşük öncelik", tespitler[0].aciklama)
+        self.assertEqual([k["guven"] for k in kayit if k.get("guven")], [0.5])
 
     def test_aciklamali_tur_yalniz_on_elemeden_gecenlere(self):
         hakem = sahte_hakem()

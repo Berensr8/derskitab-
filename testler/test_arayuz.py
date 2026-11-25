@@ -283,3 +283,23 @@ class SunucuTesti(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TutarlilikOncelikTesti(unittest.TestCase):
+    """K56: tek modelin uyardığı çelişki düşük öncelikli sayılır, özette ayrı söylenir."""
+
+    def _t(self, guven, sayfa):
+        return Tespit(sayfa_no=sayfa, blok_no=1, bbox=(1, 1, 2, 2), kriter="tutarlilik", guven_skoru=guven,
+                      metin_parcasi="A cümlesi.", aciklama='s. 1: "A cümlesi." ile s. 2: "B cümlesi." çelişiyor olabilir.')
+
+    def test_tek_model_dusuk_oncelikli_ve_ayri_sayilir(self):
+        from derskitabi.kriterler.tutarlilik import TEK_MODEL_GUVENI
+        o = ozet.kriter_ozeti("tutarlilik", [self._t(1.0, 5), self._t(TEK_MODEL_GUVENI, 6)], BLOKLAR)
+        self.assertEqual([m["oncelik"] for m in o["maddeler"]], ["yüksek", "düşük"])
+        self.assertTrue(o["cumleler"][0].startswith("1 yerde"))
+        self.assertIn("yalnız bir yapay zekâ modeli", o["cumleler"][1])
+
+    def test_hepsi_tek_modelse(self):
+        from derskitabi.kriterler.tutarlilik import TEK_MODEL_GUVENI
+        o = ozet.kriter_ozeti("tutarlilik", [self._t(TEK_MODEL_GUVENI, 6)], BLOKLAR)
+        self.assertEqual(o["cumleler"][0], "Öne çıkan bir çelişki yok.")

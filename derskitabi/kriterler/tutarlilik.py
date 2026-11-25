@@ -47,6 +47,11 @@ IKINCI_GORUS_MODELI = "hf.co/ytu-ce-cosmos/Turkish-Gemma-9b-T1-GGUF:Q4_K_M"
 # setinde kaynak cümle eklenen cümlenin 1. komşusu olduğu hâlde benzerliği 0,68'di.
 KOMSU_ESIKLERI = (0.60, 0.65, 0.70)
 MIN_KELIME = 6
+# K56: yalnız gemma4'ün uyardığı (Turkish-Gemma'nın katılmadığı) çelişki düşük önceliğe iner. Gerçek kitaplarda (K53)
+# bu tür 14 uyarının 14'ü de çelişki değildi; yapay sette (K20) gerçek bulguların yalnız 4/40'ı buradan geldi.
+TEK_MODEL_GUVENI = 0.25
+TEK_MODEL_NOTU = ("Yalnız bir model uyardı — düşük öncelik: gerçek kitaplarla yapılan ölçümde bu tür uyarıların "
+                  "hiçbiri gerçek çelişki çıkmadı.")
 
 # Bir metin listesini satırları birim uzunlukta vektör matrisine çeviren fonksiyon
 Gomucu = Callable[[list[str]], np.ndarray]
@@ -401,12 +406,14 @@ def analiz_et(bloklar: list[Blok], gomucu: Gomucu | None = None, hakem: Hakem | 
         a, b = iz["a"], iz["b"]
         gerekce = iz["hakem"]["aciklama"]
         kim = "iki model de (gemma4, Turkish-Gemma)" if all(oylar) else "yalnız gemma4"
-        iz["guven"] = 1.0 if all(oylar) else 0.5  # kayıtta da görünsün (değerlendirme bunu okur)
+        iz["guven"] = 1.0 if all(oylar) else 0.5  # kayıtta da görünsün (değerlendirme bunu okur; K22 anlamıyla)
+        # K56: tek modelin uyarısı düşük önceliğe iner (silinmez). Raporda/ekranda güven TEK_MODEL_GUVENI.
+        tek = not all(oylar)
         tespitler.append(Tespit(
             sayfa_no=a.sayfa_no, blok_no=a.blok_no, bbox=a.bbox, kriter="tutarlilik",
             aciklama=(f"{_konum(a)}: \"{a.metin}\" ile {_konum(b)}: \"{b.metin}\" çelişiyor olabilir "
-                      f"({kim}). {gerekce}"),
-            guven_skoru=iz["guven"], basili_sayfa_no=a.basili_sayfa_no,
+                      f"({kim}). {gerekce}" + (f" {TEK_MODEL_NOTU}" if tek else "")),
+            guven_skoru=TEK_MODEL_GUVENI if tek else 1.0, basili_sayfa_no=a.basili_sayfa_no,
             alt_tur="kitap_ici_celiski", metin_parcasi=a.metin,
             ilgili_konumlar=[(b.sayfa_no, b.blok_no)]))
 

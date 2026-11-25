@@ -43,7 +43,8 @@ GUVEN = {
     "tutarlilik": "Ne kadar güvenilir? Bilerek eklenen 35 çelişkinin 27'sini buldu (çelişkileri sistemi geliştiren "
                   "taraf yazdı). Ama 3 yeni gerçek kitapta, bağımsız kurula göre gösterdiği 58 uyarının hiçbiri "
                   "gerçek çelişki değildi; okuyucuların bulduğu 5 gerçek çelişkinin hiçbirini göstermedi. Uyarılar "
-                  "'bu iki yeri karşılaştırın' anlamındadır, hata kanıtı değildir.",
+                  "'bu iki yeri karşılaştırın' anlamındadır, hata kanıtı değildir. Yalnız bir modelin uyardığı "
+                  "çelişkiler düşük önceliklidir.",
 
 }
 HAKEMSIZ = ("Bu incelemede yapay zekâ hakemi kapalıydı; açık olsaydı terim ve özel adlardan gelen yanlış "
@@ -281,8 +282,14 @@ def tutarlilik_cumleleri(maddeler: list[dict], karsilastirma: int | None = None,
     ek = " (bu kitap için daha önce yapılmış karşılaştırma kullanıldı)" if hazir else ""
     if not maddeler:
         return [(f"{kac}{ek}; " if kac else "") + ("çelişki bulunmadı." if kac else "Kitap içinde birbiriyle çelişen bilgi bulunmadı.")]
-    return [f"{len(maddeler)} yerde kitap kendi içinde çelişiyor olabilir. Her birinde çelişen iki cümleyi "
-            f"alıntıladık; karar sizin."] + ([f"{kac}{ek}."] if kac else [])
+    dusuk = sum(m["oncelik"] == "düşük" for m in maddeler)
+    goster = len(maddeler) - dusuk
+    cumleler = ([f"{goster} yerde kitap kendi içinde çelişiyor olabilir. Her birinde çelişen iki cümleyi "
+                 f"alıntıladık; karar sizin."] if goster else ["Öne çıkan bir çelişki yok."])
+    if dusuk:  # K56
+        cumleler.append(f"{dusuk} yer daha var ama yalnız bir yapay zekâ modeli uyardı; ölçümde bu tür uyarılar "
+                        f"gerçek çelişki çıkmadı. Listede 'düşük öncelikli' olarak duruyor.")
+    return cumleler + ([f"{kac}{ek}."] if kac else [])
 
 
 def kriter_ozeti(kriter: str, tespitler: list[Tespit] | None, bloklar: dict, ilk_no: int = 1,

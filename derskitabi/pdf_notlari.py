@@ -262,7 +262,7 @@ def notlari_ekle(belge: pymupdf.Document, bloklar: list[Blok], tespitler: dict[s
     """Tespitleri belgeye not olarak ekler; özet notu ve yer imlerini yazar.
 
     tespitler: {"yazim": [...], "okunabilirlik": [...], "tutarlilik": [...] ya da None (çalıştırılmadı)}
-    dusuk_guven: güveni 0,5'in altındaki yazım tespitleri de (gri) eklensin mi.
+    dusuk_guven: güveni 0,5'in altındaki tespitler de (yazım: gri; tutarlılıkta tek modelin uyarısı, K56) eklensin mi.
     kapsam: kitabın yalnız bir kısmı incelendiyse özet notuna yazılacak açıklama.
     Döner: {kriter: eklenen not sayısı, "dusuk_atlanan": n}
     """
@@ -309,7 +309,8 @@ def _ozet_notu(belge, tespitler, sayac, atlanan, dusuk_guven, kapsam=None, hakem
     satirlar = [f"{YAZAR} — otomatik inceleme notları", ""] + ([kapsam, ""] if kapsam else [])
     satirlar += [f"• {ad}: {_sayi_metni(k, tespitler, sayac, hakem)}" for k, ad in KRITER_ADLARI.items()]
     if atlanan:
-        satirlar.append(f"• Düşük öncelikli {atlanan} yazım tespiti bu PDF'e eklenmedi; hepsi Excel raporunda.")
+        satirlar.append(f"• Düşük öncelikli {atlanan} tespit (yazım ya da tek modelin uyardığı çelişki) bu PDF'e "
+                         f"eklenmedi; hepsi Excel raporunda.")
 
     elif dusuk_guven:
         satirlar.append("• Düşük öncelikli yazım tespitleri gri renkte eklendi.")

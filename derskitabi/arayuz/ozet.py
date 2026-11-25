@@ -40,9 +40,10 @@ GUVEN = {
 
     "mufredat": "Ne kadar güvenilir? Yalnız kitapta hiç geçmeyen kavramları yakalar; bir konunun yeterince "
                 "işlenip işlenmediğini değerlendirmez.",
-    "tutarlilik": "Ne kadar güvenilir? Bilerek eklenen 35 çelişkinin 27'sini buldu, bu sette yanlış alarm yok; "
-                  "gerçek kitaplarda kitap başına 0–1 yanlış alarm görüldü (4 kitap, ikisi ayar kitabı) ve yalnız "
-                  "bir modelin uyardığı tespitler sahte olabilir; çelişkileri sistemi geliştiren taraf yazdı.",
+    "tutarlilik": "Ne kadar güvenilir? Bilerek eklenen 35 çelişkinin 27'sini buldu (çelişkileri sistemi geliştiren "
+                  "taraf yazdı). Ama 3 yeni gerçek kitapta, bağımsız kurula göre gösterdiği 58 uyarının hiçbiri "
+                  "gerçek çelişki değildi; okuyucuların bulduğu 5 gerçek çelişkinin hiçbirini göstermedi. Uyarılar "
+                  "'bu iki yeri karşılaştırın' anlamındadır, hata kanıtı değildir.",
 
 }
 HAKEMSIZ = ("Bu incelemede yapay zekâ hakemi kapalıydı; açık olsaydı terim ve özel adlardan gelen yanlış "

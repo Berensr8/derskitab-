@@ -13,7 +13,7 @@ import sys
 import time
 from collections import Counter
 
-from k53_ortak import CIKTI, KITAP_AD, KITAPLAR, PROJE, json_oku, json_yaz, ortam_kontrol
+from k53_ortak import CIKTI, KITAP_AD, KITAPLAR, PROJE, _git, json_oku, json_yaz
 
 GEL = PROJE / "veri" / "gelistirme_h2"
 argv = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -29,7 +29,8 @@ def log(m: str) -> None:
 
 
 if not yalniz_say:
-    log(f"Kod: {ortam_kontrol(sert=False)}")
+    # K53 kilidi (ortam_kontrol) burada uygulanmaz: amaç güncel kodu denemek. Commit ve kirli dosyalar kayda geçer.
+    log(f"Kod: {_git('rev-parse', 'HEAD').strip()}; değişmiş: {_git('status', '--porcelain', '--', 'derskitabi').strip() or 'yok'}")
     GEL.mkdir(parents=True, exist_ok=True)
     for kitap in kitaplar:
         onbellek_yolu = GEL / f"{kitap}_tutarlilik_onbellek.json"

@@ -302,3 +302,67 @@ class YenidenDenemeTesti(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def kutu(sayfa, no, bbox, metin, tur="paragraf"):
+    return Blok(sayfa, no, bbox, metin, str(sayfa), tur)
+
+
+class K53YanlisAlarmTesti(unittest.TestCase):
+    """K53'te gerçek kitaplardaki yanlış alarm türleri: puanlama tablosu, yan yana sütunlar, etkinlikler."""
+
+    def test_puanlama_tablosu_hucreleri_alinmaz_ustundeki_metin_kalir(self):
+        bloklar = [
+            kutu(20, 1, (50, 40, 500, 80), "Afiş hazırlarken tarih öğrenmenin bireye ve topluma faydalarını "
+                                           "araştırarak önemli bilgileri seçmeniz beklenmektedir."),
+            kutu(20, 2, (180, 100, 420, 115), "DERECELİ PUANLAMA ANAHTARI", "kisa"),
+            kutu(20, 3, (60, 130, 120, 150), "1 (Geliştirilmeli)", "kisa"),
+            kutu(20, 4, (200, 130, 260, 150), "3 (Oldukça İyi)", "kisa"),
+            kutu(20, 5, (60, 160, 190, 200), "Afişte çok fazla bilimsel hata bulunmaktadır ve düzeltilmesi gerekir."),
+            kutu(20, 6, (200, 160, 330, 200), "Afişte bilimsel hata bulunmamaktadır ve içerik doğru verilmiştir."),
+        ]
+        self.assertEqual([c.sayfa_no * 10 + c.blok_no for c in bilgi_cumleleri(bloklar)], [201])
+
+    def test_tek_puanlama_gondermesi_sayfayi_cikarmaz(self):
+        # Biyoloji 9 s.127: bilgi sayfasında karekodla "dereceli puanlama anahtarına" gönderme
+        bloklar = [kutu(127, 1, (50, 40, 500, 80), "Yakın akraba türler, aynı cins kategorisi içerisinde yer alan "
+                                                   "bir taksonomik birimi oluşturmaktadır."),
+                   kutu(127, 2, (50, 90, 300, 100), "Dereceli puanlama anahtarı için karekodu okutunuz.", "kisa")]
+        self.assertEqual(len(bilgi_cumleleri(bloklar)), 1)
+
+    def _ciftler(self, b1, b2):
+        cumleler = bilgi_cumleleri([b1, b2])
+        return aday_ciftler(cumleler, sahte_gomucu([c.metin for c in cumleler]))
+
+    def test_yan_yana_sutunlar_eslesmez(self):
+        # Biyoloji 12 s.136: ksilem | floem karşılaştırma tablosu
+        sol = kutu(136, 20, (60, 541, 276, 565), "Malazgirt bölgesinde taşıma aşağıdan yukarıya doğru tek yönlüdür.")
+        sag = kutu(136, 21, (287, 541, 503, 565), "Malazgirt bölgesinde taşıma aşağıdan yukarıya, yukarıdan aşağıya çift yönlüdür.")
+        self.assertEqual(self._ciftler(sol, sag), [])
+
+    def test_alt_alta_ayni_sayfa_eslesir(self):
+        ust = kutu(22, 1, (60, 100, 500, 130), "Malazgirt bölgesinde taşıma aşağıdan yukarıya doğru tek yönlüdür.")
+        alt = kutu(22, 9, (60, 600, 500, 630), "Malazgirt bölgesinde taşıma aşağıdan yukarıya, yukarıdan aşağıya çift yönlüdür.")
+        self.assertEqual(len(self._ciftler(ust, alt)), 1)
+
+    def test_yanlis_bilgi_bulma_etkinligi_alinmaz(self):
+        # Tarih 9 s.36: metin bilerek yanlış yazılmış
+        bloklar = [kutu(36, 1, (50, 40, 500, 80), "“Tarihin Doğası” ile ilgili aşağıdaki metnin bazı cümleleri yanlış "
+                                                  "bilgi içermektedir. Bu cümleleri tespit edip düzelterek yeniden yazınız."),
+                   kutu(36, 3, (50, 100, 500, 400), "Değişim ve süreklilik kavramları ise tarihin statik doğasını "
+                                                    "yansıtır ve bu nedenle tarihçiler onları incelemez.")]
+        self.assertEqual(bilgi_cumleleri(bloklar), [])
+
+    def test_hatali_bilgi_anlatimi_yonerge_degil(self):
+        # Tarih 9 s.57: anlatım cümlesi, ardındaki bilgi kalmalı
+        bloklar = [kutu(57, 1, (50, 40, 500, 80), "Dijitalleştirilen verilerdeki yanlış, eksik ya da hatalı bilgiler "
+                                                  "ayıklandıktan sonra meta veriler oluşturulmaktadır."),
+                   kutu(57, 2, (50, 100, 500, 140), "Arşivlerdeki belgeler uzmanlar tarafından dikkatle incelenerek "
+                                                    "araştırmacıların kullanımına sunulmaktadır.")]
+        self.assertEqual(len(bilgi_cumleleri(bloklar)), 2)
+
+    def test_bosluklu_etkinlik_maddesi_bilgi_cumlesi_degil(self):
+        # Biyoloji 12 s.116
+        self.assertFalse(bilgi_cumlesi_mi("(...) ETS’de son elektron alıcı organiktir ve bu madde NADP olarak bilinir."))
+        self.assertFalse(bilgi_cumlesi_mi("21. (…) ETS’de son elektron alıcı inorganiktir ve bu madde oksijendir."))
+        self.assertTrue(bilgi_cumlesi_mi("ETS’de son elektron alıcı inorganiktir (O2) ve oksijenli solunumda görülür."))

@@ -72,6 +72,9 @@ _YALNIZ_KARAR = "\nYalnız kararını ver."
 _YONERGE = re.compile(r"[ıiuü]n[ıiuü]z")
 # Test şıkkı: "C) Dağlar genellikle denize paralel uzanmaktadır." kitabın iddiası değil
 _SIK = re.compile(r"^\s*[A-EİI]\s*\)")
+# Boşluklu etkinlik maddesi: "(...) ETS'de son elektron alıcı organiktir (NADP)." öğrenci doğru/yanlış ya da
+# fotosentez/solunum yazar; maddeler bilerek birbirine zıttır (K53, Biyoloji 12 s.116)
+_BOSLUK = re.compile(r"^\s*(?:\d{1,3}\s*[.)]\s*)?\(\s*(?:\.{2,}|…|_+)?\s*\)")
 # Karakter konuşması ("Ayşe: …", "Ahmet: …"): sorulardaki öğrenci karakterleri bilerek farklı
 # görüşler savunur; kitabın iddiası değildir (K20 tanımı). Biyoloji 10, s.88'de iki karakterin
 # sözleri "çelişki" diye işaretlendi. "Not:", "Örnek:" gibi başlıklar konuşma sayılmaz.
@@ -94,10 +97,19 @@ _DY_IFADE = re.compile(r"doğru ise|yanlış ise|doğru mu,? yanlış mı|doğru
 _DY_ISARET = re.compile(r"işaretle|yazınız|belirtiniz|koyunuz|[“\"']D[”\"']|✔|✓", re.I)
 _DY_BASLIK = re.compile(r"^\s*(?:\w+\s+)?D\s*/?\s*Y(?:\s+\w+)?\s*$")  # "D Y", "Bilgiler D Y", "Özellikler D Y Açıklama"
 _YENI_SORU = re.compile(r"^\s*\d{1,2}\s*[.)](?:\s|$)")
+# "Aşağıdaki metnin bazı cümleleri yanlış bilgi içermektedir. … tespit edip düzelterek …" etkinliği: metin bilerek
+# yanlış yazılır (K53, Tarih 9 s.36: "Değişim ve süreklilik kavramları … statik doğasını yansıtır" çelişki sanıldı)
+# Yönerge sözü olmalı: "verilerdeki … hatalı bilgiler ayıklandıktan sonra" (Tarih 9 s.57) anlatımdır, yönerge değil.
+_HATALI_METIN = re.compile(r"yanlış bilgi(?:ler)? içer|tespit edip düzelt|yanlış(?:ları|lıkları) (?:bulup|tespit)"
+                           r"|hatalı (?:bilgi|cümle|ifade)(?:ler)?i (?:bul|tespit|düzelt)", re.I)
+
+
+def _dy_cumlesi(c: str) -> bool:
+    return bool(_DY_IFADE.search(c) and _DY_ISARET.search(c)) or bool(_DY_BASLIK.match(c)) or bool(_HATALI_METIN.search(c))
 
 
 def _dogru_yanlis_yonergesi(metin: str) -> bool:
-    return bool(_DY_IFADE.search(metin) and _DY_ISARET.search(metin)) or bool(_DY_BASLIK.match(metin))
+    return _dy_cumlesi(metin)
 
 
 def dogru_yanlis_suz(tespitler: list[Tespit], bloklar: list[Blok]) -> list[Tespit]:
@@ -125,7 +137,7 @@ def _yonergeden_uzun_mu(metin: str) -> bool:
     if len(cumleler) <= 1:
         return False
     for i, c in enumerate(cumleler):
-        if (_DY_IFADE.search(c) and _DY_ISARET.search(c)) or _DY_BASLIK.match(c):
+        if _dy_cumlesi(c):
             return i < len(cumleler) - 1
     son_isaret = max((i for i, c in enumerate(cumleler) if _DY_IFADE.search(c) or _DY_ISARET.search(c)), default=-1)
     return 0 <= son_isaret < len(cumleler) - 1
@@ -151,6 +163,38 @@ def dogru_yanlis_bloklari(bloklar: list[Blok]) -> set[tuple[int, int]]:
     return sonuc
 
 
+# Puanlama anahtarı (dereceli puanlama, değerlendirme ölçeği): hücreleri bir öğrenci çalışmasının farklı başarı
+# düzeylerini anlatır ("Afişte çok fazla / az sayıda bilimsel hata bulunmaktadır"); kitabın bilgisi değildir.
+# K53'te 57 yanlış alarmın 28'i buradan geldi. Sayfada en az iki farklı düzey etiketi olmalı: yalnız karekodla
+# "dereceli puanlama anahtarına" gönderme yapan bilgi sayfaları (Biyoloji 9 s.127, Coğrafya 9 s.165) etkilenmez.
+_DUZEY = re.compile(r"geliştirilmeli|kabul edilebilir|oldukça iyi|kısmen yeterli|çok iyi\s*\)|başarı düzeyi"
+                    r"|performans\s+düzeyi|başarı puanı|(?:mükemmel|yetersiz|orta|zayıf|iyi)\s*\(\s*\d\s*\)", re.I)
+_PUANLAMA_BASLIK = re.compile(r"puanlama anahtar|dereceli puanlama|derecelendirme ölçeği|değerlendirme ölçeği"
+                              r"|ölçütler", re.I)
+
+
+def puanlama_tablosu_bloklari(bloklar: list[Blok]) -> set[tuple[int, int]]:
+    """Puanlama tablosunun hücreleri: düzey etiketli sayfada tablonun üst kenarından (ilk düzey etiketi ya da kısa
+    puanlama başlığı) aşağıdaki bloklar. Tablonun üstündeki metin kalır."""
+    duzeyler, ust = {}, {}
+    for b in bloklar:
+        bulunan = {m.group().lower().replace("i̇", "i") for m in _DUZEY.finditer(b.metin)}
+        baslik = len(b.metin.split()) <= 12 and _PUANLAMA_BASLIK.search(b.metin)
+        if bulunan:
+            duzeyler.setdefault(b.sayfa_no, set()).update(bulunan)
+        if bulunan or baslik:
+            ust[b.sayfa_no] = min(ust.get(b.sayfa_no, float("inf")), b.bbox[1])
+    return {(b.sayfa_no, b.blok_no) for b in bloklar
+            if len(duzeyler.get(b.sayfa_no, ())) >= 2 and b.bbox[3] > ust[b.sayfa_no] - 3}
+
+
+def yan_yana(a: tuple, b: tuple) -> bool:
+    """İki kutu aynı satırda yan yana mı (dikeyde en az yarı yarıya örtüşür, yatayda ayrıdır)."""
+    (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = a, b
+    ortak = min(ay1, by1) - max(ay0, by0)
+    return ortak > 0.5 * min(ay1 - ay0, by1 - by0) and (ax1 <= bx0 or bx1 <= ax0)
+
+
 @dataclass
 class Cumle:
     metin: str
@@ -172,6 +216,7 @@ def bilgi_cumlesi_mi(c: str) -> bool:
             and sum(map(len, k)) / len(k) >= 3.5
             and not c.startswith("Görsel")
             and not _SIK.match(c)
+            and not _BOSLUK.match(c)
             and not c.rstrip().endswith("?")
             and not any(_YONERGE.search(w.lower()) for w in k))
 
@@ -209,7 +254,7 @@ def bilgi_cumleleri(bloklar: list[Blok], haric: set | None = None) -> list[Cumle
     haric: alınmayacak bloklar {(sayfa_no, blok_no)} (alıntılar, alinti_haric()).
     Satır satır bloklara bölünmüş paragraflar birleştirilir (satirlar.py); cümle, başladığı bloğa bağlanır."""
     indeks = {id(b): k for k, b in enumerate(bloklar)}
-    haric = (haric or set()) | dogru_yanlis_bloklari(bloklar)
+    haric = (haric or set()) | dogru_yanlis_bloklari(bloklar) | puanlama_tablosu_bloklari(bloklar)
     gorulen, sonuc = set(), []
     for grup in satir_gruplari(bloklar):
         metin, baslar = grup_metni(grup)
@@ -240,6 +285,10 @@ def aday_ciftler(cumleler: list[Cumle], vektorler: np.ndarray) -> list[tuple[int
         for sira, j in enumerate(satir):
             a, b = cumleler[i], cumleler[j]
             if S[i, j] < KOMSU_ESIKLERI[sira] or (a.sayfa_no, a.blok_no) == (b.sayfa_no, b.blok_no):
+                continue
+            # Aynı satırda yan yana iki kutu bir karşılaştırma tablosunun sütunlarıdır (ksilem | floem,
+            # tropizma | nasti): bilerek zıt yazılır. K53'te 19 yanlış alarm; gerçek çelişkilerin hiçbiri böyle değil.
+            if a.sayfa_no == b.sayfa_no and yan_yana(a.bbox, b.bbox):
                 continue
             sa, sb = _sade(a.metin), _sade(b.metin)
             if sa in sb or sb in sa:  # biri diğerinin aynısı/parçası: çelişemez

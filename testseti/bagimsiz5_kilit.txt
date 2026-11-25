@@ -18,3 +18,27 @@ Parmak izleri (SHA-256, LF):
 - `veri/bagimsiz5/biyoloji12_tutarlilik_adaylar.json`: `4397a4096573f23a55ac61a408f0f69015f005004bb7c206dfd38688516e4877`
 - `veri/bagimsiz5/biyoloji12_tutarlilik_tespitler.json`: `f99fabce0d706f9ccf0c709748a47ed7297f1273250a3ec6fbf11231565136b6`
 - `veri/bagimsiz5/orneklem.json`: `8523d710c3ddb70e48a753f75d7e0256bf2a54676b014bfdb94a8c5cbf2d7bee`
+
+## Kurul öncesi ek kilit (2026-11-25)
+
+A cevapları birleştirildi (61 benzersiz çift, 2 dayanaksız) ve kurul dosyası hazırlandı (209 çift: sistem
+örneklemi 148 + A 61; 4 bölüm). Bu dosyalar kurul cevapları gelmeden önce kilitlenir. Gemini'nin Tarih ve
+Biyoloji cevapları kopyalanırken ayraçlarını kaybetmişti; sütun sınırları öğrencinin gönderdiği ekran
+görüntülerinden alınarak aynı metin bölündü (ayraçlar silinince metin birebir aynı; denetlendi).
+
+- `veri/bagimsiz5/A_birlesik.json`: `c5a012f90221eb775c7e1f81b4c0282f75353f9cb3d7e0e1fa719d1a140308d2`
+- `veri/bagimsiz5/kurul_anahtar.json`: `4c5fe2c009fe0ae08c2f5aa504e0de4f59c29cec951ce65940d459f3e40023a3`
+- `bagimsiz_degerlendirme5/KURUL_talimat.txt`: `d474944b02ab83ef41420fe79befbfbeb5cab9cde178a417c763a9d5e088f0c1`
+- `bagimsiz_degerlendirme5/KURUL_talimat_bolum1.txt`: `e61a7913c54febd38e02d3cbd7b41bf602cf44f54202103a53e5ef2afdddd7dc`
+- `bagimsiz_degerlendirme5/KURUL_talimat_bolum2.txt`: `aaadb8781c9e2678d13655be76b4fe48e4caa19fe6fb19a5963a6867b4780a1b`
+- `bagimsiz_degerlendirme5/KURUL_talimat_bolum3.txt`: `ea9e714e66aba7279273a445736c88a1eef296eb86d5e0ce31f88980fefce032`
+- `bagimsiz_degerlendirme5/KURUL_talimat_bolum4.txt`: `e775f51d8b347b3f04553475bfe9afa82438a66018c3b17ebaf129d27d255476`
+- `bagimsiz_degerlendirme5/biyoloji_deepseek.txt`: `2081f088de2e568692a4af2b85a5aa18041514227621f61e0a52433c51c3a4b1`
+- `bagimsiz_degerlendirme5/biyoloji_gemini.txt`: `f5090fdaf6326144d8df7ef1cd12d2d252129a136141561088ce51fc9a0fc702`
+- `bagimsiz_degerlendirme5/biyoloji_gpt.txt`: `fd980fafa1d8ac2bd55798989bfa230ad98b7da8941a7f842050d1fc01cdda71`
+- `bagimsiz_degerlendirme5/coğrafya_deepseek.txt`: `45a7c6c2b096603a5a82508a0fe5ba28c1c0443af196477450e01daa3264dc2b`
+- `bagimsiz_degerlendirme5/coğrafya_gemini.txt`: `ac000b2627ef80eef2f88cafae0bc31fd64316d2805a1aaafc372c6715ed381c`
+- `bagimsiz_degerlendirme5/coğrafya_gpt.txt`: `dd6c976592f8becef6c81b075abec5629d284afb5f9d5bab4fa8497f61a726db`
+- `bagimsiz_degerlendirme5/tarih_deepseek.txt`: `79b98914f4b96ccebb3daa6d7ff31926160b90fb46a45ea9bf093b9939c5da0a`
+- `bagimsiz_degerlendirme5/tarih_gemini.txt`: `019d868b2841bf93839d04942abb9ac5eb4cb25748add79b52d561877e9a41a1`
+- `bagimsiz_degerlendirme5/tarih_gpt.txt`: `d8eae011d98a4e34506caeadc1000389a1a90f37764b4fe71771953a00503a8a`

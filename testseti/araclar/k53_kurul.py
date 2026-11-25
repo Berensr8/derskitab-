@@ -71,10 +71,21 @@ for i, m in enumerate(maddeler, 1):
 
 (PAKET / "KURUL_talimat.txt").write_text(TALIMAT.format(n=len(maddeler)) + "\n".join(satirlar) + "\n",
                                          encoding="utf-8", newline="\n")
+# Tek seferde verilemeyecek kadar uzun: aynı sırayla PARCA parçaya bölünür (ön kayıt §2 izin verir). Her parçada
+# talimatın tamamı var; kimlikler değişmez. Cevaplar model başına tek dosyada (KURUL_<model>.txt) art arda durur.
+PARCA = 4
+boy = -(-len(satirlar) // PARCA)
+for p in range(PARCA):
+    dilim = satirlar[p * boy:(p + 1) * boy]
+    bas = TALIMAT.format(n=len(dilim)).replace(
+        "Aşağıda üç MEB", f"(Bölüm {p + 1}/{PARCA}: {dilim[0][:4]}–{dilim[-1][:4]}) Aşağıda üç MEB")
+    (PAKET / f"KURUL_talimat_bolum{p + 1}.txt").write_text(bas + "\n".join(dilim) + "\n",
+                                                          encoding="utf-8", newline="\n")
 for m in maddeler:
     for t in ("a", "b"):
         m[t].pop("_c")
 json_yaz(maddeler, CIKTI / "kurul_anahtar.json")
 print(f"Kurula {len(maddeler)} çift: sistem örneklemi {len(orneklem)}, A {len(a_maddeler)} "
       f"(bunların {eslesen_a}'i sistem örnekleminde zaten vardı)")
-print(f"KURUL_talimat.txt: {(PAKET / 'KURUL_talimat.txt').stat().st_size // 1024} KB")
+print(f"KURUL_talimat.txt: {(PAKET / 'KURUL_talimat.txt').stat().st_size // 1024} KB; bölümler:",
+      [f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(PAKET.glob("KURUL_talimat_bolum*.txt"))])

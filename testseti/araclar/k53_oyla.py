@@ -15,7 +15,7 @@ KURUL = {"chatgpt": ("gpt",), "gemini": ("gemini", "gemİni"), "deepseek": ("dee
 
 
 def dosya(ad: str):
-    adaylar = [p for p in PAKET.glob("KURUL_*.txt") if p.name != "KURUL_talimat.txt"
+    adaylar = [p for p in PAKET.glob("KURUL_*.txt") if not p.name.startswith("KURUL_talimat")
                and any(k in p.stem.lower() for k in KURUL[ad])]
     if len(adaylar) != 1:
         raise SystemExit(f"DUR: {ad} için kurul dosyası bulunamadı ya da birden çok: {adaylar}")

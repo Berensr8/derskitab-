@@ -59,3 +59,18 @@ paragraflarda çevre değişmez. Çiftler, kimlikler, sıra ve A birleştirmesi 
 - `bagimsiz_degerlendirme5/KURUL_talimat_bolum2.txt`: `88b3b1c70a84186ebaf95967e46a0c7a7b7182118a876158cd8289e29da6c855`
 - `bagimsiz_degerlendirme5/KURUL_talimat_bolum3.txt`: `3095403a4fe7f88cbc1c4a89307da99b3ca4fafb0bea30340915d239707ca443`
 - `bagimsiz_degerlendirme5/KURUL_talimat_bolum4.txt`: `d6af8fa908c4807dc3521f5c1deaa7a02ab287269d378638c997ffbabf3e90bc`
+
+## Kurul cevapları geldi (2026-11-25, sayımdan önce)
+
+Üç modelin cevap dosyası okundu; her birinde 209 kimliğin hepsi var. Oylar sayılmadan önce parmak izleri:
+
+- `bagimsiz_degerlendirme5/KURUL_GEMİNİ.txt` (13:23): `9514e69e5adc13177d6f365d57f337c62f064c97f2d2af1b674074dd7b31260a`
+- `bagimsiz_degerlendirme5/KURUL_DEEPSEEK.txt` (13:14): `f2ff9709fd8f17e82402d8a2007b6e4fdbe365ae05cb90f8e08a5a896da9b849`
+- `bagimsiz_degerlendirme5/KURUL_GPT.txt` (12:10): `d5d4ec0b364b0eddcef4eb1d3f5f4f9925b98ef05ee99f5a8b18ebcfdb620391`
+
+ChatGPT dosyası, düzeltilmiş bölüm dosyalarından (12:05) yalnız 5 dakika sonra kaydedilmiş. Cevaplarda da eski
+(çevresiz) dosyanın izi var: eskiden çevresiz olan 107 çiftte ChatGPT 12 kez EMİN DEĞİLİM diyor (öteki 102 çiftte
+6); Gemini 3, DeepSeek 4. Ör. Ç023 için "seçenek olup olmadığı çevre metinden kesinleşmiyor" diyor, oysa yeni
+çevrede "D)", "E)" şıkları görünüyor. Kural: ChatGPT eski dosyalarla cevap verdiyse (ya da bilinmiyorsa) dört
+bölüm yeni dosyalarla, yeni sohbetlerde yeniden sorulur; eski dosya saklanır, sayılmaz. Bu kural oylar
+sayılmadan konmuştur.

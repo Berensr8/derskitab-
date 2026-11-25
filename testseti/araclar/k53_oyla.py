@@ -11,12 +11,17 @@ from collections import Counter
 from k53_ortak import CIKTI, KITAP_AD, KITAPLAR, PAKET, PROJE, json_oku, json_yaz
 from k53_cumle import ayni_cift, ayni_cumle, norm, yerlestir
 
-KURUL = {"chatgpt": ("gpt",), "gemini": ("gemini", "gemİni"), "deepseek": ("deepseek",)}
+KURUL = {"chatgpt": ("gpt",), "gemini": ("gemini",), "deepseek": ("deepseek",)}
+
+
+def kucuk(s: str) -> str:
+    """Türkçe büyük harfli dosya adları için (KURUL_GEMİNİ → kurul_gemini)."""
+    return s.replace("İ", "i").lower().replace("ı", "i")
 
 
 def dosya(ad: str):
     adaylar = [p for p in PAKET.glob("KURUL_*.txt") if not p.name.startswith("KURUL_talimat")
-               and any(k in p.stem.lower() for k in KURUL[ad])]
+               and any(k in kucuk(p.stem) for k in KURUL[ad])]
     if len(adaylar) != 1:
         raise SystemExit(f"DUR: {ad} için kurul dosyası bulunamadı ya da birden çok: {adaylar}")
     return adaylar[0]
@@ -33,13 +38,15 @@ def etiket(karar: str) -> str | None:
     return None
 
 
+# Kimlikten hemen sonra gelen karar. Kopyalarken sütun ayraçları kaybolabildiği için (ör. "Ç067ÇELİŞKİAynı…")
+# satıra değil, metnin tamamına bakılır; aynı kimlik ikinci kez geçerse ilki sayılır.
+KARAR = re.compile(r"([ÇC]\d{3})[\s|*\t]*(ÇELİŞKİ DEĞİL\s*\(kitab[ıi]n bilgisi değil\)|ÇELİŞKİ DEĞİL|ÇELİŞKİ|EMİN DEĞİLİM)")
+
+
 def oku(ad: str) -> dict:
     oy = {}
-    for satir in dosya(ad).read_text(encoding="utf-8").splitlines():
-        p = [x.strip().strip("*") for x in re.split(r"\t|\|", satir.strip().strip("|"))]
-        p = [x for x in p if x]
-        if len(p) >= 2 and re.fullmatch(r"[ÇC]\d{3}", p[0]) and etiket(p[1]):
-            oy.setdefault("Ç" + p[0][1:], etiket(p[1]))
+    for m in KARAR.finditer(dosya(ad).read_text(encoding="utf-8")):
+        oy.setdefault("Ç" + m.group(1)[1:], etiket(m.group(2)))
     return oy
 
 

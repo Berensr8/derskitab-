@@ -32,16 +32,18 @@ def norm(s: str) -> str:
 
 
 @lru_cache(maxsize=None)
-def havuz(kitap: str) -> tuple[list[str], dict[int, list[HavuzCumlesi]]]:
-    """(paragraf metinleri, sayfa → cümleler). Cümle, başladığı bloğun sayfasına bağlanır (tutarlilik.py gibi)."""
+def havuz(kitap: str) -> tuple[list[str], dict[int, list[HavuzCumlesi]], list[int]]:
+    """(paragraf metinleri, sayfa → cümleler, paragrafın ilk sayfası). Cümle, başladığı bloğun sayfasına bağlanır
+    (tutarlilik.py gibi)."""
     bloklar = bloklari_yukle(PROJE / "veri" / f"{kitap}_bloklar.json")
-    paragraflar, sayfalar = [], {}
+    paragraflar, sayfalar, p_sayfa = [], {}, []
     for grup in satir_gruplari(bloklar):
         metin, baslar = grup_metni(grup)
         if not metin.strip():
             continue
         g = len(paragraflar)
         paragraflar.append(metin)
+        p_sayfa.append(grup[0].sayfa_no)
         ara = 0
         for c in cumlelere_bol(metin):
             yer = metin.find(c, ara)
@@ -50,7 +52,7 @@ def havuz(kitap: str) -> tuple[list[str], dict[int, list[HavuzCumlesi]]]:
             ara = yer + len(c)
             b = grup[max(i for i, bas in enumerate(baslar) if bas <= yer)]
             sayfalar.setdefault(b.sayfa_no, []).append(HavuzCumlesi(b.sayfa_no, c, g, yer))
-    return paragraflar, sayfalar
+    return paragraflar, sayfalar, p_sayfa
 
 
 def benzerlik(a: str, b: str) -> float:
@@ -65,7 +67,7 @@ def benzerlik(a: str, b: str) -> float:
 
 def yerlestir(kitap: str, sayfa: int, alinti: str, komsu: int = 1) -> tuple[HavuzCumlesi | None, float]:
     """Alıntıya en benzeyen kitap cümlesi (sayfa ± komsu). Eşik altındaysa (None, en iyi skor)."""
-    _, sayfalar = havuz(kitap)
+    _, sayfalar, _ = havuz(kitap)
     en, skor = None, 0.0
     for s in range(sayfa - komsu, sayfa + komsu + 1):
         for c in sayfalar.get(s, []):
@@ -75,10 +77,24 @@ def yerlestir(kitap: str, sayfa: int, alinti: str, komsu: int = 1) -> tuple[Havu
     return (en, skor) if skor >= ESIK else (None, skor)
 
 
+AYRAC = " / "  # ayrı satır ya da kutu (puanlama tablosu hücresi, şık, madde)
+
+
 def cevre(kitap: str, c: HavuzCumlesi, once: int = 300, sonra: int = 200) -> str:
-    metin = havuz(kitap)[0][c.grup]
-    bas, son = max(0, c.yer - once), min(len(metin), c.yer + len(c.metin) + sonra)
-    return ("…" if bas > 0 else "") + metin[bas:son].replace("\n", " ") + ("…" if son < len(metin) else "")
+    """Cümlenin önünden ~once, ardından ~sonra karakter. Paragrafın yanına aynı sayfadaki komşu paragraflar " / " ile
+    eklenir; böylece tablo hücresi, şık ya da madde gibi tek satırlık paragraflarda da çevre görünür (K53, kurul
+    öncesi düzeltme). Uzun paragrafta sonuç eskisiyle aynıdır."""
+    paragraflar, _, p_sayfa = havuz(kitap)
+    ilk = son_g = c.grup
+    while ilk > 0 and p_sayfa[ilk - 1] == c.sayfa:
+        ilk -= 1
+    while son_g + 1 < len(paragraflar) and p_sayfa[son_g + 1] == c.sayfa:
+        son_g += 1
+    parcalar = [paragraflar[g].replace("\n", " ") for g in range(ilk, son_g + 1)]
+    akis = AYRAC.join(parcalar)
+    yer = sum(len(p) + len(AYRAC) for p in parcalar[:c.grup - ilk]) + c.yer
+    bas, son = max(0, yer - once), min(len(akis), yer + len(c.metin) + sonra)
+    return ("…" if bas > 0 else "") + akis[bas:son] + ("…" if son < len(akis) else "")
 
 
 def ayni_cumle(x: HavuzCumlesi, sayfa: int, metin: str) -> bool:

@@ -13,7 +13,7 @@ from k53_cumle import ayni_cift, cevre, yerlestir
 
 TALIMAT = """Aşağıda üç MEB ders kitabından (Tarih 9, Coğrafya 9, Biyoloji 12) alınmış {n} cümle çifti var. Her çiftteki iki cümle aynı kitabın farklı yerlerinden. Görevin her çift için karar vermek: Kitap bu iki yerde birbiriyle ÇELİŞEN bilgi veriyor mu?
 
-Her satırda: kimlik, kitap; sonra 1. cümle (« » içinde, PDF sayfa numarasıyla) ve geçtiği yerin çevresi; sonra 2. cümle ve çevresi.
+Her satırda: kimlik, kitap; sonra 1. cümle (« » içinde, PDF sayfa numarasıyla) ve geçtiği yerin çevresi; sonra 2. cümle ve çevresi. Çevre, cümlenin geçtiği sayfadan alınmıştır; içindeki « / » işareti ayrı satırları ya da kutuları (başlık, tablo hücresi, şık, madde, harita ya da görsel yazısı) ayırır.
 
 KARAR SEÇENEKLERİ (yalnız birini yaz):
 - ÇELİŞKİ: İki cümle AYNI ŞEY hakkında birbiriyle bağdaşmayan bilgi veriyor; ikisi birden doğru olamaz (ör. aynı olaya iki farklı tarih, aynı niceliğe iki farklı sayı, aynı kavrama birbirine aykırı tanım ya da özellik).

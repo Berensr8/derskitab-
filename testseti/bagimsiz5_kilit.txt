@@ -42,3 +42,20 @@ görüntülerinden alınarak aynı metin bölündü (ayraçlar silinince metin b
 - `bagimsiz_degerlendirme5/tarih_deepseek.txt`: `79b98914f4b96ccebb3daa6d7ff31926160b90fb46a45ea9bf093b9939c5da0a`
 - `bagimsiz_degerlendirme5/tarih_gemini.txt`: `019d868b2841bf93839d04942abb9ac5eb4cb25748add79b52d561877e9a41a1`
 - `bagimsiz_degerlendirme5/tarih_gpt.txt`: `d8eae011d98a4e34506caeadc1000389a1a90f37764b4fe71771953a00503a8a`
+
+## Kurul öncesi düzeltme: çevre kuralı (2026-11-25, oylama başlamadan)
+
+Kurul dosyası incelenirken 209 çiftin 107'sinde en az bir cümlenin çevresinin yalnız cümlenin kendisi olduğu
+görüldü (T1'in 58 çiftinin 29'unda iki taraf da): puanlama tablosu hücreleri, şıklar, maddeler tek satırlık
+paragraf olduğu için. Bu durumda kurul, iki satırın bir tablonun farklı başarı düzeyleri ya da bir sorunun
+şıkları olduğunu göremez. Kural, A ve sistem çiftleri için aynı biçimde genişletildi (k53_cumle.cevre): cümlenin
+paragrafına aynı sayfadaki komşu paragraflar " / " ile eklenir, pencere yine ~300/~200 karakter. Uzun
+paragraflarda çevre değişmez. Çiftler, kimlikler, sıra ve A birleştirmesi aynı (denetlendi). Yeni parmak izleri
+(öncekilerin yerine geçer):
+
+- `veri/bagimsiz5/kurul_anahtar.json`: `4b209bd0678558e0b98d748180944f95efa232186ccd7672d25d91d7d21fa71f`
+- `bagimsiz_degerlendirme5/KURUL_talimat.txt`: `8973f1b3974b188208d55ff512ef9a80de2faa1c5c36f303ac9672176c63f585`
+- `bagimsiz_degerlendirme5/KURUL_talimat_bolum1.txt`: `3b6a62c5735cc79792af68506994ea3cc45d3398e43235685da55c05a8d46fa8`
+- `bagimsiz_degerlendirme5/KURUL_talimat_bolum2.txt`: `88b3b1c70a84186ebaf95967e46a0c7a7b7182118a876158cd8289e29da6c855`
+- `bagimsiz_degerlendirme5/KURUL_talimat_bolum3.txt`: `3095403a4fe7f88cbc1c4a89307da99b3ca4fafb0bea30340915d239707ca443`
+- `bagimsiz_degerlendirme5/KURUL_talimat_bolum4.txt`: `d6af8fa908c4807dc3521f5c1deaa7a02ab287269d378638c997ffbabf3e90bc`

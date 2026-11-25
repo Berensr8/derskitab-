@@ -1,0 +1,12 @@
+# K57 kilidi (kurul cevaplarından önce)
+
+Ön kayıt: testseti/k57_on_kayit.md. Ölçülen kod 379c847; örneklem tohumu 20261126.
+
+- tarih9: havuz 509, işaretli 45, hedef sınıf 9
+- cografya9: havuz 450, işaretli 43, hedef sınıf 9
+- biyoloji12: havuz 419, işaretli 42, hedef sınıf 12
+
+Parmak izleri (LF):
+
+- `veri/bagimsiz6/kurul_anahtar.json`: `ea0769d98faac3bf2b7f0312e5f62fdf3534dae0b07263a01f9c88a19a491c19`
+- `bagimsiz_degerlendirme6/KURUL_talimat.txt`: `bb28b4d94479b4fcac3eaa693bb61d7eafbba2b364dab3550b77685c5278d347`

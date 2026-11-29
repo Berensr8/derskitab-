@@ -42,8 +42,8 @@ EN_YAKIN = 5  # hakeme gösterilen paragraf sayısı
 EN_AZ_KELIME = 12  # bu kadar kelimeden kısa bloklar paragraf sayılmaz (başlık, etiket)
 KARARLAR = ("karsilaniyor", "kismen", "karsilanmiyor")
 _CIKTI = re.compile(r"(?m)^\s*(?:ÖĞRENME ÇIKTILARI\s*\n\s*VE SÜREÇ BİLEŞENLERİ\s*)?"
-                    r"((?:BİY|SB)\.(\d+)\.(\d+)\.(\d+))\.\s+(.+?)\n\s*a\)", re.S)
-_ICERIK = re.compile(r"İÇERİK ÇERÇEVESİ(.*?)Anahtar Kavramlar(.*?)ÖĞRENME\s*\n?\s*KANITLARI", re.S)
+                    r"((?:BİY|SB|FB)\.(\d+)\.(\d+)\.(\d+))\.\s+(.+?)\n\s*a\)", re.S)  # FB: Fen Bilimleri (K52)
+_ICERIK = re.compile(r"İÇERİK\s+ÇERÇEVESİ(.*?)Anahtar\s+Kavramlar(.*?)ÖĞRENME\s*\n?\s*KANITLARI", re.S)
 # Kitapta tanıtım sayfası işaretleri: "İÇERİK ÇERÇEVESİ" (tema kapağı), "BU ÖĞRENME ALANINDA" (Sosyal Bilgiler
 # alan kapağı), "TEMA TEMA" (kapaktaki büyük yazı), "Tema sunusu", "Kitabın tanıtımı", "İçindekiler"
 _TANITIM = re.compile(r"İÇERİK ÇERÇEVESİ|BU ÖĞRENME ALANINDA|\bTEMA\s+TEMA\b|(?i:öğrenilecek anahtar kavramlar|"
@@ -119,8 +119,10 @@ def program_ciktilari(pdf_yolu) -> list[Cikti]:
                 ciktilar[kod] = Cikti(kod, int(m.group(2)), int(m.group(3)), _sade(m.group(5)))
                 grup.append(ciktilar[kod])
         else:
-            icerik = _sade(m.group(1))
-            kavramlar = [k.strip() for k in _sade(m.group(2)).split(",") if k.strip()]
+            # Fen Bilimleri programında başlık "Genellemeler/ İlkeler/ Anahtar Kavramlar/ Semboller vb." (K52)
+            icerik = re.sub(r"\s*Genellemeler/\s*İlkeler/\s*$", "", _sade(m.group(1)))
+            kavram_metni = re.sub(r"^/\s*Semboller vb\.\s*", "", _sade(m.group(2)))
+            kavramlar = [k.strip() for k in kavram_metni.split(",") if k.strip()]
             for c in grup:
                 c.icerik, c.kavramlar = icerik, kavramlar
             grup = []

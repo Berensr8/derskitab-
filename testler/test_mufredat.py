@@ -22,6 +22,15 @@ def sahte_gomucu(metinler):
                       1.0 * ("zar" in m.lower() or "taşıma" in m.lower()) + 0.01] for m in metinler])
 
 
+def _turkce_font():
+    """Türkçe harfleri çizebilen bir sistem yazı tipi (Windows: Arial)."""
+    from pathlib import Path
+    for yol in (Path("C:/Windows/Fonts/arial.ttf"), Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")):
+        if yol.exists():
+            return str(yol)
+    raise unittest.SkipTest("Türkçe yazı tipi bulunamadı")
+
+
 class ProgramTesti(unittest.TestCase):
     def test_kavram_ek_alabilir_ve_cok_kelimeli(self):
         sayfalar = mufredat.kavram_sayfalari(["aktif taşıma", "ökaryot", "besin zinciri"], BLOKLAR)
@@ -65,6 +74,31 @@ class ProgramTesti(unittest.TestCase):
                          {"kan basıncı dengesi": [30], "sivil toplum kuruluşu (STK)": []})
         self.assertEqual(mufredat._bicimler("üretim-dağıtım-tüketim"), ["üretim dağıtım tüketim"])
         self.assertEqual(mufredat._bicimler("sivil toplum kuruluşu (STK)"), ["sivil toplum kuruluşu", "STK"])
+
+    def test_fen_programi_bicimi(self):
+        # K52: Fen Bilimleri programı "FB." kodu ve "Genellemeler/ İlkeler/ Anahtar Kavramlar/ Semboller vb." başlığı
+        import tempfile
+        from pathlib import Path
+        import pymupdf
+        satirlar = ["ÖĞRENME ÇIKTILARI", "VE SÜREÇ BİLEŞENLERİ",
+                    "FB.7.1.1. Uzay araştırmaları için geliştirilen teknolojileri karşılaştırabilme",
+                    "a) Teknolojilerin özelliklerini belirler.",
+                    "İÇERİK ÇERÇEVESİ Uzayda Neler Var?", "Genellemeler/", "İlkeler/", "Anahtar Kavramlar/",
+                    "Semboller vb.", "uzay, yıldız, galaksi", "ÖĞRENME", "KANITLARI", "Testler kullanılabilir."]
+        with tempfile.TemporaryDirectory() as d:
+            yol = Path(d) / "fen.pdf"
+            belge = pymupdf.open()
+            sayfa = belge.new_page()
+            for i, s in enumerate(satirlar):
+                sayfa.insert_text((40, 40 + 18 * i), s, fontname="helv", fontsize=10,
+                                  fontfile=None) if s.isascii() else sayfa.insert_text(
+                    (40, 40 + 18 * i), s, fontsize=10, fontname="tr", fontfile=_turkce_font())
+            belge.save(yol)
+            belge.close()
+            c = mufredat.program_ciktilari(yol)
+        self.assertEqual([(x.kod, x.sinif, x.tema) for x in c], [("FB.7.1.1", 7, 1)])
+        self.assertEqual(c[0].kavramlar, ["uzay", "yıldız", "galaksi"])
+        self.assertEqual(c[0].icerik, "Uzayda Neler Var?")
 
     def test_program_altligi_kavrama_karismaz(self):
         self.assertEqual(mufredat._sade("töre 77 SOSYAL BİLGİLER DERSİ ÖĞRETİM PROGRAMI"), "töre")

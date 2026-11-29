@@ -73,8 +73,10 @@ OLCULEN_BASARI = [
      "yaklaşık %56 (10/18); 31 gerçek tespitin ~21'i alıntılarda; denemede eksik kesmelerin yalnız ~%28'ini buldu.",
      "testseti/kesme_sonuclari.md (K34)"),
     ("Dilsel karmaşıklık (okunabilirlik)", "Formüller sınıf düzeyini ayırt etmiyor (aynı ders içinde de); "
-     "cümle ve kelime uzunluğunu ölçüyor. Tespitler 'dilsel karmaşıklık uyarısı' olarak okunmalı.",
-     "testseti/okunabilirlik_sonuclari.md (K24)"),
+     "cümle ve kelime uzunluğunu ölçüyor. 3 yeni kitapta bağımsız kurulla (K57, kod 379c847): işaretlenen "
+     "paragrafların 9/45'i (%20), işaretlenmeyenlerin 8/45'i (%18) zor bulundu; fark anlamlı değil. Tespitler "
+     "'uzun cümleli, uzun kelimeli paragraf' olarak okunmalı.",
+     "testseti/bagimsiz6_sonuclari.md (K57), testseti/okunabilirlik_sonuclari.md (K24)"),
     ("Bilgi tutarsızlığı", "Bilerek eklenen 35 çelişkinin 27'si bulundu (%77; çelişkileri sistemi geliştiren taraf "
      "yazdı, kod d36da3f). Projede kullanılmamış 3 gerçek kitapta bağımsız kurulla (K53, kod 1af6d4d): gösterilen "
      "58 tespitin 0'ı gerçek çelişki (isabet %0, %95 üst sınır %6), kitap başına 19 yanlış alarm; okuyucuların "
@@ -85,7 +87,7 @@ OLCULEN_BASARI = [
      "kavramı yakalar: bir tema çıkarıldığında kavramlarının çoğu başka temalarda da geçtiği için eksik görünmez. "
      "Öğrenme çıktısı kapsamını dil modeliyle değerlendirme ölçütü geçemedi (ürüne alınmadı).",
      "KARARLAR.md K31 ve eki"),
-    ("Yazım dışındaki kriterler", "Okunabilirlik ve müfredatta isabet etiketlerini geliştirici (yapay zekâ asistanı) tek başına koydu; bağımsız etiketleme yapılmadı (yazım ve noktalama K39, K42, K45, K49'da; bilgi tutarsızlığı K53'te bağımsız kurulla ölçüldü).",
+    ("Yazım dışındaki kriterler", "Müfredatta isabet etiketlerini geliştirici (yapay zekâ asistanı) tek başına koydu; bağımsız etiketleme yapılmadı (yazım ve noktalama K39, K42, K45, K49'da; bilgi tutarsızlığı K53'te; okunabilirlik K57'de bağımsız kurulla ölçüldü).",
      "docs/yontem_incelemesi_2026-11-09.md (Bulgu 3)"),
     ("Kapsam dışı", "Bu sistem şunları denetlemez: bilgilerin dış kaynakla doğruluğu, anlatım bozukluğu, "
      "görsel/tablo/altyazı, kitabın tutarlı biçimde tekrarladığı bir yanlış.",

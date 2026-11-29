@@ -35,8 +35,9 @@ GUVEN = {
              "ekler. Büyük harfle yazılmış kelimelerdeki 'İ yerine I' uyarılarında basılı harfe bakılır: harf "
              "sayfada noktalıysa sorun PDF'tedir, uyarı düşük önceliğe iner. Her tespite mutlaka göz atın.",
 
-    "okunabilirlik": "Ne kadar güvenilir? Ölçüler cümle ve kelime uzunluğuna dayanır; ölçtüğümüzde "
-                     "aynı dersin farklı sınıf kitaplarını bile ayırt etmedi. İşaretler 'buraya bir bakın' anlamındadır.",
+    "okunabilirlik": "Ne kadar güvenilir? Ölçüler cümle ve kelime uzunluğuna dayanır. 3 yeni kitapta bağımsız "
+                     "kurula göre işaretlenen paragrafların %20'si, işaretlenmeyenlerin %18'i zor bulundu: işaret, "
+                     "zor paragrafı ayırt etmiyor. İşaretler yalnız 'uzun cümleli, uzun kelimeli paragraf' anlamındadır.",
 
     "mufredat": "Ne kadar güvenilir? Yalnız kitapta hiç geçmeyen kavramları yakalar; bir konunun yeterince "
                 "işlenip işlenmediğini değerlendirmez.",

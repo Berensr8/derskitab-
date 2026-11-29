@@ -10,3 +10,15 @@ Parmak izleri (LF):
 
 - `veri/bagimsiz6/kurul_anahtar.json`: `ea0769d98faac3bf2b7f0312e5f62fdf3534dae0b07263a01f9c88a19a491c19`
 - `bagimsiz_degerlendirme6/KURUL_talimat.txt`: `bb28b4d94479b4fcac3eaa693bb61d7eafbba2b364dab3550b77685c5278d347`
+
+## Kurul cevapları geldi (2026-11-29, sayımdan önce)
+
+DeepSeek'in kullanım hakkı bittiği için öğrenci üçüncü üye olarak Claude'u yeni ve bağlamsız bir sohbette kullandı
+(ön kayıtta DeepSeek vardı: sapma). Claude sistemi geliştiren modelle aynı aileden olduğu için bağımsızlığı daha
+zayıftır; paragrafların işaretli olup olmadığını görmedi. Kural (sayımdan önce): ana sonuç ChatGPT + Gemini + Claude
+çoğunluğuyla; sağlamlık için ayrıca yalnız ChatGPT ve Gemini'nin hemfikir olduğu paragraflarla. İki hesap aynı
+sonuca varmazsa bu açıkça yazılır.
+
+- `bagimsiz_degerlendirme6/KURUL_GPT.txt`: `34cb168819ab623023945fbf6d72b95c2b730a946825265fa14c4d0090ad8417`
+- `bagimsiz_degerlendirme6/KURUL_GEMİNİ.txt`: `0fc37dc70bb43587495dcaa78d51423af15d7e6312de45541856833f60b48f08`
+- `bagimsiz_degerlendirme6/KURUL_CLAUDE.txt`: `f175e9ed7037fe22fe6b74b43495d1e8f5fef83d6b8f6ce1be2564242e45473d`

@@ -12,7 +12,10 @@ from k53_ortak import PROJE, json_oku, json_yaz
 
 CIKTI = PROJE / "veri" / "bagimsiz6"
 PAKET = PROJE / "bagimsiz_degerlendirme6"
-KURUL = {"chatgpt": ("gpt",), "gemini": ("gemini",), "deepseek": ("deepseek",)}
+# Sapma (sayımdan önce yazıldı, bagimsiz6_kilit.txt): DeepSeek'in kullanım hakkı bittiği için üçüncü üye Claude (yeni,
+# bağlamsız sohbet). Sağlamlık için sonuç ayrıca yalnız ChatGPT ve Gemini'nin hemfikir olduğu paragraflarla verilir.
+KURUL = {"chatgpt": ("gpt",), "gemini": ("gemini",), "claude": ("claude",)}
+IKILI = ("chatgpt", "gemini")
 KARAR = re.compile(r"(O\d{2})[\s|*\t]*(KOLAY|UYGUN|ZOR)[\s|*\t]*(UZUN CÜMLE|TERİM|SOYUT|DİĞER|-|—)?", re.I)
 
 
@@ -99,6 +102,23 @@ fark = (R["I"]["oran"] or 0) - (R["D"]["oran"] or 0)
 R["fark_puan"] = round(100 * fark, 1)
 R["fisher_p"] = fisher_tek_yonlu(R["I"]["zor"], R["I"]["degil"], R["D"]["zor"], R["D"]["degil"])
 karar_verilen_I = R["I"]["zor"] + R["I"]["degil"]
+
+
+def ikili(k: str) -> str:
+    """Sağlamlık: yalnız ChatGPT ve Gemini; ikisi aynı yöndeyse o karar, değilse belirsiz."""
+    yon = {"ZOR" if oylar[a][k][0] == "ZOR" else "DEGIL" for a in IKILI}
+    return yon.pop() if len(yon) == 1 else "BELIRSIZ"
+
+
+sonuc_uc = sonuc
+sonuc = {k: ikili(k) for k in anahtar}
+R["ikili_chatgpt_gemini"] = {"I": oran(I), "D": oran(D)}
+R["ikili_chatgpt_gemini"]["fark_puan"] = round(100 * ((R["ikili_chatgpt_gemini"]["I"]["oran"] or 0)
+                                                     - (R["ikili_chatgpt_gemini"]["D"]["oran"] or 0)), 1)
+R["ikili_chatgpt_gemini"]["fisher_p"] = fisher_tek_yonlu(
+    R["ikili_chatgpt_gemini"]["I"]["zor"], R["ikili_chatgpt_gemini"]["I"]["degil"],
+    R["ikili_chatgpt_gemini"]["D"]["zor"], R["ikili_chatgpt_gemini"]["D"]["degil"])
+sonuc = sonuc_uc
 R["olcut"] = {
     "1_isaretli_zor_orani": ("ölçülemedi" if karar_verilen_I < 20 else "tuttu" if R["I"]["oran"] >= 0.6 else "tutmadı"),
     "2_fark": "tuttu" if R["fark_puan"] >= 20 and R["fisher_p"] < 0.05 else "tutmadı",
@@ -138,6 +158,7 @@ print("Kurul uyumu (Fleiss κ):", R["kurul_uyumu_fleiss"], R["kurul_dagilimi"])
 print("İşaretli:", R["I"], "| İşaretsiz:", R["D"], "| fark", R["fark_puan"], "puan, Fisher p", R["fisher_p"])
 for k, v in R["kitap"].items():
     print(f"  {k}: İ {v['I']} D {v['D']}")
+print("Sağlamlık (yalnız ChatGPT+Gemini hemfikir):", R["ikili_chatgpt_gemini"])
 print("ZOR sebepleri:", R["zor_sebepleri"])
 print("Ayırt etme (AUC, kurulun ZOR kararı):", R["auc"])
 print("Ölçütler:", R["olcut"])

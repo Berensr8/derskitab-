@@ -150,5 +150,56 @@ class AnalizTesti(unittest.TestCase):
         self.assertEqual(ozet.paragraf_sayisi, 2)
 
 
+class ModelKarariTesti(unittest.TestCase):
+    """K58: yerel model hedef sınıfa göre karar verir; bozuk bloklar aday değildir."""
+
+    def kitap(self):
+        bloklar = [blok("6 SINIF", 1, 1, "kisa")]
+        bloklar += [blok(KOLAY, 10 + i) for i in range(9)]
+        bloklar.append(blok(ZOR, 30, 4))
+        bloklar.append(blok("Ä! Ä! Ä! Ä! Ä! Ä!", 31, 1))  # PDF'ten bozuk çıkmış blok (K57, Coğrafya 9 s.236)
+        return bloklar
+
+    def test_bozuk_blok_aday_degil(self):
+        sorulan = []
+
+        def hakem(metin, sinif):
+            sorulan.append(metin)
+            return {"karar": "UYGUN"}
+        ozet, _ = analiz_et(self.kitap(), hakem=hakem)
+        self.assertNotIn("Ä! Ä! Ä! Ä! Ä! Ä!", sorulan)
+        self.assertEqual(ozet.degerlendirilen_paragraf, 10)
+
+    def test_model_zor_dediyse_tespit_ve_sebep(self):
+        def hakem(metin, sinif):
+            self.assertEqual(sinif, 6)
+            return ({"karar": "ZOR", "sebep": "TERIM", "gerekce": "Terimler açıklanmamış."} if metin.startswith("Gelenek")
+                    else {"karar": "UYGUN", "sebep": "YOK", "gerekce": ""})
+        ozet, tespitler = analiz_et(self.kitap(), hakem=hakem)
+        self.assertEqual(ozet.zorluk_yontemi, "model")
+        self.assertEqual([(t.sayfa_no, t.alt_tur) for t in tespitler], [(30, "model_zor_paragraf")])
+        self.assertIn("6. sınıf için zor", tespitler[0].aciklama)
+        self.assertIn("açıklanmamış ya da yoğun terim", tespitler[0].aciklama)
+        self.assertIn("Cümle başına ortalama", tespitler[0].aciklama)  # ekran ölçüleri okuyabilsin
+
+    def test_onbellek_ve_cevapsiz_paragraf(self):
+        cagri = []
+
+        def hakem(metin, sinif):
+            cagri.append(metin)
+            return {"karar": "?"} if metin.startswith("Gelenek") else {"karar": "KOLAY"}
+        onbellek = {}
+        analiz_et(self.kitap(), hakem=hakem, onbellek=onbellek)
+        self.assertEqual(len(onbellek), 1)  # aynı KOLAY metni bir kez; cevapsız olan yazılmadı
+        cagri.clear()
+        analiz_et(self.kitap(), hakem=hakem, onbellek=onbellek)
+        self.assertEqual(cagri, [ZOR])  # yalnız cevapsız olan yeniden soruldu
+
+    def test_sinif_yoksa_formul(self):
+        bloklar = [b for b in self.kitap() if b.tur == "paragraf"]
+        ozet, tespitler = analiz_et(bloklar, hakem=lambda m, s: {"karar": "ZOR"})
+        self.assertEqual(ozet.zorluk_yontemi, "formul")
+        self.assertTrue(all(t.alt_tur == "kitap_ici_zor_paragraf" for t in tespitler))
+
 if __name__ == "__main__":
     unittest.main()

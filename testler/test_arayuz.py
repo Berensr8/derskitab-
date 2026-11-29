@@ -303,3 +303,17 @@ class TutarlilikOncelikTesti(unittest.TestCase):
         from derskitabi.kriterler.tutarlilik import TEK_MODEL_GUVENI
         o = ozet.kriter_ozeti("tutarlilik", [self._t(TEK_MODEL_GUVENI, 6)], BLOKLAR)
         self.assertEqual(o["cumleler"][0], "Öne çıkan bir çelişki yok.")
+
+
+class OkunabilirlikModelMetniTesti(unittest.TestCase):
+    """K58: model kararlı zor paragrafın ekran metinleri."""
+
+    def test_model_zor_paragraf_metinleri(self):
+        t = Tespit(sayfa_no=12, blok_no=1, bbox=(1, 1, 2, 2), kriter="okunabilirlik", guven_skoru=0.75,
+                   alt_tur="model_zor_paragraf", metin_parcasi="Uzun bir cümle.",
+                   aciklama="Yerel yapay zekâ modeli bu paragrafı 9. sınıf için zor buldu (sebep: açıklanmamış ya da "
+                            "yoğun terim). Terimler açıklanmamış. Cümle başına ortalama 10.0 kelime (kitap ortancası "
+                            "8.0), kelime başına 1.80 hece.")
+        self.assertEqual(ozet.kisa_aciklama(t), "Yapay zekâ bu sınıf için zor buldu: açıklanmamış ya da yoğun terim.")
+        self.assertIn("9. sınıf için zor buldu (sebep: açıklanmamış ya da yoğun terim).", ozet.sade_aciklama(t))
+        self.assertIn("Cümle başına ortalama 10 kelime", ozet.sade_aciklama(t))

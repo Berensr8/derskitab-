@@ -42,7 +42,8 @@ SUTUNLAR = [  # (başlık, genişlik)
 ]
 SUTUN = {ad: i + 1 for i, (ad, _) in enumerate(SUTUNLAR)}  # başlık -> sütun numarası (1'den)
 HARF = {ad: chr(ord("A") + i) for i, (ad, _) in enumerate(SUTUNLAR)}
-TUR_ADLARI = {"morfoloji": "kelime (yazım)", "kitap_ici_zor_paragraf": "zor paragraf",
+TUR_ADLARI = {"morfoloji": "kelime (yazım)", "kitap_ici_zor_paragraf": "uzun cümleli paragraf",
+              "model_zor_paragraf": "zor paragraf (yapay zekâ)",
               "kitap_ici_celiski": "kitap içi çelişki", "kavram_yok": "anahtar kavram yok",
               "tema_yok": "tema / öğrenme alanı yok", **{k: f"TDK kuralı: {v}" for k, v in KURAL_ADLARI.items()},
               "sayfa_okuma": "dil modeli sayfa okuma"}
@@ -75,7 +76,9 @@ OLCULEN_BASARI = [
     ("Dilsel karmaşıklık (okunabilirlik)", "Formüller sınıf düzeyini ayırt etmiyor (aynı ders içinde de); "
      "cümle ve kelime uzunluğunu ölçüyor. 3 yeni kitapta bağımsız kurulla (K57, kod 379c847): işaretlenen "
      "paragrafların 9/45'i (%20), işaretlenmeyenlerin 8/45'i (%18) zor bulundu; fark anlamlı değil. Tespitler "
-     "'uzun cümleli, uzun kelimeli paragraf' olarak okunmalı.",
+     "'uzun cümleli, uzun kelimeli paragraf' olarak okunmalı. Yerel yapay zekâ açıksa paragraflara model karar "
+     "veriyor (K58); yalnız geliştirme verisinde denendi (aynı 90 paragrafta modelin 'zor' dediklerinin 12/17'si "
+     "kurulla uyuştu, şişkin), bağımsız ölçüm K52'de.",
      "testseti/bagimsiz6_sonuclari.md (K57), testseti/okunabilirlik_sonuclari.md (K24)"),
     ("Bilgi tutarsızlığı", "Bilerek eklenen 35 çelişkinin 27'si bulundu (%77; çelişkileri sistemi geliştiren taraf "
      "yazdı, kod d36da3f). Projede kullanılmamış 3 gerçek kitapta bağımsız kurulla (K53, kod 1af6d4d): gösterilen "

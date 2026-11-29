@@ -80,12 +80,27 @@ def calistir(klasor: Path) -> dict:
 
     # Okunabilirlik kitabın tamamına göre hesaplanır ("en zor %10" kitap geneline göre); hedef sınıf da buradan
     il.adim("okunabilirlik")
+    # K58: seçiliyse ve yerel model hazırsa paragraflara model karar verir; değilse formüllerin en zor %10'u
+    zorluk_hakemi, okun_onbellek_yolu = None, klasor / "okunabilirlik_onbellek.json"
+    if "okunabilirlik" in secilen:
+        from .. import yerel_model
+        modeller = yerel_model.yuklu_modeller() or []
+        if okunabilirlik.ZORLUK_MODELI in modeller or okunabilirlik.ZORLUK_MODELI + ":latest" in modeller:
+            zorluk_hakemi = okunabilirlik.ollama_zorluk_hakemi
+        else:
+            il.mesaj("okunabilirlik", "Yerel yapay zekâ kapalı: paragraflar yalnız formüllerle işaretlendi.")
+    okun_onbellek = (json.loads(okun_onbellek_yolu.read_text(encoding="utf-8"))
+                     if zorluk_hakemi and okun_onbellek_yolu.exists() else {})
     try:
-        ozet, okun = okunabilirlik.analiz_et(bloklar, ayar.get("sinif"))
+        ozet, okun = okunabilirlik.analiz_et(bloklar, ayar.get("sinif"), hakem=zorluk_hakemi, onbellek=okun_onbellek,
+                                             ilerleme=lambda m: il.mesaj("okunabilirlik", m))
         json_kaydet(ozet.sozluge(), klasor / "okunabilirlik_ozet.json")
         tespitleri_kaydet(okun, klasor / "okunabilirlik_tespitler.json")
     except ValueError:
         ozet, okun = None, []
+    finally:
+        if zorluk_hakemi:
+            json_kaydet(okun_onbellek, okun_onbellek_yolu)
     hedef = ayar.get("sinif") or (ozet.hedef_sinif if ozet else None)
     il.adim("okunabilirlik", "bitti" if "okunabilirlik" in secilen else "atlandı",
             f"{len(sec(okun))} zor paragraf" if "okunabilirlik" in secilen else "Seçilmedi.")

@@ -21,7 +21,8 @@ KRITERLER = {"yazim": "Yazım ve noktalama", "okunabilirlik": "Dilsel karmaşık
 ONCELIKLI = ("yazim", "tutarlilik")  # yalnız bunlar olası hata; öncelik verilir
 ONCELIK_ADI = {"yüksek": "öncelikli", "orta": "kontrol edilecek", "düşük": "düşük öncelikli"}
 ORNEK_SAYISI = 3
-_SADE_TUR = {"morfoloji": "kelime yazımı", "kitap_ici_zor_paragraf": "zor paragraf",
+_SADE_TUR = {"morfoloji": "kelime yazımı", "kitap_ici_zor_paragraf": "uzun cümleli paragraf",
+             "model_zor_paragraf": "zor paragraf (yapay zekâ)",
              "noktalama_bosluk": "noktalamadan sonra boşluk eksik", "ozel_ad_kesme": "özel ada gelen ekte kesme eksik",
              "kisaltma_kesme": "kısaltmaya gelen ekte kesme eksik", "sayi_kesme": "sayıya gelen ekte kesme eksik",
              "sayfa_okuma": "sayfa okuma (dil modeli önerisi)"}
@@ -35,9 +36,10 @@ GUVEN = {
              "ekler. Büyük harfle yazılmış kelimelerdeki 'İ yerine I' uyarılarında basılı harfe bakılır: harf "
              "sayfada noktalıysa sorun PDF'tedir, uyarı düşük önceliğe iner. Her tespite mutlaka göz atın.",
 
-    "okunabilirlik": "Ne kadar güvenilir? Ölçüler cümle ve kelime uzunluğuna dayanır. 3 yeni kitapta bağımsız "
-                     "kurula göre işaretlenen paragrafların %20'si, işaretlenmeyenlerin %18'i zor bulundu: işaret, "
-                     "zor paragrafı ayırt etmiyor. İşaretler yalnız 'uzun cümleli, uzun kelimeli paragraf' anlamındadır.",
+    "okunabilirlik": "Ne kadar güvenilir? Formül işaretleri (cümle ve kelime uzunluğu) zor paragrafı ayırt etmiyor: "
+                     "3 yeni kitapta bağımsız kurula göre işaretlenenlerin %20'si, işaretlenmeyenlerin %18'i zor "
+                     "bulundu. Bu yüzden yerel yapay zekâ açıksa paragrafları model değerlendirir; onun başarısı henüz "
+                     "yalnız geliştirme verisinde ölçüldü (kurulun zor dediklerinin çoğuyla uyuştu), son ölçüm bekleniyor.",
 
     "mufredat": "Ne kadar güvenilir? Yalnız kitapta hiç geçmeyen kavramları yakalar; bir konunun yeterince "
                 "işlenip işlenmediğini değerlendirmez.",
@@ -107,6 +109,9 @@ def kisa_aciklama(t: Tespit) -> str:
             konum, karsi = (m.group(3), m.group(4)) if kendi_ilk else (m.group(1), m.group(2))
             return f"Şu bilgiyle çelişiyor olabilir (s. {konum}): “{karsi}”"
         return "Kitabın başka bir yerindeki bilgiyle çelişiyor olabilir."
+    if t.kriter == "okunabilirlik" and t.alt_tur == "model_zor_paragraf":
+        m = re.search(r"zor buldu \(sebep: ([^)]*)\)", t.aciklama)
+        return "Yapay zekâ bu sınıf için zor buldu" + (f": {m.group(1)}." if m else ".")
     if t.kriter == "okunabilirlik":
         o = _okunabilirlik_olculeri(t.aciklama)
         if o and o["kelime"] >= 1.3 * o["ortanca"]:
@@ -168,7 +173,10 @@ def sade_aciklama(t: Tespit) -> str:
     if t.kriter == "okunabilirlik":
         o = _okunabilirlik_olculeri(a)
 
-        parcalar = ["Bu paragraf kitabın en zor bölümleri arasında."]
+        ilk = re.match(r".*?zor buldu \([^)]*\)\.", a)  # "9. sınıf"taki noktadan bölünmesin
+        parcalar = ([ilk.group(0) if ilk else "Yerel yapay zekâ modeli bu paragrafı zor buldu."]
+                    if t.alt_tur == "model_zor_paragraf"
+                    else ["Bu paragraf kitabın en uzun cümleli, en uzun kelimeli bölümleri arasında."])
         if o:
             hece = _sayi(f"{o['hece']:.1f}")
             parcalar.append(f"Cümle başına ortalama {round(o['kelime'])} kelime (kitapta genelde {round(o['ortanca'])}), "
@@ -253,9 +261,12 @@ def okunabilirlik_cumleleri(maddeler: list[dict], ozet: dict | None) -> list[str
     if ozet:
         cumleler.append(f"Kitabın dili genel olarak {ozet['atesman_duzeyi']} (Ateşman puanı "
                         f"{round(ozet['atesman'])}; puan yükseldikçe metin kolaylaşır).")
-    if maddeler:
-        cumleler.append(f"Kitabın en karmaşık %10'u: {len(maddeler)} paragraf (her kitapta yaklaşık %10 çıkar; "
-                        "bunlar hata değil, sadeleştirmeye aday yerlerdir).")
+    if maddeler and ozet and ozet.get("zorluk_yontemi") == "model":
+        cumleler.append(f"Yerel yapay zekâ modeli {len(maddeler)} paragrafı {ozet.get('hedef_sinif')}. sınıf için zor "
+                        "buldu (bunlar hata değil, sadeleştirmeye aday yerlerdir).")
+    elif maddeler:
+        cumleler.append(f"Kitabın en uzun cümleli, en uzun kelimeli %10'u: {len(maddeler)} paragraf (her kitapta "
+                        "yaklaşık %10 çıkar; zorluk yargısı değildir, yalnız uzunluk ölçüsüdür).")
 
     else:
         cumleler.append("Kitabın geri kalanından belirgin biçimde zor bir paragraf yok.")

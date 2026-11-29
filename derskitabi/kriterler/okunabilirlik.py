@@ -16,10 +16,12 @@ Kullanım:
 """
 
 import argparse
+import json
 import math
 import re
 import statistics
 import sys
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -31,6 +33,23 @@ MIN_CUMLE = 3  # Paragraf düzeyinde değerlendirme için en az cümle sayısı 
 ZOR_DILIM = 0.10  # Her formülün "en zor" saydığı dilim: kitabın en zor %10'u (K9)
 MIN_ADAY = 10  # Bundan az paragrafta dilim hesaplamak anlamsız; yalnızca özet verilir
 HEDEF_SINIF_ARAMA_SAYFASI = 5  # Hedef sınıf yalnızca ilk sayfalarda (kapak) aranır (K11)
+# K58: PDF'ten bozuk çıkan bloklar ("Ä! Ä! Ä!", "( A . B . D . )") paragraf değildir: cümle başına ortalama kelime
+# bu sayının altındaysa aday sayılmaz. K57'de işaretsiz "zor" paragrafların 5/8'i böyleydi.
+BOZUK_KELIME_CUMLE = 3
+# K58: yerel model paragrafın hedef sınıfa göre zorluğuna karar verir (K57 geliştirme verisinde formüllerin AUC'si
+# 0,49, modelinki 0,80). Model yoksa formül işaretleri kalır ("uzun cümleli, uzun kelimeli paragraf").
+ZORLUK_MODELI = "gemma4:12b-it-qat"
+MODEL_GUVENI = 0.75
+SEBEP_ADI = {"UZUN_CUMLE": "uzun ve iç içe cümleler", "TERIM": "açıklanmamış ya da yoğun terim",
+             "SOYUT": "soyut, ön bilgi gerektiren anlatım", "DIGER": "diğer"}
+# (paragraf metni, hedef sınıf) -> {"karar": KOLAY/UYGUN/ZOR, "sebep": ..., "gerekce": ...}
+ZorlukHakemi = Callable[[str, int], dict]
+ZORLUK_SISTEMI = """Sen bir MEB ders kitabı editörüsün. Sana bir ders kitabından alınmış bir paragraf ve kitabın sınıfı verilecek. Görevin: o sınıftaki ortalama bir öğrencinin bu paragrafı okuyup anlamasının ne kadar zor olduğuna karar vermek.
+- KOLAY: Bu sınıf için belirgin biçimde kolay; daha küçük sınıflar da rahat anlar.
+- UYGUN: Bu sınıfın düzeyine uygun; dikkatle okuyan öğrenci anlar.
+- ZOR: Bu sınıfın öğrencisi için anlaşılması belirgin biçimde zor.
+ZOR ise ana sebebi: UZUN_CUMLE (cümleler uzun ve iç içe), TERIM (açıklanmamış ya da yoğun terim, yabancı kelime), SOYUT (kavramsal olarak soyut, ön bilgi gerektiriyor), DIGER. ZOR değilse sebep YOK.
+Paragrafın doğru ya da yanlış olmasına değil, yalnız okunup anlaşılmasının zorluğuna bak. Paragraf kitaptaki yerinden ayrı verildi; yalnız metne göre karar ver. Önce tek cümlelik gerekçe yaz, sonra kararını ver."""
 
 _UNLULER = set("aeıioöuüâîûAEIİOÖUÜÂÎÛ")
 
@@ -169,6 +188,9 @@ class KitapOzeti:
     atesman_duzeyi: str
     cetinkaya_uzun_duzeyi: str
     bezirci_yilmaz_duzeyi: str
+    # K58: paragraflara kim karar verdi: "model" (yerel yapay zekâ, hedef sınıfa göre) ya da "formul" (kitabın en
+    # uzun cümleli/kelimeli %10'u)
+    zorluk_yontemi: str = "formul"
 
     def sozluge(self) -> dict:
         return asdict(self)
@@ -193,8 +215,29 @@ def _aciklama(s: Skorlar, oy: int, kitap_kc: float) -> str:
     )
 
 
-def analiz_et(bloklar: list[Blok], hedef_sinif: int | None = None
+def ollama_zorluk_hakemi(metin: str, sinif: int) -> dict:
+    from .. import yerel_model
+    ozellikler = {"gerekce": {"type": "string"},
+                  "karar": {"type": "string", "enum": ["KOLAY", "UYGUN", "ZOR"]},
+                  "sebep": {"type": "string", "enum": [*SEBEP_ADI, "YOK"]}}
+    j = yerel_model.sohbet(ZORLUK_MODELI, ZORLUK_SISTEMI, f"Kitap: {sinif}. sınıf\nParagraf: {metin}", ozellikler,
+                           num_predict=200, num_ctx=4096)
+    return j or {"karar": "?"}
+
+
+def _model_aciklamasi(cevap: dict, sinif: int, s: Skorlar, kitap_kc: float) -> str:
+    sebep = SEBEP_ADI.get(cevap.get("sebep", ""), "belirtilmedi")
+    return (f"Yerel yapay zekâ modeli bu paragrafı {sinif}. sınıf için zor buldu (sebep: {sebep}). "
+            f"{cevap.get('gerekce', '').strip()} "
+            f"Cümle başına ortalama {s.kelime_cumle:.1f} kelime (kitap ortancası {kitap_kc:.1f}), "
+            f"kelime başına {s.hece_kelime:.2f} hece.")
+
+
+def analiz_et(bloklar: list[Blok], hedef_sinif: int | None = None, hakem: ZorlukHakemi | None = None,
+              onbellek: dict | None = None, ilerleme: Callable[[str], None] | None = None
               ) -> tuple[KitapOzeti, list[Tespit]]:
+    """hakem verilirse (ve hedef sınıf biliniyorsa) her aday paragrafa yerel model karar verir (K58); verilmezse
+    formüllerin en zor %10'u işaretlenir. onbellek: önceki cevaplar ({json anahtarı: cevap})."""
     if hedef_sinif is None:
         hedef_sinif = hedef_sinifi_bul(bloklar)
 
@@ -204,7 +247,7 @@ def analiz_et(bloklar: list[Blok], hedef_sinif: int | None = None
     skorlu = [(b, s) for b in bloklar if b.tur == "paragraf" and (s := skorla(b.metin))]
     if not skorlu:
         raise ValueError("Okunabilirlik için skorlanabilen paragraf yok.")
-    adaylar = [(b, s) for b, s in skorlu if s.cumle_sayisi >= MIN_CUMLE]
+    adaylar = [(b, s) for b, s in skorlu if s.cumle_sayisi >= MIN_CUMLE and s.kelime_cumle >= BOZUK_KELIME_CUMLE]
 
     ortanca = {alan: statistics.median(getattr(s, alan) for _, s in skorlu)
                for alan in ("atesman", "cetinkaya_uzun", "bezirci_yilmaz", "kelime_cumle")}
@@ -219,6 +262,30 @@ def analiz_et(bloklar: list[Blok], hedef_sinif: int | None = None
         cetinkaya_uzun_duzeyi=cetinkaya_uzun_duzeyi(ortanca["cetinkaya_uzun"]),
         bezirci_yilmaz_duzeyi=bezirci_yilmaz_duzeyi(ortanca["bezirci_yilmaz"]),
     )
+    if hakem is not None and hedef_sinif is not None:
+        ozet.zorluk_yontemi = "model"
+        onbellek = {} if onbellek is None else onbellek
+        tespitler = []
+        for n, (b, s) in enumerate(adaylar, 1):
+            anahtar = json.dumps([ZORLUK_MODELI, hedef_sinif, b.metin], ensure_ascii=False)
+            if anahtar not in onbellek:
+                cevap = hakem(b.metin, hedef_sinif)
+                if cevap.get("karar") == "?":  # model cevap veremedi: önbelleğe yazılmaz, sonra yeniden denenir
+                    continue
+                onbellek[anahtar] = cevap
+            cevap = onbellek[anahtar]
+            if ilerleme and n % 50 == 0:
+                ilerleme(f"  zorluk kararı {n}/{len(adaylar)}")
+            if cevap.get("karar") != "ZOR":
+                continue
+            en_uzun_cumle = max(cumlelere_bol(b.metin), key=lambda c: len(kelimeler(c)))
+            tespitler.append(Tespit(
+                sayfa_no=b.sayfa_no, blok_no=b.blok_no, bbox=b.bbox, kriter="okunabilirlik",
+                aciklama=_model_aciklamasi(cevap, hedef_sinif, s, ortanca["kelime_cumle"]),
+                guven_skoru=MODEL_GUVENI, basili_sayfa_no=b.basili_sayfa_no,
+                alt_tur="model_zor_paragraf", metin_parcasi=en_uzun_cumle))
+        return ozet, tespitler
+
     if len(adaylar) < MIN_ADAY:
         return ozet, []
 

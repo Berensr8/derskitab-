@@ -268,7 +268,8 @@ window.addEventListener("hashchange", async () => { window.scrollTo(0, 0); await
 const KRITERLER = [
   ["yazim", "Yazım ve noktalama", "Sözlükte olmayan kelimeler ve TDK kuralları (de/da, kesme işareti, noktalama…).",
     s => s < 120 ? "1–2 dk" : "birkaç dakika"],
-  ["okunabilirlik", "Dilsel karmaşıklık", "Kitabın geri kalanına göre belirgin biçimde zor paragraflar.", () => "1 dk'dan az"],
+  ["okunabilirlik", "Dilsel karmaşıklık", "Sınıf düzeyine göre zor paragraflar (bilgisayardaki yapay zekâ programı açıksa; kapalıysa yalnız uzun cümleli paragraflar).",
+    s => `yapay zekâyla yaklaşık ${Math.max(5, Math.round(s * 10 / 60 / 5) * 5)} dk`],
   ["mufredat", "Müfredat (öğretim programı)", "Programın anahtar kavramları kitapta geçiyor mu? (şimdilik Biyoloji ve Sosyal Bilgiler)", () => "1 dk'dan az"],
   ["tutarlilik", "Bilgi tutarsızlığı", "Kitabın kendi içinde çelişen bilgiler (bilgisayardaki yapay zekâ programıyla).",
     s => `uzun: yaklaşık ${Math.max(5, Math.round(s * 17 / 60 / 5) * 5)} dk`],
@@ -517,7 +518,7 @@ function sonucEkrani(ana, k, ozet) {
     ek("tutarlilik", n ? el("b", { style: "color:var(--kalem)" }, `${sayi(n)} olası çelişki`) : "Kitap içinde çelişki bulunmadı");
   }
   if (kr.okunabilirlik?.durum === "tamam") ek("okunabilirlik", kr.okunabilirlik.maddeler.length
-    ? `kitabın en karmaşık %10'u (${sayi(kr.okunabilirlik.maddeler.length)} paragraf)` : "Zor paragraf bulunmadı");
+    ? `${sayi(kr.okunabilirlik.maddeler.length)} zor ya da uzun cümleli paragraf` : "Zor paragraf bulunmadı");
   if (kr.mufredat?.durum === "tamam") ek("mufredat", kr.mufredat.maddeler.length
     ? `${sayi(kr.mufredat.maddeler.length)} müfredat notu` : "Programın bütün anahtar kavramları kitapta var");
   const once = (kr.yazim?.sayilar?.["yüksek"] || 0) + (kr.tutarlilik?.sayilar?.["yüksek"] || 0);

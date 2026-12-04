@@ -42,6 +42,8 @@ IPUCU_ACIKLAMALARI = {
     "alıntı içinde": "alıntı metin: yazarın kendi yazımı ya da eski yazım olabilir (düşük öncelik)",
     "terim": "kitabın kendi terimi: sözlüğünde açıklanmış ya da italik yazılmış (düşük öncelik)",
     "PDF okuma parçası": "PDF okuma parçası: kelime metin çıkarılırken parçalanmış (düşük öncelik)",
+    "eski metin sayfası": "eski metin sayfası: sayfada çok sayıda sözlük dışı kelime var, eski yazım olabilir "
+                          "(düşük öncelik)",
     "yalnız bir araç tanımadı": "tek araç: denetim araçlarından biri geçerli kabul etti (düşük öncelik)"}
 
 

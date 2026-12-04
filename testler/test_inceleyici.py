@@ -84,6 +84,14 @@ class YazimIziTesti(unittest.TestCase):
         self.assertIsNone(yazim_izi(b, [], {}, ham=[]))
 
 
+class IpucuAciklamasiTesti(unittest.TestCase):
+    def test_her_dusuk_oncelik_sebebinin_aciklamasi_var(self):
+        # K52: "eski metin sayfası" açıklaması eksikti, inceleme sayfası Sosyal 7'de çöktü
+        from derskitabi.inceleyici import IPUCU_ACIKLAMALARI
+        from derskitabi.kriterler import dusuk_oncelik
+        self.assertLessEqual(set(dusuk_oncelik.NOTLAR.values()), set(IPUCU_ACIKLAMALARI))
+
+
 class TutarlilikVerisiTesti(unittest.TestCase):
     def kayit(self, a, b, hizli="uyumlu", guven=None, benzerlik=0.8):
         return {"a": {"metin": a[2], "sayfa_no": a[0], "blok_no": a[1]},

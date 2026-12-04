@@ -1,0 +1,80 @@
+# K52 kilidi 1: sistem çıktısı (A okumasından ve kurul dosyalarından önce)
+
+Ön kayıt: testseti/k52_on_kayit.md (6aa51e8). Havuz: veri/bagimsiz7/havuz.json (1ff4a7d3…, değişmedi).
+Koşu betiği: testseti/araclar/k52_sistem.py. Tekrar denetimi: testseti/araclar/k52_tekrar.py.
+
+## Ölçülen kod: 0c8e100 (koşu 94aad00 üzerinde, 2026-12-04)
+
+Ön kayıttan sonra `derskitabi/`'de yapılan değişiklikler:
+
+1. a16f199 — K58 okunabilirlik değişikliği (ön kayıt §3'ün izin verdiği K57 sonucuna bağlı değişiklik).
+2. 7da8010 — SAPMA. İlk koşuda (a16f199) Sosyal 7'nin son adımı, inceleme sayfası, KeyError ile çöktü:
+   "eski metin sayfası" ipucunun (K44) inceleyicide açıklaması yoktu. Açıklama ve bütün düşük öncelik
+   sebeplerini denetleyen test eklendi. Tespit üretmeyen bir adımdır.
+3. 0c8e100 — SAPMA. 7da8010 ile Sosyal 7 yeniden koşunca yazım tespitleri 133 yerine 132 çıktı. Sebep:
+   Zemberek "İslamiyetin" için "İslâmiyet" ve "İslamiyet" köklerini Python'un her çalıştırmada değişen
+   küme sırasına (PYTHONHASHSEED) göre farklı sırada veriyor; kesme denetimi ilk gelen en uzun kökü aldığı
+   için şapkalı kök önce gelince "İslamiyetin" (s. 94) tespiti çıkmıyordu. Adaylar artık sabit sırayla
+   deneniyor (test eklendi). Kurallı yazım çıktısı iki kitapta 8 farklı tohumla birebir aynı.
+
+Bu üç değişiklik yapılırken hiçbir doğruluk bilgisi görülmedi (A okuması, kurul ve sayım başlamamıştı);
+değişiklikler yalnız çökme ve tekrarlanabilirlik içindir, tespit kurallarını sonuçlara göre ayarlamaz.
+
+İlk koşuların çıktıları silinmedi: veri/bagimsiz7/eski/ (fen7_a16f199, sosyal7_7da8010,
+sosyal7_a16f199_cokme_oncesi). Ölçülen koşuyla karşılaştırma (tespit dosyaları, bayt bayt):
+
+- Fen 7: bütün dosyalar a16f199 koşusuyla AYNI.
+- Sosyal 7: bütün dosyalar a16f199 koşusunun çökme öncesi dosyalarıyla AYNI (yazım 133 tespit);
+  7da8010 koşusundan yalnız yazım dosyası farklı (o koşuda "İslamiyetin" eksikti).
+
+## Koşu
+
+Ayar: dört kriter, yazım hakemi açık, sayfa okuma açık, sınıf belirtilmedi (ürün kitaptan okur). Ürün varsayılanı
+(sayfa okuma kapalı) `alt_tur == "sayfa_okuma"` tespitleri çıkarılarak elde edilir. Model cevapları ilk koşuda
+alınıp önbelleklere yazıldı; ölçülen koşu aynı cevapları önbellekten okudu (Fen 7 172 sn, Sosyal 7 317 sn; ilk
+koşu Fen 7 için 3.824 sn sürmüştü). Sosyal 7 sayfa okumada 3 sayfa (26, 161, 162) modelden geçerli cevap
+alamadı ve atlandı (iki koşuda da aynı sayfalar). PyMuPDF 1.28.2; bloklar iki kitapta da ön kayıttaki
+bloklar dosyasıyla aynı (sure.json: bloklar_on_kayitla_ayni = true).
+
+Tekrar denetimi (k52_tekrar.py, PYTHONHASHSEED=20261129, ayrı klasör veri/bagimsiz7/tekrar/): iki kitapta
+bloklar, yazım, okunabilirlik (tespit ve özet), müfredat, tutarlılık (aday ve tespit) dosyalarının hepsi AYNI.
+
+## Çıktılar (sayılar mekanik; parmak izleri SHA-256, LF)
+
+### Fen 7 (veri/bagimsiz7/fen7/)
+
+- Yazım 89 tespit: sayfa okuma dışı 48 (güven 1,0: 3; 0,75: 9; 0,5: 1; 0,25: 35), sayfa okuma 41 (0,5).
+  `yazim_tespitler.json`: `0fef5dc849070cbc292843056195d63b3df29fe9d55801bfc485cdf13d2cc741`
+- Okunabilirlik 20 tespit (model, güven 0,75).
+  `okunabilirlik_tespitler.json`: `a362bc66de798cd8676653b013434256b1dfa9b487271da1fc6db69cc41c5fc4`
+  `okunabilirlik_ozet.json`: `2fe29ef83cafda0ae2a84d954ba0ccf5bdbc34c5d5775930a64546ee03bd29b9`
+- Müfredat 4 eksik kavram.
+  `mufredat_tespitler.json`: `cedf66c0a0ceb1ac21b61416894e01e15ab4e8852dfd3afaf90ba46f0e3f0126`
+- Tutarlılık 0 tespit. 1.033 aday çift; hızlı turda "çelişki" 23. Açıklamalı turda gemma4 23'ünün hiçbirine
+  "çelişki" demedi (uyumlu 16, ilgisiz 7); Turkish-Gemma 6'sına "çelişki" dedi. Ürün kuralı (K22) gemma4'ün
+  "çelişki" demesini şart koştuğu için tespit yok.
+  `tutarlilik_adaylar.json`: `76996e34ce2c5de9a51a6794079e1d17e35c8bb5eb5444ca12bb5da9f0881a0b`
+  `tutarlilik_tespitler.json`: `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`
+- `ozet.json`: `ee53e910d8928a15c5a074e2426ac3be758a89d9ecb516213a3d5dc51c37797b`
+
+### Sosyal 7 (veri/bagimsiz7/sosyal7/)
+
+- Yazım 133 tespit: sayfa okuma dışı 65 (güven 1,0: 5; 0,75: 12; 0,5: 7; 0,25: 41), sayfa okuma 68 (0,5).
+  `yazim_tespitler.json`: `3f45a16e874d95e7b2260c8a4c515e7e99c25568269d528564ede57f76c7b415`
+- Okunabilirlik 22 tespit (model, güven 0,75).
+  `okunabilirlik_tespitler.json`: `0adf62f1a27a6cb0af73c3df356be588f55280bbc7127c2fd1fe4c05047b88a2`
+  `okunabilirlik_ozet.json`: `e189d40eecd360ed691a2136d0a83aa4bc5edfe633802e49430f3ff76c2c5940`
+- Müfredat 8 eksik kavram.
+  `mufredat_tespitler.json`: `a97dc89cab0d98ae22a4a6b83ba7be36e43e55f19a3c957bc7e65cc946344c9a`
+- Tutarlılık 0 tespit. 1.302 aday çift; hızlı turda "çelişki" 1. Açıklamalı turda gemma4 "uyumlu",
+  Turkish-Gemma "çelişki" dedi; tespit yok (K22).
+  `tutarlilik_adaylar.json`: `9e197b7b95e0006975711e6174c040fa572389d03dd90c3bdb597ee72dbdfe7b`
+  `tutarlilik_tespitler.json`: `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`
+- `ozet.json`: `2cdf95785370fa43da4ed668f1af1d843dd6dced0404cd9ee0426a3984c7eaf5`
+
+## Ön kayıt ölçütlerine etkisi (sonuç değil, yalnız ne ölçülebileceği)
+
+Tutarlılıkta öncelikli (T1a) ve düşük öncelikli (T1b) tespit yok: T1 (yanlış alarm) 0 ile yazılır, T2 (isabet)
+ön kayıttaki kurala göre "ölçülemedi" olur (kurulun karar verdiği T1a çifti 5'ten az). T3 (bulma) A okumasından
+gelen çiftlerle ölçülür. Sistem katmanlarından T2 (açıklamalı turda elenen: Fen 7'de 23, Sosyal 7'de 1; kitap
+başına en çok 10), T3 ve T4 ön kayıttaki gibi örneklenip kurula gider.

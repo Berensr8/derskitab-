@@ -21,7 +21,9 @@ import pymupdf
 
 PROJE = Path(__file__).resolve().parent.parent.parent
 sys.stdout.reconfigure(encoding="utf-8")
-OLCULECEK_SURUM = "a16f199"  # K52 ön kaydı (6aa51e8) + izin verilen K58 okunabilirlik değişikliği
+OLCULECEK_SURUM = "7da8010"  # K52 ön kaydı (6aa51e8) + izin verilen K58 okunabilirlik değişikliği (a16f199)
+# + sapma: inceleme sayfası çökme düzeltmesi (7da8010; tespitleri değiştirmez, bagimsiz7_kilit.txt). Fen 7 a16f199 ile
+# koştu; 7da8010 yalnız derskitabi/inceleyici.py'ye bir açıklama ekler.
 BEKLENEN_PYMUPDF = "1.28.2"
 CIKTI = PROJE / "veri" / "bagimsiz7"
 KITAPLAR = {"fen7": "Fen Bilimleri 7", "sosyal7": "Sosyal Bilgiler 7"}

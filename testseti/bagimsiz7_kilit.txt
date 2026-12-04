@@ -78,3 +78,32 @@ Tutarlılıkta öncelikli (T1a) ve düşük öncelikli (T1b) tespit yok: T1 (yan
 ön kayıttaki kurala göre "ölçülemedi" olur (kurulun karar verdiği T1a çifti 5'ten az). T3 (bulma) A okumasından
 gelen çiftlerle ölçülür. Sistem katmanlarından T2 (açıklamalı turda elenen: Fen 7'de 23, Sosyal 7'de 1; kitap
 başına en çok 10), T3 ve T4 ön kayıttaki gibi örneklenip kurula gider.
+
+# K52 kilidi 1 eki: A okuması paketi (A cevaplarından önce)
+
+Betik: testseti/araclar/k52_a_hazirla.py (ortak: k52_ortak.py). Paket bagimsiz_degerlendirme7/ (git dışı), talimat
+NASIL.md (= testseti/bagimsiz7_NASIL.md). Okuyucular: ChatGPT, Gemini, DeepSeek; her dosya yeni sohbette.
+
+- Yazım: kitap başına bir PDF (Fen S01–S15, Sosyal S16–S30) + yedek düz metin. Talimat testseti/bagimsiz/A_talimat.txt
+  ile aynı; yalnız "30 sayfa" → "15 sayfa" ve kod aralığı dosyaya göre (ön kayıt §8 kitap başına dosya öngörüyor).
+- Tutarlılık: kitabın bütün metni (Fen 323 KB, Sosyal 296 KB), K53 A talimatı aynen.
+- Müfredat: Fen 7'de sistem kavram bildirmedi (4 "tema yok" notu) → 10 kontrol kavramı (tema notu almamış
+  temalardan, 40 adaydan) + 4 tema sorusu (TM1–TM4). Sosyal 7: bildirilen 8 + kontrol 8 (aynı temalardan, 23 aday),
+  karışık sırada M01–M16. Ürünün müfredat denetimi bloklardan yeniden çalıştırılıp kilitli çıktıyı aynen ürettiği
+  denetlendi.
+- Gözlem (ürün değiştirilmedi): Fen programında bir anahtar kavram ürüne "elektroskop ÖĞRENCİ PROFİLİ" olarak
+  ayrıştırılıyor (programın sonraki başlığı kavrama yapışmış); bu yüzden kitapta hiç eşleşmez ve FB.7.6 tema
+  notundaki 5/5'e eksik olarak girer. Okuyucuya gösterilen metinde başlık atıldı ("elektroskop"); anahtarda ürünün
+  gördüğü hâli duruyor. Sonuç belgesinde yazılacak.
+
+Parmak izleri (SHA-256, LF):
+
+- `veri/bagimsiz7/A_sayfa_listesi.json`: `aeb5a1f5bf76ba6a7b748105027e1d4e22ce0c3ea137d3a3746dc3ead956d805`
+- `veri/bagimsiz7/A_sistem_gizli.json`: `881e0349a2f6759d9c56126f40a49361f91db9e1f3f03da263f5264d6bebd0b5`
+- `veri/bagimsiz7/mufredat_anahtar.json`: `3c48e7444e41adee1d6d047be1db8e2ffb9dae3eaba107e3d25355c198c77bbb`
+- `bagimsiz_degerlendirme7/A_yazim_talimat_fen7.txt`: `959f8d57a36fc85091d6d0d1757d37725f2287b66802e7699c821c7162326350`
+- `bagimsiz_degerlendirme7/A_yazim_talimat_sosyal7.txt`: `bfc8f3bd18ae4847907736a67ea5f787d8a23722adc0dbe1e79c64cbaf2371bf`
+- `bagimsiz_degerlendirme7/A_tutarlilik_talimat_fen7.txt`: `d306454215ac382cf84a15d525507d4081e97b23e14aeb24a8e2e9e6a70c7fbf`
+- `bagimsiz_degerlendirme7/A_tutarlilik_talimat_sosyal7.txt`: `517bce0b2c147519d9a02f323ae82956a810a8d5438bae651d7eb40afd726db7`
+- `bagimsiz_degerlendirme7/A_mufredat_talimat_fen7.txt`: `4badb89f5c6547ea7157f5a8eadf31bdff8527006673d95cebde0d68682c5b36`
+- `bagimsiz_degerlendirme7/A_mufredat_talimat_sosyal7.txt`: `aa4ef7020dd915230a771bdae19bcb06c969e96581798d21bbb48b5dd31dfd53`

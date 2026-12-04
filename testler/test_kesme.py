@@ -81,6 +81,15 @@ class OzelAdTesti(unittest.TestCase):
         self.assertEqual(bulunan("Türkistan’da ve Atatürk'ün"), [])
 
 
+class OkumaSirasiTesti(unittest.TestCase):
+    def test_zemberek_okuma_sirasi_sonucu_degistirmez(self):
+        # K52: Zemberek "İslamiyetin" için şapkalı ve şapkasız kökü çalıştırmaya göre farklı sırada veriyordu
+        sapkali = [P.format(k="İslâmiyet", l="islamiyet") + "+in:Gen"]
+        sapkasiz = [P.format(k="İslamiyet", l="islamiyet") + "+in:Gen"]
+        for sira in (sapkali + sapkasiz, sapkasiz + sapkali):
+            self.assertEqual(ozel_ad_eki("İslamiyetin", lambda k, s=sira: s), "İslamiyet'in")
+
+
 class KisaltmaSayiTesti(unittest.TestCase):
     def test_kisaltma_ve_sayi(self):
         self.assertEqual(bulunan("DNAnın yapısı 1923te bulundu, 19uncu yüzyıl."),

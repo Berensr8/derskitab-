@@ -115,16 +115,19 @@ def ozel_ad_eki(kelime: str, cozumle: Cozumleyici) -> str | None:
     koklar = [_ozel_ad_cekimi(a) for a in analizler]
     if not analizler or None in koklar:
         return None  # özel ad olmayan bir okuması da var
-    kok = max(koklar, key=len)
-    if kok.lower() in TARIH_ADLARI or _turemis_ozel_ad(kok, cozumle):
+    # Zemberek okumaları çalıştırmadan çalıştırmaya farklı sırada verebiliyor ("İslâmiyet" / "İslamiyet", K52):
+    # sonuç sıraya bağlı olmasın diye adaylar sabit sırayla (uzun olan önce) denenir.
+    adaylar = sorted(set(koklar), key=lambda k: (-len(k), k))
+    if any(k.lower() in TARIH_ADLARI or _turemis_ozel_ad(k, cozumle) for k in adaylar):
         return None
-    n = len(kok)
-    if any(c in "âîûÂÎÛ" for c in kelime[n - 1:]):
-        return None  # "Ömerî": şapkalı harf ek değildir (doğrulamadan sonra bulunan hata, K34 sonucu)
-    if kelime[:n].lower() == kok.lower():
-        return f"{kelime[:n]}'{kelime[n:]}"
-    if kelime[:n - 1].lower() == kok[:n - 1].lower():  # yumuşama: "Kerküğe" — TDK: Kerkük'e
-        return f"{kelime[:n - 1]}{kok[-1]}'{kelime[n:]}"
+    for kok in adaylar:
+        n = len(kok)
+        if any(c in "âîûÂÎÛ" for c in kelime[n - 1:]):
+            return None  # "Ömerî": şapkalı harf ek değildir (doğrulamadan sonra bulunan hata, K34 sonucu)
+        if kelime[:n].lower() == kok.lower():
+            return f"{kelime[:n]}'{kelime[n:]}"
+        if kelime[:n - 1].lower() == kok[:n - 1].lower():  # yumuşama: "Kerküğe" — TDK: Kerkük'e
+            return f"{kelime[:n - 1]}{kok[-1]}'{kelime[n:]}"
     return None
 
 

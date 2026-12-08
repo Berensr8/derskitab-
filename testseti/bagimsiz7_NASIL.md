@@ -11,8 +11,10 @@ Kurallar:
 - Cevap yarıda kesilirse "devam et" yaz; cevabın **tamamını** kaydet.
 - Model dosyayı yükleyemezse ya da tamamını okuyamadığını söylerse cevabı yine kaydet ve bana ne dediğini aynen
   söyle. Dosyayı kendin bölme.
-- Üç model: **ChatGPT** (https://chatgpt.com), **Gemini** (https://gemini.google.com), **DeepSeek**
-  (https://chat.deepseek.com). DeepSeek açılmazsa ya da hakkın biterse başka modele geçmeden bana söyle.
+- Üç model: **ChatGPT** (https://chatgpt.com), **Gemini** (https://gemini.google.com) ve **Claude**
+  (https://claude.ai). DeepSeek'in hakkı çabuk bittiği için üçüncü model Claude (2026-12-08 kararı).
+- Claude'da: model olarak **Sonnet**'i seç (Opus değil); **gizli sohbet (incognito)** aç; bir Proje'nin içinde açma.
+  Böylece model bu projeyle ilgili geçmiş sohbetleri ve hafızayı görmez.
 
 ## 1. adım: A okuması (sistemden bağımsız okuma) — 18 sohbet
 
@@ -29,7 +31,7 @@ istersen her gün bir iş yap.
 PDF yüklenmezse (büyük gelirse) yerine aynı sayfaların düz metnini ekle: `A_yazim_fen7_metin.txt` /
 `A_yazim_sosyal7_metin.txt`. Önce PDF'i dene; hangisini kullandığını bana söyle.
 
-Kaydet: `A_yazim_fen7_chatgpt.txt`, `A_yazim_fen7_gemini.txt`, `A_yazim_fen7_deepseek.txt`, aynısı `sosyal7` için.
+Kaydet: `A_yazim_fen7_chatgpt.txt`, `A_yazim_fen7_gemini.txt`, `A_yazim_fen7_claude.txt`, aynısı `sosyal7` için.
 
 ### İş 2 — Tutarlılık (kitabın bütün metni)
 
@@ -38,7 +40,7 @@ Kaydet: `A_yazim_fen7_chatgpt.txt`, `A_yazim_fen7_gemini.txt`, `A_yazim_fen7_dee
 | Fen 7 | `A_metin_fen7.txt` | `A_tutarlilik_talimat_fen7.txt` |
 | Sosyal 7 | `A_metin_sosyal7.txt` | `A_tutarlilik_talimat_sosyal7.txt` |
 
-Kaydet: `A_tutarlilik_fen7_chatgpt.txt` … (`gemini`, `deepseek`; aynısı `sosyal7` için).
+Kaydet: `A_tutarlilik_fen7_chatgpt.txt` … (`gemini`, `claude`; aynısı `sosyal7` için).
 
 ### İş 3 — Müfredat (kavram listesi; kitabın bütün metniyle)
 
@@ -50,7 +52,7 @@ Kaydet: `A_tutarlilik_fen7_chatgpt.txt` … (`gemini`, `deepseek`; aynısı `sos
 Eklenecek metin dosyası İş 2'dekiyle aynı ama **sohbet ayrı** olmalı. Fen 7 talimatında iki tablo istenir
 (kavramlar ve temalar); ikisi de gelmeli.
 
-Kaydet: `A_mufredat_fen7_chatgpt.txt` … (`gemini`, `deepseek`; aynısı `sosyal7` için).
+Kaydet: `A_mufredat_fen7_chatgpt.txt` … (`gemini`, `claude`; aynısı `sosyal7` için).
 
 Hepsi bitince (ya da bir iş bitince) bana "A cevapları geldi" de.
 

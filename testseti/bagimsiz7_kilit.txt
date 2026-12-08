@@ -107,3 +107,12 @@ Parmak izleri (SHA-256, LF):
 - `bagimsiz_degerlendirme7/A_tutarlilik_talimat_sosyal7.txt`: `517bce0b2c147519d9a02f323ae82956a810a8d5438bae651d7eb40afd726db7`
 - `bagimsiz_degerlendirme7/A_mufredat_talimat_fen7.txt`: `4badb89f5c6547ea7157f5a8eadf31bdff8527006673d95cebde0d68682c5b36`
 - `bagimsiz_degerlendirme7/A_mufredat_talimat_sosyal7.txt`: `aa4ef7020dd915230a771bdae19bcb06c969e96581798d21bbb48b5dd31dfd53`
+
+## Sapma: üçüncü okuyucu ve kurul üyesi Claude (2026-12-08, hiçbir A cevabı gelmeden)
+
+Ön kayıtta üçüncü A okuyucusu ve kurul üyesi DeepSeek'ti. Öğrencinin DeepSeek kullanım hakkı çabuk bittiği için
+(K57'deki gibi) yerine Claude kullanılır: claude.ai'de Sonnet modeli (sistemi geliştiren Opus değil), gizli sohbet,
+Proje dışında; böylece geçmiş sohbetler ve hafıza görülmez. Claude sistemi geliştiren modelle aynı aileden olduğu için
+bağımsızlığı daha zayıftır. Kural (sayımdan önce, K57 ile aynı): ana sonuç ChatGPT + Gemini + Claude çoğunluğuyla;
+sağlamlık için ayrıca yalnız ChatGPT ve Gemini'nin hemfikir olduğu maddelerle hesaplanır. İki hesap aynı sonuca
+varmazsa bu açıkça yazılır. A okumasında Claude'un bulduğu adaylar da diğerleri gibi kör olarak kurula gider.

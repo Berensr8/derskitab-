@@ -146,3 +146,4 @@ kodları metin dosyasında yok, bütün dosyayı taradım", ChatGPT "TXT dosyas�
 diyor; Gemini kitap sayfa numaralarını kod olarak kullanmış. Bu üç cevap ölçümde kullanılmaz (kilitli kalır); Sosyal 7
 yazım A okuması doğru dosyayla, yeni sohbetlerde tekrarlanır. Tutarlılık ve müfredat cevaplarıyla Fen 7 yazım
 cevapları doğru dosyayla yapılmıştır (kodlar ve sayfa başlıkları dosyalarla uyuşuyor).
+Öğrencinin bildirdiği (2026-12-09): Fen 7 yazım okumasında üç modele de PDF (A_yazim_fen7.pdf) verildi.

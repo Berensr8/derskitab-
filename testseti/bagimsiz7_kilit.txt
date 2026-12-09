@@ -185,3 +185,18 @@ Parmak izleri (SHA-256, LF):
 - `bagimsiz_degerlendirme7/KURUL_tutarlilik_bolum1.txt`: `93f46080e2a43c3ac51e45ea645d1e36c4c29e7854fd06d91bd6fa0c1d330687`
 - `bagimsiz_degerlendirme7/KURUL_tutarlilik_bolum2.txt`: `13254186409957dd6a579f47483f879ac22f15b25f2d6f14b0a05a2ef4df3031`
 - `bagimsiz_degerlendirme7/KURUL_yazim.txt`: `2c1b1e0d9fe28f2787b6674b5838177158c92a79dcb9d4031258b9e8b8c140a6`
+
+## Kurul cevapları geldi (2026-12-09, sayımdan önce; dosya adları öğrencinin verdiği gibi)
+
+- `KURUL_CLAUDE.txt`: `e1799f0adb1662ac2c9da46a84f666d2c2250efcb4eea580bbd7792be027e545`
+- `KURUL_GPT.txt`: `d330542398e67d370bc438d281e440caa7e57c824f089bfd6046d81c82f593e1`
+- `KURULGEMİNİ.txt`: `f102c2d3904490d1198f1e5ece355e962672dc66184b327cf66125e8e8884951`
+- `kurulokunabilirlik_claude.txt`: `fe3de17769dc64777f39163ccca30539f8277f23baa3318342abe933c99f3f57`
+- `kurulokunabilirlik_gemini.txt`: `bf3146823f62923be92be1c30d70fa56caf556e4ffa0ac481da309ddb037c631`
+- `kurulokunabilirlik_gpt.txt`: `1113199f5641af509fbff022847f98e083e978a068b291624a954ed20a235128`
+- `kurultutarlılık1_claude.txt`: `f6f3c8777e2852fc80b6e22283b9e670d703b41c191bf2ef4c677110a7aea9f9`
+- `kurultutarlılık1_gemini.txt`: `a300e3797ae5194df00d251de2fd584f70ab4befa34e93ef981e035d3e4b065c`
+- `kurultutarlılık1_gpt.txt`: `3100950371d20ae956f13f8f3ce72e863135d3cc5f0cc8441b45a278619f0e00`
+- `kurultutarlılık2_claude.txt`: `1350ef5fbc6cde09811ee67b5bf0e4aa49719f3a669217882ee980866f5cf33a`
+- `kurultutarlılık2_gemini.txt`: `7346a259011e3112965b4c24f4b95c529e9c04c5a8400345e54c1289ac1ec03a`
+- `kurultutarlılık2_gpt.txt`: `e0b1503d4999fc1a418568a02974a93171ea322a116d0519df68a5b9dd0feb81`

@@ -55,43 +55,50 @@ ONCELIKLI = ("yazim", "tutarlilik")  # yalnız bunlar olası hata; öncelik veri
 # (yapay zekâ asistanı) tek başına koydu; bağımsız etiketleme yapılmadı.
 # Kaynak: testseti/*_sonuclari.md. Sistem değişirse burası da güncellenmeli.
 OLCULEN_BASARI = [
-    ("Yazım ve noktalama", "Bağımsız 3 modelli kurul ölçümünde, geliştirmede hiç kullanılmamış iki yeni kitapta "
-     "(K49, 2026-11-24: Tarih 9, Coğrafya 9) hakemli sistemde gösterilen tespitlerin %29'u (18/63, %19–41) gerçek "
-     "hatadır (K45'te %26 [20/76], K42'de %16 [4/25; kurulun hata dediği üç büyük harf tespiti basılı sayfada "
-     "doğru çıktı, K50]). Hakemin gizlediği tespitlerin neredeyse hiçbiri hata "
-     "değildir (K42 ve K45'te 48 tespitin 47'si). Doğal kitap hatalarını bulma oranı düşüktür: K49'da 3/28 "
-     "(%11), K45'te 1/27, K42'de 0/17; kaçanlar çoğunlukla düzeltme işareti, özel ada gelen ekin kesmesi, virgül ve "
-     "kendi başına geçerli ama yanlış kullanılmış kelimelerdir. Tamamı büyük harfli kelimelerdeki 'İ yerine I' "
-     "uyarıları (buyuk_harf_i) K49'da 0/18 çıktı (ayrıca 20'si metin katmanı farkı): basılı sayfada harf noktalı "
-     "İ, yalnız PDF'in metin katmanı 'I' diyordu. K50'den beri basılı harfe bakılır, noktalı olanlar düşük "
-     "önceliğe iner ve kural 'kontrol edilecek' önceliğindedir; bu düzeltmenin etkisi yeni kitapta ölçülmedi. "
-     "İsteğe bağlı sayfa okuma (yerel dil modeli, K48; varsayılan kapalı): önerilerin "
-     "%23'ü (14/60) gerçek hata, bulmayı 3/28'den 7/28'e çıkarır, sayfa başına ~0,9 öneri ekler. "
-     "Bilerek eklenen 56 hatanın 55'i gerileme setinde yakalanmıştır.",
-     "testseti/bagimsiz4_sonuclari.md (K49), testseti/bagimsiz3_sonuclari.md (K45), "
-     "testseti/bagimsiz2_sonuclari.md (K42)"),
+    ("Yazım ve noktalama", "Bağımsız 3 modelli kurulla, geliştirmede hiç kullanılmamış iki kitapta (K52, "
+     "2026-12-09: Fen Bilimleri 7, Sosyal Bilgiler 7; kod 0c8e100) varsayılan ayarda gösterilen tespitlerin %61'i "
+     "(17/28, %42–76) gerçek hatadır. Önceki ölçümler: K49 %29 (18/63), K45 %26 (20/76), K42 %16 (4/25). Güven 1,0 "
+     "grubu 4/6, 0,75 grubu 7/15; yanlış alarmların çoğu sözlük dışı özel ad ve okunuşlardan (morfoloji 7 hata, 8 "
+     "hata değil). Doğal kitap hatalarını bulma oranı düşüktür: K52'de 3/24 (%13; K49 3/28, K45 1/27, K42 0/17); "
+     "kaçanlar çoğunlukla virgül ve noktalı virgül, özel ve kurum adlarında büyük harf, kesme işaretidir. Sayfa "
+     "okuma (yerel dil modeli, K48): önerilerin %31'i (18/58) gerçek hata, bulmayı 3/24'ten 6/24'e çıkarır, sayfa "
+     "başına ~0,3 öneri ekler. Ön kayıttaki ölçüt sınırda tuttuğu için K52'den sonra yapay zekâ hazırsa varsayılan "
+     "açıktır (yalnız ChatGPT ile Gemini'nin hemfikir olduğu adaylarla isabeti %20, ölçüt tutmuyor). Tamamı büyük "
+     "harfli kelimelerdeki 'İ yerine I' uyarıları K49'da 0/18 çıktı; K50'den beri basılı harfe bakılır. Bilerek "
+     "eklenen 56 hatanın 55'i gerileme setinde yakalanmıştır.",
+     "testseti/bagimsiz7_sonuclari.md (K52), testseti/bagimsiz4_sonuclari.md (K49), "
+     "testseti/bagimsiz3_sonuclari.md (K45), testseti/bagimsiz2_sonuclari.md (K42)"),
     ("Yazım ve noktalama", "Kesme işareti (özel ad, kısaltma, sayı; gereksiz kesme): kitabın kendi metninde "
      "yaklaşık %56 (10/18); 31 gerçek tespitin ~21'i alıntılarda; denemede eksik kesmelerin yalnız ~%28'ini buldu.",
      "testseti/kesme_sonuclari.md (K34)"),
-    ("Dilsel karmaşıklık (okunabilirlik)", "Formüller sınıf düzeyini ayırt etmiyor (aynı ders içinde de); "
-     "cümle ve kelime uzunluğunu ölçüyor. 3 yeni kitapta bağımsız kurulla (K57, kod 379c847): işaretlenen "
-     "paragrafların 9/45'i (%20), işaretlenmeyenlerin 8/45'i (%18) zor bulundu; fark anlamlı değil. Tespitler "
-     "'uzun cümleli, uzun kelimeli paragraf' olarak okunmalı. Yerel yapay zekâ açıksa paragraflara model karar "
-     "veriyor (K58); yalnız geliştirme verisinde denendi (aynı 90 paragrafta modelin 'zor' dediklerinin 12/17'si "
-     "kurulla uyuştu, şişkin), bağımsız ölçüm K52'de.",
-     "testseti/bagimsiz6_sonuclari.md (K57), testseti/okunabilirlik_sonuclari.md (K24)"),
+    ("Dilsel karmaşıklık (okunabilirlik)", "Yerel yapay zekâ açıksa paragraflara model karar verir (K58). "
+     "Geliştirmede kullanılmamış 2 kitapta bağımsız kurulla (K52, kod 0c8e100): işaretlenen paragrafların 13/30'u "
+     "(%43), işaretlenmeyenlerin 1/30'u (%3) zor bulundu; fark 40 puan (Fisher p = 0,0002). İşaret zor paragrafı "
+     "ayırıyor, ama işaretlenenlerin yarıdan fazlası sınıf düzeyine uygun bulundu (%60 ölçütü tutmadı). Yapay zekâ "
+     "kapalıyken kullanılan formüller (cümle ve kelime uzunluğu) zor paragrafı ayırt etmiyor: K57'de işaretlenenlerin "
+     "%20'si, işaretlenmeyenlerin %18'i zor bulundu.",
+     "testseti/bagimsiz7_sonuclari.md (K52), testseti/bagimsiz6_sonuclari.md (K57), "
+     "testseti/okunabilirlik_sonuclari.md (K24)"),
     ("Bilgi tutarsızlığı", "Bilerek eklenen 35 çelişkinin 27'si bulundu (%77; çelişkileri sistemi geliştiren taraf "
-     "yazdı, kod d36da3f). Projede kullanılmamış 3 gerçek kitapta bağımsız kurulla (K53, kod 1af6d4d): gösterilen "
-     "58 tespitin 0'ı gerçek çelişki (isabet %0, %95 üst sınır %6), kitap başına 19 yanlış alarm; okuyucuların "
-     "bulduğu 5 gerçek çelişkinin 0'ı bulundu (4'ü aday çift bile olmadı).",
-     "testseti/bagimsiz5_sonuclari.md (K53), testseti/tutarlilik_sonuclari.md (K20)"),
+     "yazdı, kod d36da3f). Gerçek kitaplarda zayıf: K53'te (3 kitap, kod 1af6d4d) gösterilen 58 tespitin 0'ı gerçek "
+     "çelişkiydi; K52'de (2 kitap, kod 0c8e100) sistem hiç tespit göstermedi (yanlış alarm 0) ve okuyucuların bulup "
+     "kurulun onayladığı 3 gerçek çelişkinin hiçbirini göstermedi (biri aday çiftti, ikisi aday bile olmadı). Bulma "
+     "oranı ölçülemedi (gerçek çelişki 5'ten az).",
+     "testseti/bagimsiz7_sonuclari.md (K52), testseti/bagimsiz5_sonuclari.md (K53), "
+     "testseti/tutarlilik_sonuclari.md (K20)"),
     ("Müfredat (programın anahtar kavramları)", "Kural tabanlı: kavram kitabın konu anlatımında hiç geçmiyorsa "
-     "bildirilir (Biyoloji 9–11, Sosyal 6: 1 kavram + kitabın kapsamadığı öğrenme alanları). Yalnız tamamen eksik "
-     "kavramı yakalar: bir tema çıkarıldığında kavramlarının çoğu başka temalarda da geçtiği için eksik görünmez. "
-     "Öğrenme çıktısı kapsamını dil modeliyle değerlendirme ölçütü geçemedi (ürüne alınmadı).",
-     "KARARLAR.md K31 ve eki"),
-    ("Yazım dışındaki kriterler", "Müfredatta isabet etiketlerini geliştirici (yapay zekâ asistanı) tek başına koydu; bağımsız etiketleme yapılmadı (yazım ve noktalama K39, K42, K45, K49'da; bilgi tutarsızlığı K53'te; okunabilirlik K57'de bağımsız kurulla ölçüldü).",
-     "docs/yontem_incelemesi_2026-11-09.md (Bulgu 3)"),
+     "bildirilir. Bağımsız ölçümde (K52, 3 okuyucu, kitabın bütün metniyle) Sosyal Bilgiler 7'de bildirilen "
+     "kavramların 5/7'si gerçekten kitapta yoktu (biri başka adla anlatılıyordu: cihad → gaza; biri yalnız "
+     "geçiyordu); Fen Bilimleri 7'de kavram eksiği bildirilmedi ve 4 'tema bu ciltte yok' notunun 4'ü doğruydu. "
+     "'Geçiyor' sayılan kavramların bir kısmı yalnız sözlükte ya da bir etkinlikte geçer (Sosyal 7 kontrol "
+     "kavramlarının 3/8'i okuyuculara göre hiç geçmiyordu). Bir temanın kavramları başka temalarda da geçiyorsa "
+     "eksik görünmez. Öğrenme çıktısı kapsamını dil modeliyle değerlendirme ölçütü geçemedi (ürüne alınmadı).",
+     "testseti/bagimsiz7_sonuclari.md (K52), KARARLAR.md K31 ve eki"),
+    ("Ölçümlerin sınırı", "K52'de dört kriter de geliştirmede kullanılmamış kitaplarda bağımsız ölçüldü: yazım, "
+     "tutarlılık ve okunabilirlik üç yapay zekâ modelinden oluşan kurulla (ChatGPT, Gemini, Claude; çoğunluk), "
+     "müfredat üç bağımsız okuyucuyla. Kurul gerçek uzman ya da öğrenci değildir; yalnız iki kitap ve tek sınıf "
+     "düzeyi (7) ölçüldü.",
+     "testseti/bagimsiz7_sonuclari.md, testseti/k52_on_kayit.md §9"),
     ("Kapsam dışı", "Bu sistem şunları denetlemez: bilgilerin dış kaynakla doğruluğu, anlatım bozukluğu, "
      "görsel/tablo/altyazı, kitabın tutarlı biçimde tekrarladığı bir yanlış.",
      "docs/yontem_incelemesi_2026-11-09.md (Bulgu 9)"),

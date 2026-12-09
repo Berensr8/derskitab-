@@ -16,9 +16,10 @@ Ayrıca kitap metninde (sayfanın bloklarında) geçmeyen aday atılır (modelin
 Tespit: kriter "yazim", alt_tur "sayfa_okuma", güven 0,5 (alıntı ya da replik içindeyse 0,25). Yazım hakemi
 bu tespitlere sorulmaz (model zaten kendisi önerdi).
 
-K49 bağımsız ölçümü (testseti/bagimsiz4_sonuclari.md, Tarih 9 ve Coğrafya 9): önerilerin 14/60'ı (%23) gerçek
-hata; sayfalardaki 28 gerçek hatadan 4'ünü ek olarak buldurdu. Ön kayıttaki karar gereği (isabet %30'un altında)
-varsayılan KAPALI; kullanıcı açıkça seçerse çalışır.
+K52 bağımsız ölçümü (testseti/bagimsiz7_sonuclari.md, Fen Bilimleri 7 ve Sosyal Bilgiler 7): önerilerin 18/58'i
+(%31) gerçek hata; A sayfalarındaki 24 gerçek hatadan 3'ünü ek olarak buldurdu (3 → 6). Ön kayıttaki ölçüt (Y4) tuttuğu
+için varsayılan AÇIK (yapay zekâ hazırsa). Ölçüt sınırda tuttu: yalnız ChatGPT ile Gemini'nin hemfikir olduğu
+adaylarla hesaplanınca tutmuyor (%20). Önceki ölçüm K49: %23 (14/60), varsayılan kapalıydı.
 """
 
 import hashlib
@@ -46,7 +47,7 @@ ALINTI_GUVENI = 0.25
 ALT_TUR = "sayfa_okuma"
 MEVCUT_NOTU = "Sayfa okuma da işaretledi"
 SURE_UYARISI = "Kitap başına yaklaşık 1 saat ekler (300 sayfa)."
-OLCUM_NOTU = "bağımsız ölçümde (K49) bu önerilerin yaklaşık dörtte biri (%23) gerçek hata çıktı"
+OLCUM_NOTU = "bağımsız ölçümde (K52) bu önerilerin yaklaşık üçte biri (%31) gerçek hata çıktı"
 ONBELLEK_ADI = "sayfa_okuma_onbellek.json"
 
 # K43/K47 ile birebir aynı sistem istemi, soru şablonu ve JSON şeması (testseti/k43_on_kayit.md)
@@ -94,9 +95,12 @@ SURZGEC_ADLARI = {
 
 
 def sayfa_okuma_varsayilani(kullanici_secimi: bool | None = None) -> bool:
-    """Varsayılan KAPALI (K49 ön kayıt kararı: bağımsız isabet %23 < %30). Yalnız kullanıcı açıkça seçerse True;
-    Ollama hazır değilse hat ve demo zaten atlar."""
-    return bool(kullanici_secimi)
+    """Kullanıcı açıkça seçtiyse onun seçimi; seçmediyse yapay zekâ (Ollama ve gemma4) hazırsa AÇIK (K52 ön kayıt
+    kararı: ölçüt Y4 tuttu). Hakemle aynı modeli kullandığı için hazır olma kontrolü hakeminkiyle aynıdır."""
+    if kullanici_secimi is not None:
+        return bool(kullanici_secimi)
+    from .yazim_hakem import hakem_varsayilani
+    return hakem_varsayilani()
 
 
 def _norm(metin: str) -> str:

@@ -205,3 +205,4 @@ Eksik kimlik (sayımdan önce, oylara bakılmadan): `KURUL_GPT.txt` (yazım) 131
 (K044'ten sonra boş satır). Ön kayıt §2 gereği yalnız eksik kısım yeniden sorulur: öğrenci aynı ChatGPT sohbetinde
 yalnız K045'i aynı tablo biçiminde ister; cevap `KURUL_GPT_K045.txt` olarak kaydedilir ve K045 oyu yalnız oradan alınır.
 Diğer 11 cevapta bütün kimlikler var.
+- `KURUL_GPT_K045.txt` (öğrencinin sohbete yapıştırdığı tek satır, Claude dosyaya yazdı): `ab3799bffe83df81e51c6b02de437a117e67e0fb985dfb1191d4327e7548219f`

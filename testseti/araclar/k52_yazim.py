@@ -10,7 +10,8 @@ A (bulma; K49'da elle yapılan birleştirme burada MEKANİK kurallarla yapılır
   1. Satır: ilk hücresi bir sayfa kodu (S01…S30) olan tablo satırı; kopyalamada bölünmüş satırlar (ör. kaynak
      bağlantısı yüzünden) bir sonraki kodlu satıra kadar birleştirilir. Okuyucular ChatGPT, Gemini, Claude.
   2. Kod o kitabın A sayfası değilse → dayanaksız ("A sayfası değil").
-  3. Önerilen yazım kitaptakiyle aynıysa (tırnak/boşluk farkı yok sayılır) → dayanaksız ("öneri aynı").
+  3. Önerilen yazım kitaptakiyle aynıysa (yalnız boşluk farkı yok sayılır; tırnak biçimi farkı bir hata iddiası
+     olabilir) → dayanaksız ("öneri aynı").
   4. Kitaptaki yazım o sayfanın PDF metninde (satır sonu tireleri kaldırılmış) aranır (boşluklar ve kesme/tırnak
      biçimleri eşitlenir; bulunamazsa baştaki ve sondaki tırnak/noktalama atılarak bir kez daha); yine yoksa →
      dayanaksız ("sayfa metninde yok").
@@ -182,7 +183,7 @@ for kitap in KITAPLAR:
                  "emin": h[5] if len(h) > 5 else ""}
             if kod not in kodlar:
                 dayanaksiz.append({**r, "sebep": "A sayfası değil"})
-            elif not r["kitaptaki"] or tek(r["kitaptaki"]) == tek(r["onerilen"]):
+            elif not r["kitaptaki"] or " ".join(r["kitaptaki"].split()) == " ".join(r["onerilen"].split()):
                 dayanaksiz.append({**r, "sebep": "öneri aynı"})
             elif (yer := bul(sayfa_metni(kod), r["kitaptaki"])) is None:
                 dayanaksiz.append({**r, "sebep": "sayfa metninde yok"})

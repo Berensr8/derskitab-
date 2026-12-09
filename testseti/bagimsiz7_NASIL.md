@@ -56,12 +56,29 @@ Kaydet: `A_mufredat_fen7_chatgpt.txt` … (`gemini`, `claude`; aynısı `sosyal7
 
 Hepsi bitince (ya da bir iş bitince) bana "A cevapları geldi" de.
 
-## 2. adım: Kurul (oylama)
+## 2. adım: Kurul (oylama) — 12 sohbet
 
-Bunu **ben A cevaplarını birleştirip kilitledikten sonra** hazırlayacağım; o zaman bu klasörde `KURUL_...`
-dosyaları oluşacak (yazım adayları, tutarlılık çiftleri, okunabilirlik paragrafları). İçlerinde A'dan gelenler ve
-sistemin işaretledikleri karışık duruyor; hangisinin nereden geldiği belli değil. Nasıl yapılacağını o zaman bu
-dosyaya ekleyeceğim.
+A cevapları birleştirildi ve kilitlendi. Kurul dosyalarında A'dan gelenler ve sistemin işaretledikleri karışık duruyor;
+hangisinin nereden geldiği belli değil. Bu sefer **dosya eklemiyorsun**: talimat dosyasının **tamamını** kopyalayıp
+sohbete yapıştırman yeterli (maddeler talimatın içinde).
+
+| İş | Yapıştırılacak dosya | Madde |
+|---|---|---|
+| Yazım | `KURUL_yazim.txt` | 131 aday (K001–K131) |
+| Tutarlılık, 1. bölüm | `KURUL_tutarlilik_bolum1.txt` | 48 çift |
+| Tutarlılık, 2. bölüm | `KURUL_tutarlilik_bolum2.txt` | 48 çift |
+| Okunabilirlik | `KURUL_okunabilirlik.txt` | 60 paragraf (O01–O60) |
+
+Her dosyayı üç modelde (ChatGPT, Gemini, Claude Sonnet gizli sohbet), her biri **yeni sohbette** yap: 4 dosya × 3 model
+= 12 sohbet. Tutarlılığın iki bölümü de ayrı sohbetler.
+
+- Cevap yarıda kesilirse "devam et" yaz. **Talimatta yazan sayıda satırın hepsi gelmeli**; eksik gelirse bana söyle.
+- Kaydet: `KURUL_<iş>_<model>.txt`, örneğin `KURUL_yazim_gpt.txt`, `KURUL_tutarlilik_bolum1_gemini.txt`,
+  `KURUL_okunabilirlik_claude.txt`.
+- Yapıştırırken metin çok uzun diye kesilirse ya da model "dosya olarak ekle" derse, dosyayı ekleyip "ekteki
+  talimatı uygula" yazabilirsin; hangisinde böyle yaptığını bana söyle.
+
+Hepsi bitince bana "kurul cevapları geldi" de.
 
 ## Sonra ne olacak?
 

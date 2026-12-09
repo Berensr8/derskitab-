@@ -187,8 +187,10 @@ for i, m in enumerate(maddeler, 1):
                          f"  2. cümle (PDF s.{m['b']['sayfa_no']}): «{m['b']['metin']}» | Çevresi: {m['b']['cevre']}")
 
 tam = TALIMAT.format(n=len(maddeler)) + "\n".join(bloklar_metin) + "\n"
-(PAKET / "KURUL_tutarlilik.txt").write_text(tam, encoding="utf-8", newline="\n")
 parca = max(1, -(-len(tam.encode("utf-8")) // BOLUM_SINIRI))
+# bölüm varsa tam dosya pakete konmaz (yanlışlıkla o yapıştırılmasın); anahtarın yanında durur
+(PAKET / "KURUL_tutarlilik.txt").unlink(missing_ok=True)
+(PAKET if parca == 1 else CIKTI).joinpath("KURUL_tutarlilik.txt").write_text(tam, encoding="utf-8", newline="\n")
 if parca > 1:
     boy = -(-len(bloklar_metin) // parca)
     for p in range(parca):

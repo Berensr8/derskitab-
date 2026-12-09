@@ -116,3 +116,24 @@ Proje dışında; böylece geçmiş sohbetler ve hafıza görülmez. Claude sist
 bağımsızlığı daha zayıftır. Kural (sayımdan önce, K57 ile aynı): ana sonuç ChatGPT + Gemini + Claude çoğunluğuyla;
 sağlamlık için ayrıca yalnız ChatGPT ve Gemini'nin hemfikir olduğu maddelerle hesaplanır. İki hesap aynı sonuca
 varmazsa bu açıkça yazılır. A okumasında Claude'un bulduğu adaylar da diğerleri gibi kör olarak kurula gider.
+
+## A cevapları geldi (2026-12-09, birleştirmeden önce; dosya adları öğrencinin verdiği gibi)
+
+- `fen7_claude.txt`: `095c97a082bb73db7620182fe532cb79c0f3579a7d274901546987f6a6eb8c19`
+- `fen7_gemini.txt`: `da1a10c27bf9d802691c91b940e47c3984b758ef789340a4cb11c72a80c6cee3`
+- `fen7_gpt.txt`: `2de902a54160c071ce56945904a2bc59d22732969d9694aff85077e00bb48d5a`
+- `müfredatesosyal_claude.txt`: `61d3fa2f30c0c24e9368ff1a38f1c240c97cefd4b7cc4b2fdaef145c5b0af4cf`
+- `müfredatesosyal_gemini.txt`: `bdb924ae1559f84394ba3b112e775292b3ad97e64cebea5d68248467b05c2b1d`
+- `müfredatesosyal_gpt.txt`: `f3199a05583aeeb8245872b3f341006f70b962d568c48eb24d3eeecefcad2674`
+- `müfredatfen_claude.txt`: `645e39a21d449fb752ad34b75ebfd78c46188bc0c8e18781815d4811541e57a8`
+- `müfredatfen_gemini.txt`: `20d7213a3bfe190d315360c88a8949176aef69e5d63474c3256264323dfeba26`
+- `müfredatfen_gpt.txt`: `ac1f93efd52314099ee99a5e52fc9dc2968064f31865df150195833987fdb5ce`
+- `sosyal7_claude.txt`: `07ba7f2dc8d6108c14715d82c9d351aa3696f6273d9df671f315f1b94c737487`
+- `sosyal7_gemini.txt`: `cf3537acef15a26bda4c8c00154fd3f81f1bade09a6c2fa1450245dc2073bbcc`
+- `sosyal7_gpt.txt`: `aeac70a0b16c8790db35fdfc7afc0bd49b6322a5e7392ed2a5469155b30b813e`
+- `tutarlılık_fenclaude.txt`: `590de7e119c409928f3ac9e209f636c4372fcbf0bc9fd7f99d34a832cdf2011b`
+- `tutarlılık_fengpt.txt`: `48878fb22991f4494f56d04de75702a588cc368df7982ec03918c7ba8ddcbf74`
+- `tutarlılık_geminifen.txt`: `e481220860a474ecc5e759c365982461185d97ed2d254a1ba977b2f3982ef8c8`
+- `tutarlılık_sosyalclaude.txt`: `85809f1308c425654d0d14d0e023c7fba0e2f2b3e3d195bd11a3da0d7745dee5`
+- `tutarlılık_sosyalgemini.txt`: `83823ff3097abe775ba2d6857e178e5f9f1a4ab99e717feb6d6da65e0a4ba41c`
+- `tutarlılık_sosyalgpt.txt`: `7c0198c7240d4ba698f79499be294d6bd9faff5a1a8d8deff5d146075058f22e`

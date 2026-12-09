@@ -200,3 +200,8 @@ Parmak izleri (SHA-256, LF):
 - `kurultutarlılık2_claude.txt`: `1350ef5fbc6cde09811ee67b5bf0e4aa49719f3a669217882ee980866f5cf33a`
 - `kurultutarlılık2_gemini.txt`: `7346a259011e3112965b4c24f4b95c529e9c04c5a8400345e54c1289ac1ec03a`
 - `kurultutarlılık2_gpt.txt`: `e0b1503d4999fc1a418568a02974a93171ea322a116d0519df68a5b9dd0feb81`
+
+Eksik kimlik (sayımdan önce, oylara bakılmadan): `KURUL_GPT.txt` (yazım) 131 kimlikten 130'unu içeriyor; K045 yok
+(K044'ten sonra boş satır). Ön kayıt §2 gereği yalnız eksik kısım yeniden sorulur: öğrenci aynı ChatGPT sohbetinde
+yalnız K045'i aynı tablo biçiminde ister; cevap `KURUL_GPT_K045.txt` olarak kaydedilir ve K045 oyu yalnız oradan alınır.
+Diğer 11 cevapta bütün kimlikler var.

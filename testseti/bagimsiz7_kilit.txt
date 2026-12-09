@@ -137,3 +137,12 @@ varmazsa bu açıkça yazılır. A okumasında Claude'un bulduğu adaylar da di�
 - `tutarlılık_sosyalclaude.txt`: `85809f1308c425654d0d14d0e023c7fba0e2f2b3e3d195bd11a3da0d7745dee5`
 - `tutarlılık_sosyalgemini.txt`: `83823ff3097abe775ba2d6857e178e5f9f1a4ab99e717feb6d6da65e0a4ba41c`
 - `tutarlılık_sosyalgpt.txt`: `7c0198c7240d4ba698f79499be294d6bd9faff5a1a8d8deff5d146075058f22e`
+
+## Sapma: Sosyal 7 yazım A okuması yanlış dosyayla yapıldı, tekrarlanacak (2026-12-09, birleştirmeden önce)
+
+`sosyal7_gpt.txt`, `sosyal7_gemini.txt`, `sosyal7_claude.txt` cevaplarında modellere 15 A sayfasının dosyası
+(A_yazim_sosyal7.pdf / _metin.txt) yerine kitabın bütün metni (A_metin_sosyal7.txt) verilmiş: Claude "S16–S30
+kodları metin dosyasında yok, bütün dosyayı taradım", ChatGPT "TXT dosyasındaki 16–30. sayfalar esas alınmıştır"
+diyor; Gemini kitap sayfa numaralarını kod olarak kullanmış. Bu üç cevap ölçümde kullanılmaz (kilitli kalır); Sosyal 7
+yazım A okuması doğru dosyayla, yeni sohbetlerde tekrarlanır. Tutarlılık ve müfredat cevaplarıyla Fen 7 yazım
+cevapları doğru dosyayla yapılmıştır (kodlar ve sayfa başlıkları dosyalarla uyuşuyor).

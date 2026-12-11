@@ -93,7 +93,8 @@ def calistir(klasor: Path) -> dict:
                      if zorluk_hakemi and okun_onbellek_yolu.exists() else {})
     try:
         ozet, okun = okunabilirlik.analiz_et(bloklar, ayar.get("sinif"), hakem=zorluk_hakemi, onbellek=okun_onbellek,
-                                             ilerleme=lambda m: il.mesaj("okunabilirlik", m))
+                                             ilerleme=lambda m: il.mesaj("okunabilirlik", m),
+                                             sayfalar=secili)
         json_kaydet(ozet.sozluge(), klasor / "okunabilirlik_ozet.json")
         tespitleri_kaydet(okun, klasor / "okunabilirlik_tespitler.json")
     except ValueError:

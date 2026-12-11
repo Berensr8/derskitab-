@@ -234,10 +234,12 @@ def _model_aciklamasi(cevap: dict, sinif: int, s: Skorlar, kitap_kc: float) -> s
 
 
 def analiz_et(bloklar: list[Blok], hedef_sinif: int | None = None, hakem: ZorlukHakemi | None = None,
-              onbellek: dict | None = None, ilerleme: Callable[[str], None] | None = None
-              ) -> tuple[KitapOzeti, list[Tespit]]:
+              onbellek: dict | None = None, ilerleme: Callable[[str], None] | None = None,
+              sayfalar: set[int] | None = None) -> tuple[KitapOzeti, list[Tespit]]:
     """hakem verilirse (ve hedef sınıf biliniyorsa) her aday paragrafa yerel model karar verir (K58); verilmezse
-    formüllerin en zor %10'u işaretlenir. onbellek: önceki cevaplar ({json anahtarı: cevap})."""
+    formüllerin en zor %10'u işaretlenir. onbellek: önceki cevaplar ({json anahtarı: cevap}).
+    sayfalar: yalnız bu sayfalar incelenecekse modele yalnız onların paragrafları sorulur (kitap özeti ve
+    formüllerin "en zor %10"u yine bütün kitaba göre hesaplanır)."""
     if hedef_sinif is None:
         hedef_sinif = hedef_sinifi_bul(bloklar)
 
@@ -266,7 +268,8 @@ def analiz_et(bloklar: list[Blok], hedef_sinif: int | None = None, hakem: Zorluk
         ozet.zorluk_yontemi = "model"
         onbellek = {} if onbellek is None else onbellek
         tespitler = []
-        for n, (b, s) in enumerate(adaylar, 1):
+        sorulacak = [(b, s) for b, s in adaylar if sayfalar is None or b.sayfa_no in sayfalar]
+        for n, (b, s) in enumerate(sorulacak, 1):
             anahtar = json.dumps([ZORLUK_MODELI, hedef_sinif, b.metin], ensure_ascii=False)
             if anahtar not in onbellek:
                 cevap = hakem(b.metin, hedef_sinif)
@@ -275,7 +278,7 @@ def analiz_et(bloklar: list[Blok], hedef_sinif: int | None = None, hakem: Zorluk
                 onbellek[anahtar] = cevap
             cevap = onbellek[anahtar]
             if ilerleme and n % 50 == 0:
-                ilerleme(f"  zorluk kararı {n}/{len(adaylar)}")
+                ilerleme(f"  zorluk kararı {n}/{len(sorulacak)}")
             if cevap.get("karar") != "ZOR":
                 continue
             en_uzun_cumle = max(cumlelere_bol(b.metin), key=lambda c: len(kelimeler(c)))

@@ -201,5 +201,18 @@ class ModelKarariTesti(unittest.TestCase):
         self.assertEqual(ozet.zorluk_yontemi, "formul")
         self.assertTrue(all(t.alt_tur == "kitap_ici_zor_paragraf" for t in tespitler))
 
+    def test_secili_sayfalarda_yalniz_onlar_sorulur(self):
+        """Sayfa aralığı seçilince model bütün kitabı okumaz; özet yine bütün kitaba göredir."""
+        sorulan = []
+
+        def hakem(metin, sinif):
+            sorulan.append(metin)
+            return {"karar": "ZOR", "sebep": "TERIM", "gerekce": ""}
+        ozet, tespitler = analiz_et(self.kitap(), hakem=hakem, sayfalar={30})
+        self.assertEqual(sorulan, [ZOR])
+        self.assertEqual([t.sayfa_no for t in tespitler], [30])
+        self.assertEqual(ozet.degerlendirilen_paragraf, 10)
+
+
 if __name__ == "__main__":
     unittest.main()

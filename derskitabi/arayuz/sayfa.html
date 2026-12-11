@@ -78,7 +78,9 @@ input[type=text]:focus, select:focus { border-color: var(--murekkep); outline: n
 .kriter .not { grid-column: 2 / 4; font-size: 13px; color: var(--soluk); }
 .kriter.kapali label.ad { cursor: default; }
 .kriter.kapali .ad { color: var(--soluk); }
-.alt-secenek { grid-column: 2 / 4; font-size: 13.5px; display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.alt-secenek { grid-column: 2 / 4; font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; margin-top: 4px; }
+/* Uzun açıklama kendi satırına iner ve kaydırılır; seçenek adı daralmaz. */
+.alt-secenek .sure { white-space: normal; flex: 1 1 100%; padding-left: 24px; }
 .uyari { font-size: 13px; color: var(--sari); }
 .dugme { display: inline-block; margin-top: 22px; background: var(--kalem); color: #fff; border: 0; padding: 11px 22px; font-weight: 600; cursor: pointer; min-height: 44px; }
 .dugme:hover { background: var(--kalem-koyu); }
@@ -270,7 +272,7 @@ const KRITERLER = [
     s => s < 120 ? "1–2 dk" : "birkaç dakika"],
   ["okunabilirlik", "Dilsel karmaşıklık", "Sınıf düzeyine göre zor paragraflar (bilgisayardaki yapay zekâ programı açıksa; kapalıysa yalnız uzun cümleli paragraflar).",
     s => `yapay zekâyla yaklaşık ${Math.max(5, Math.round(s * 10 / 60 / 5) * 5)} dk`],
-  ["mufredat", "Müfredat (öğretim programı)", "Programın anahtar kavramları kitapta geçiyor mu? (şimdilik Biyoloji ve Sosyal Bilgiler)", () => "1 dk'dan az"],
+  ["mufredat", "Müfredat (öğretim programı)", "Programın anahtar kavramları kitapta geçiyor mu? (şimdilik Biyoloji, Fen Bilimleri ve Sosyal Bilgiler)", () => "1 dk'dan az"],
   ["tutarlilik", "Bilgi tutarsızlığı", "Kitabın kendi içinde çelişen bilgiler (bilgisayardaki yapay zekâ programıyla).",
     s => `uzun: yaklaşık ${Math.max(5, Math.round(s * 17 / 60 / 5) * 5)} dk`],
 ];

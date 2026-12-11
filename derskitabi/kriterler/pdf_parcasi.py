@@ -179,3 +179,76 @@ def basili_i_isaretle(pdf_yolu, tespitler: list[Tespit]) -> list[Tespit]:
                                    aciklama=f"{t.aciklama} {PARCA_NOTU}: {BASILI_I_SEBEBI} — kitabın değil, "
                                             "PDF okumanın sorunu.")
     return sonuc
+
+
+_VIRGUL_BOSLUK_ESIGI = 1.0  # virgül ile önceki harf arası / punto; gerçek boşluk ~0,3, boşluk doldurma çizgisi > 5
+VIRGUL_BOSLUK_SEBEBI = ("basılı sayfada kelime ile virgül arasında boşluk doldurma çizgisi ya da formül var "
+                        "(metin katmanında o kısım yok ya da sona atılmış)")
+
+
+def _satirlar(rawdict: dict, alan) -> list[list[tuple[dict, float]]]:
+    """Alanla kesişen yatay harfleri taban çizgisine (origin) göre satırlara toplar; her satır soldan sağa sıralı.
+    Ayrı yazılmış parçalar (aynı satırda boşluk doldurma çizgisinden sonra gelen virgül) aynı satıra düşer."""
+    import pymupdf
+    harfler = []
+    for blok in rawdict["blocks"]:
+        for satir in blok.get("lines", []):
+            if satir["dir"] != (1.0, 0.0) or (alan is not None and not pymupdf.Rect(satir["bbox"]).intersects(alan)):
+                continue
+            harfler += [(c, sp["size"]) for sp in satir["spans"] for c in sp["chars"]]
+    # Taban çizgisi (origin): harf kutusu sıkı ölçüldüğünden alt kenar aşağı sarkan harfte (j, virgül) farklıdır
+    harfler.sort(key=lambda h: h[0]["origin"][1])
+    satirlar = []
+    for c, boy in harfler:
+        if satirlar and abs(c["origin"][1] - satirlar[-1][0][0]["origin"][1]) <= 0.3 * max(boy, 1):
+            satirlar[-1].append((c, boy))
+        else:
+            satirlar.append([(c, boy)])
+    return [sorted(s, key=lambda h: h[0]["bbox"][0]) for s in satirlar]
+
+
+def virgul_boslugu_genis_mi(rawdict: dict, kelime: str, alan=None) -> bool | None:
+    """'kelime ,' basılı sayfada gerçekten 'kelime ,' mi? True: değil — kelime ile virgül arasında geniş boşluk
+    (boşluk doldurma çizgisi) var ya da basılı satırda kelimeden sonra virgül değil başka metin geliyor (formül:
+    'benzerliğinden |KT| = y/2 ,'; metin katmanı formülü sona atmış). False: kelimeden hemen sonra normal
+    boşlukla virgül basılmış. None: kelime bulunamadı."""
+    sonuc = None
+    for satir in _satirlar(rawdict, alan):
+        metin = "".join(c["c"] for c, _ in satir)
+        for m in re.finditer(re.escape(kelime), metin):
+            j = m.end()
+            while j < len(metin) and metin[j].isspace():
+                j += 1
+            if j == len(metin):
+                continue  # satır sonu: virgül sonraki satırda olabilir, ölçülemez
+            if metin[j] != ",":
+                sonuc = True if sonuc is None else sonuc
+                continue
+            son_harf, (virgul, boy) = satir[m.end() - 1][0], satir[j]
+            if virgul["bbox"][0] - son_harf["bbox"][2] > _VIRGUL_BOSLUK_ESIGI * max(boy, 1):
+                return True
+            sonuc = False
+    return sonuc
+
+
+def virgul_boslugu_isaretle(pdf_yolu, tespitler: list[Tespit]) -> list[Tespit]:
+    """K59: virgul_once_bosluk tespitlerinden boşluğu basılı sayfada boşluk doldurma çizgisi ya da formül yeri
+    olanları düşük önceliğe indirir (silinmez). Ölçülemeyen ya da boşluğu gerçekten normal olan değişmez."""
+    adaylar = [i for i, t in enumerate(tespitler) if t.alt_tur == "virgul_once_bosluk" and t.metin_parcasi
+               and PARCA_NOTU not in t.aciklama]
+    if not adaylar or not pdf_yolu:
+        return tespitler
+    import pymupdf
+    sonuc, sayfalar = list(tespitler), {}
+    with pymupdf.open(pdf_yolu) as belge:
+        for i in adaylar:
+            t = tespitler[i]
+            if t.sayfa_no not in sayfalar:
+                sayfalar[t.sayfa_no] = sayfa_rawdict(belge[t.sayfa_no - 1])
+            alan = pymupdf.Rect(t.bbox) + (-2, -2, 2, 2) if t.bbox else None
+            kelime = t.metin_parcasi.rsplit(" ", 1)[0].strip()
+            if virgul_boslugu_genis_mi(sayfalar[t.sayfa_no], kelime, alan):
+                sonuc[i] = replace(t, guven_skoru=min(t.guven_skoru, DUSUK_GUVEN),
+                                   aciklama=f"{t.aciklama} {PARCA_NOTU}: {VIRGUL_BOSLUK_SEBEBI} — büyük "
+                                            "olasılıkla hata değil.")
+    return sonuc

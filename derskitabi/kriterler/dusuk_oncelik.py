@@ -95,6 +95,7 @@ def isaretle(pdf_yolu, bloklar: list[Blok], tespitler: list[Tespit], denetciler=
     tespitler = pdf_parcasi.isaretle(tespitler, bloklar, denetciler)
     if pdf_yolu:  # K50: büyük harfli kelimede basılı harf noktalı İ ise metin katmanı farkıdır
         tespitler = pdf_parcasi.basili_i_isaretle(pdf_yolu, tespitler)
+        tespitler = pdf_parcasi.virgul_boslugu_isaretle(pdf_yolu, tespitler)  # K59
     sayfalar ={t.sayfa_no for t in tespitler if t.alt_tur == "morfoloji" and not any(not_ in t.aciklama for not_ in KITAP_IPUCU_NOTLARI)}
     italikler = terim.italik_kelimeler(pdf_yolu, bloklar, sayfalar) if pdf_yolu else None
     tespitler = _yalniz_isaretsizlere(lambda ts: terim.isaretle(ts, bloklar, italikler, denetciler), tespitler)

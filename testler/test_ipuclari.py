@@ -169,5 +169,44 @@ class BasiliITesti(unittest.TestCase):
             self.assertIsNone(pdf_parcasi.basili_i_noktali_mi(d[0], "YOKTUR"))
 
 
+@unittest.skipUnless(__import__("os").path.exists(ARIAL), "Arial yazı tipi yok")
+class VirgulBosluguTesti(unittest.TestCase):
+    """K59: virgülden önceki boşluk basılı sayfada boşluk doldurma çizgisiyse tespit düşük önceliğe iner."""
+
+    def pdf(self, parcalar):
+        import pathlib
+        import tempfile
+        import pymupdf
+        yol = pathlib.Path(tempfile.mkdtemp()) / "deneme.pdf"
+        d = pymupdf.open()
+        s = d.new_page()
+        s.insert_font(fontname="arial", fontfile=ARIAL)
+        for x, metin in parcalar:
+            s.insert_text((x, 100), metin, fontname="arial", fontsize=10)
+        d.save(yol)
+        return yol
+
+    def tespit(self, parca):
+        return Tespit(1, 1, (60, 85, 500, 110), "yazim", "Açıklama.", 0.75, alt_tur="virgul_once_bosluk",
+                      metin_parcasi=parca)
+
+    def test_bosluk_doldurma_cizgisi_dusuk_oncelige_iner(self):
+        yol = self.pdf([(72, "Bir evin "), (250, ", uzakta bir iki")])
+        sonuc = pdf_parcasi.virgul_boslugu_isaretle(yol, [self.tespit("evin ,")])[0]
+        self.assertEqual(sonuc.guven_skoru, 0.25)
+        self.assertIn("boşluk doldurma", sonuc.aciklama)
+        self.assertEqual(dusuk_oncelik.sebep(sonuc), "PDF okuma parçası")
+
+    def test_formulden_sonraki_virgul_dusuk_oncelige_iner(self):
+        yol = self.pdf([(72, "benzerliğinden |KT| = y/2 , CEF ve CTL")])
+        sonuc = pdf_parcasi.virgul_boslugu_isaretle(yol, [self.tespit("benzerliğinden ,")])[0]
+        self.assertEqual(sonuc.guven_skoru, 0.25)
+
+    def test_gercek_bosluk_degismez(self):
+        yol = self.pdf([(72, "Ksilemdeki su , kaybedilen su")])
+        t = self.tespit("su ,")
+        self.assertEqual(pdf_parcasi.virgul_boslugu_isaretle(yol, [t])[0], t)
+
+
 if __name__ == "__main__":
     unittest.main()

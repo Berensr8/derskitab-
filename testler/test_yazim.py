@@ -408,5 +408,56 @@ class DevletAdiKesmeTesti(unittest.TestCase):
         self.assertEqual(devlet_adi_kesme_denetimi([hedef], [hedef]), [])
 
 
+class K59VirgulTesti(unittest.TestCase):
+    """K59: mekanik olarak denetlenebilen dört virgül kuralı."""
+
+    def bul(self, metin, tur="paragraf"):
+        return [(x.alt_tur, x.metin_parcasi, x.guven_skoru) for x in kural_denetimi(blok(metin, tur))]
+
+    def test_virgulden_once_bosluk(self):
+        self.assertEqual(self.bul("Ksilemdeki su , kaybedilen su ile yer değiştirir."),
+                         [("virgul_once_bosluk", "su ,", 0.75)])
+        self.assertEqual(self.bul("Yûsuf Has Hâcib , Kutadgu Bilig", tur="kisa"),
+                         [("virgul_once_bosluk", "Hâcib ,", 0.75)])
+        # Art arda virgül (boşluk doldurma), formül artığı ve tek harfli değişken yakalanmaz
+        self.assertEqual(self.bul("Yazar; bir metin olan hikâyede , , gibi unsurları kurgular."), [])
+        self.assertEqual(self.bul("Bu sebeple fonksiyon , [ ] 0 30 nda artandır."), [])
+        self.assertEqual(self.bul("Tanım kümesi (x , y) olarak verilir."), [])
+        self.assertEqual(self.bul("Buna göre ipin üzerindeki ,3 5 -sayısının yeri bulunur."), [])
+        self.assertEqual(self.bul("Sosyal Araştırmalar Dergisi. 23(2) , 477-500."), [])  # parantez: kaynakça
+
+    def test_siralamada_ve_oncesi_virgul(self):
+        self.assertEqual(self.bul("Fizik, kimya, ve biyoloji alanlarına ilişkin örnekler verildi."),
+                         [("ve_oncesi_virgul", "kimya, ve", 0.75)])
+        self.assertEqual(self.bul("Bu şekilde 1, 2, ve 3 numaralarıyla gösterilen yapılar."),
+                         [("ve_oncesi_virgul", "2, ve", 0.75)])
+        # Kaynakçadaki yazar adları ve sıralama olmayan bağlama yakalanmaz
+        self.assertEqual(self.bul("Çiçek, İ., ve Doğan, U. (2005). Ankara."), [])
+        self.assertEqual(self.bul("Wasserman, S. A., Minorsky, P. V., ve Orr, R. B. (2022)."), [])
+        self.assertEqual(self.bul("Mektup aklımdaydı, ve şuna şu cevap verilmeliydi."), [])
+
+    def test_ondalik_sayida_nokta(self):
+        self.assertEqual(self.bul("Nüfus artış hızı 1945’te %1.06 iken yükseldi."),
+                         [("ondalik_nokta", "%1.06", 0.75)])
+        self.assertEqual(self.bul("Kütlesi 2.5 kg olan cisim bırakıldı."),
+                         [("ondalik_nokta", "2.5 kg", 0.75)])
+        # Görsel numarası, binlik ayırıcı, doğru yazılmış ondalık ve tarih yakalanmaz
+        self.assertEqual(self.bul("Görsel 1.61 A vitamini ışığın gözde algılanmasını sağlar."), [])
+        self.assertEqual(self.bul("Depoda 1.500 kg un ve %14,8 oranında nem var."), [])
+        self.assertEqual(self.bul("Toplantı 12.05.2026 tarihinde yapıldı."), [])
+
+    def test_sirali_cumlede_baglactan_once_virgul(self):
+        self.assertEqual(self.bul("Kloroplast içermez bu yüzden fotosentez yapmazlar."),
+                         [("sirali_cumle_virgul", "içermez bu yüzden", 0.75)])
+        self.assertEqual(self.bul("Vücut sıcaklığı düşüktür dolayısıyla vücut ısısını korur."),
+                         [("sirali_cumle_virgul", "düşüktür dolayısıyla", 0.75)])
+        # 'X dolayısıyla' (X yüzünden), araya bağlaç girmesi, isim ve geçmiş zaman/iyelik belirsizliği yakalanmaz
+        self.assertEqual(self.bul("Tanzimat’ın 100. yıl dönümü dolayısıyla kurulan enstitü."), [])
+        self.assertEqual(self.bul("Çok kar yağmış ve bu yüzden hayvanlar ölmüş."), [])
+        self.assertEqual(self.bul("Cemiyet bu nedenle uluslararası sorunları çözemedi."), [])
+        self.assertEqual(self.bul("Ortak kültür dolayısıyla diller etkileşir."), [])
+        self.assertEqual(self.bul("Babasının sanatı dolayısıyla İtalya’ya gitti."), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -55,6 +55,10 @@ KURAL_ADLARI = {"noktalama_bosluk": "noktalamadan sonra boşluk", "bag_te_ta": "
                "kesme_bosluk": "kesme işaretinden sonra boşluk",
                "ay_yil_cizgi": "ay ile yıl arasında kısa çizgi",
                "devlet_adi_kesme": "devlet adına gelen ekte kesme eksik",
+               "virgul_once_bosluk": "virgülden önce boşluk",
+               "ve_oncesi_virgul": "sıralamada 've'den önce virgül",
+               "ondalik_nokta": "kesirli sayıda virgül yerine nokta",
+               "sirali_cumle_virgul": "sıralı cümlede eksik virgül",
                "sayfa_okuma": "dil modeli sayfa okuma önerisi"}
 UYARI = "Bu not sistemin önerisidir, kesin hata değildir; editör kontrolü gerekir."
 

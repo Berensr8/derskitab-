@@ -408,6 +408,27 @@ YANLIS_KELIME_SOZLUGU = {
 _RE_BITISIK_RAKAM = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû0-9_])([A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]{2,})(\d+)\b")
 _RE_YIL_VIRGUL = re.compile(r"(?<![0-9.,%])\b((?:1\d{3}|20\d{2}|2100)),((?:1\d{3}|20\d{2}|2100))\b(?![0-9.,])")
 _RE_LISTE_VIRGUL = re.compile(r"(?<![0-9.,%])\b(\d+),(\d+),\s+(\d+)\b(?![0-9,])")
+# K59: mekanik olarak denetlenebilen virgül kuralları
+_H = "A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû"
+# Boşluk + virgül ('su , kaybedilen'). Art arda virgül (', ,' boşluk doldurma), tek harf ve virgüle bitişik
+# rakam (',3 5': formüldeki kesirli sayının metin katmanında kaymış virgülü) hariç.
+_RE_VIRGUL_ONCE_BOSLUK = re.compile(rf"(?<![{_H}])([{_H}][{_H}’']+)[ \t]+,(?![ \t]*,)(?=[ \t]*[{_H}(“\"]|[ \t]+[0-9])")
+# Sıralamada son öğeyi bağlayan 've'den önce virgül ('fizik, kimya, ve biyoloji')
+_RE_VE_ONCESI_VIRGUL = re.compile(rf"(?<![{_H}0-9.])[{_H}0-9]+, ([{_H}0-9]+), ve (?=[{_H}0-9])")
+# Kesirli sayıda virgül yerine nokta: yüzde ('%1.06') ya da ölçü birimi ('2.5 kg')
+_BIRIMLER = (r"(?:mg|g|kg|mm|cm|dm|m|km|mL|ml|cL|dL|L|°C|ºC|kJ|J|kcal|cal|kW|W|V|kPa|Pa|atm|mol|Hz|nm|"
+             r"µm|μm|sn|dk|saat|ton|litre|metre)")
+_RE_ONDALIK_YUZDE = re.compile(r"%\s?\d+\.\d{1,2}(?![\d.])")
+_RE_ONDALIK_BIRIM = re.compile(rf"(?<![\d.])\d+\.\d{{1,2}}\s?{_BIRIMLER}(?![{_H}0-9.])")
+_RE_NUMARA_ONCESI = re.compile(r"(?:Görsel|Tablo|Şekil|Grafik|Harita|Resim|Fotoğraf|Şema|Ünite|Bölüm|Etkinlik|Soru|"
+                               r"Konu|Örnek|Madde|Ek|Sayfa|s\.)\s*$")
+# Sıralı cümle: çekimli fiil + 'bu yüzden / bu nedenle / dolayısıyla' arasında virgül yok. Geçmiş zaman
+# (-dı/-tı) iyelikli isimle ('sanatı dolayısıyla'), geniş zaman çoğul isimle karıştığı için alınmaz.
+_RE_SIRALI_CUMLE = re.compile(
+    rf"(?<![{_H}])([a-zçğıöşüâîû]{{3,}}(?:d[ıiuü]r|t[ıiuü]r|m[ıiuü]ş|m[ae]z|m[ae]kt[ae]|[ıiuü]yor|yor))"
+    rf" (bu yüzden|bu nedenle|bu sebeple|bu sebepten|dolayısıyla)(?![{_H}])")
+_SIRALI_CUMLE_DISI = {"kültür", "tür", "satır", "hatır", "yatır", "batır", "namaz", "geçmiş", "yemiş", "ermiş",
+                      "kemer", "devir", "zamir"}
 _RE_IKI_NOKTA_BOSLUKLU = re.compile(r"\b([A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]{2,})\s+:")
 _RE_IKI_NOKTA_BOSLUKSUZ = re.compile(r"\b([A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]{2,}):")
 _RE_CIFT_NOKTA = re.compile(r"\b([A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)\.\.(?!\.)")
@@ -707,6 +728,34 @@ def kural_denetimi(blok: Blok) -> list[Tespit]:
                 blok, "ay_yil_cizgi", 0.75, m.group(0),
                 f"Ay adı ile yıl arasına kısa çizgi konmaz ('{m.group(1)} {m.group(2)}' olmalı, TDK)."
             ))
+
+        # K59: virgül kuralları (TDK: noktalamadan önce boşluk bırakılmaz; sıralamada son öğeyi bağlayan
+        # 've'den önce virgül konmaz; kesirli sayılarda virgül kullanılır; sıralı cümleler virgülle ayrılır)
+        for m in _RE_VIRGUL_ONCE_BOSLUK.finditer(metin):
+            parca = f"{m.group(1)} ,"
+            tespitler.append(_tespit(
+                blok, "virgul_once_bosluk", 0.75, parca,
+                f"Virgülden önce boşluk bırakılmış ('{m.group(1)},' olmalı)."))
+        for m in _RE_VE_ONCESI_VIRGUL.finditer(metin):
+            parca = f"{m.group(1)}, ve"
+            tespitler.append(_tespit(
+                blok, "ve_oncesi_virgul", 0.75, parca,
+                f"Sıralamanın son öğesini bağlayan 've'den önce virgül konmaz ('{m.group(1)} ve' olmalı)."))
+        for m in [*_RE_ONDALIK_YUZDE.finditer(metin), *_RE_ONDALIK_BIRIM.finditer(metin)]:
+            if _RE_NUMARA_ONCESI.search(metin[max(0, m.start() - 12):m.start()]):
+                continue  # 'Görsel 1.61 A vitamini': numara, kesirli sayı değil
+            parca = m.group(0)
+            tespitler.append(_tespit(
+                blok, "ondalik_nokta", 0.75, parca,
+                f"Kesirli sayılarda nokta değil virgül kullanılır ('{parca.replace('.', ',')}' olmalı, TDK)."))
+        for m in _RE_SIRALI_CUMLE.finditer(metin):
+            if tr_kucuk(m.group(1)) in _SIRALI_CUMLE_DISI:
+                continue
+            parca = m.group(0)
+            tespitler.append(_tespit(
+                blok, "sirali_cumle_virgul", 0.75, parca,
+                f"İki cümle '{m.group(2)}' ile bağlanırken araya virgül konur ('{m.group(1)}, {m.group(2)}' "
+                f"olmalı; sıralı cümleler virgülle ayrılır, TDK)."))
 
     if blok.tur != "paragraf" or _aralikli_mi(metin):
         return tespitler

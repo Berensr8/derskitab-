@@ -213,6 +213,39 @@ def _atlanma_sebebi(metin: str, m: re.Match, ilk: bool, son: bool) -> str | None
     return None
 
 
+# Ünlü düşmesi (TDK): bu kökler ünlüyle başlayan bir ek alınca son hecedeki dar ünlü düşer
+# (nesil → nesle, şekil → şekli, ağız → ağzı, kayıt → kaydı). Düşmemiş biçim ("nesile") yazım hatasıdır.
+UNLU_DUSEN_KOKLER = (
+    "ağız", "akıl", "alın", "asır", "azim", "bağır", "beniz", "beyin", "boyun", "böğür", "burun", "cisim",
+    "cürüm", "devir", "emir", "fikir", "gönül", "göğüs", "hapis", "hüküm", "isim", "kabir", "kahır", "karın",
+    "kayıp", "kayıt", "keşif", "kısım", "kibir", "metin", "nakil", "nefis", "nehir", "nesil", "oğul", "omuz",
+    "ömür", "resim", "sabır", "seyir", "sihir", "şehir", "şekil", "şükür", "vakit", "zehir", "zihin", "zikir",
+    "zulüm",
+)
+_YUMUSAMA = {"p": "b", "t": "d", "ç": "c", "k": "ğ"}
+
+
+def unlu_dusmesi_onerisi(kelime: str, denetciler: tuple[Denetci, Denetci]) -> str | None:
+    """'nesile' → 'nesle'. Yalnız önerilen biçimi iki araç da tanıyorsa döner (yanlış alarm olmasın);
+    araçların ikisinin de geçerli saydığı kelimeye çağrılmaz ('boyuna', 'hükümete' doğru kelimeler)."""
+    kucuk = tr_kucuk(kelime)
+    if "'" in kucuk or "’" in kucuk:
+        return None
+    for kok in UNLU_DUSEN_KOKLER:
+        yumusak = kok[:-1] + _YUMUSAMA.get(kok[-1], kok[-1])
+        for tam in dict.fromkeys((kok, yumusak)):
+            kalan = kucuk[len(tam):]
+            if not kucuk.startswith(tam) or not kalan or kalan[0] not in UNLULER:
+                continue
+            for govde in dict.fromkeys((kok[:-2] + kok[-1], yumusak[:-2] + yumusak[-1])):
+                aday = govde + kalan
+                if all(_gecerli(d, aday) for d in denetciler):
+                    if kelime.isupper():
+                        return tr_buyuk(aday)
+                    return aday[0].upper() + aday[1:] if kelime[:1].isupper() else aday
+    return None
+
+
 def _ek_notu(kelime: str, denetci: Denetci) -> str:
     k = tr_kucuk(kelime)
     for ek in _AYRILABILIR_EKLER:
@@ -267,6 +300,13 @@ def kelime_denetimi(blok: Blok, denetciler: tuple[Denetci, Denetci],
         if sebep:
             if atlananlar is not None:
                 atlananlar[sebep] += 1
+            continue
+        dogrusu = unlu_dusmesi_onerisi(kelime, denetciler)
+        if dogrusu:
+            tespitler.append(_tespit(
+                blok, "unlu_dusmesi", 0.75, kelime,
+                f"'{kelime}' yanlış yazılmış: bu kelimenin kökü ünlüyle başlayan bir ek alınca ortasındaki ünlü "
+                f"düşer (ünlü düşmesi, TDK). Önerilen yazım: '{dogrusu}'."))
             continue
         hemfikir = not st_gecerli and not zb_gecerli
         kim = "iki araç da: Starlang ve Zemberek" if hemfikir else (
@@ -871,6 +911,8 @@ def analiz_et(bloklar: list[Blok], denetciler: tuple[Denetci, Denetci] | None = 
             if kesme_cozumleyici:
                 kural_tespitleri += satira_bagla(kesme.kesme_denetimi(b, kesmeli, kesme_cozumleyici), grup, b.metin)
 
+    kural_tespitleri += [t for t in kelime_tespitleri if t.alt_tur == "unlu_dusmesi"]
+    kelime_tespitleri = [t for t in kelime_tespitleri if t.alt_tur != "unlu_dusmesi"]
     kural_tespitleri += nispet_i_denetimi(bloklar, kitap_bloklari)
     kural_tespitleri += iki_nokta_bosluk_denetimi(bloklar, kitap_bloklari)
     kural_tespitleri += devlet_adi_kesme_denetimi(bloklar, kitap_bloklari)

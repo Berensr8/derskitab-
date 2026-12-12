@@ -404,7 +404,7 @@ def alinti_bloklari(bloklar: list[Blok], bicimler: dict, denetciler=None) -> dic
 
 KESME_TURLERI = {"ozel_ad_kesme", "kisaltma_kesme", "sayi_kesme", "gereksiz_kesme", "devlet_adi_kesme"}
 # K51: bitişik/ayrı yazım ('hiç bir') ve düzeltme işareti de yazarın ya da dönemin yazım tercihidir (MEB TYMM 2.4.1)
-YAZAR_YAZIMI_TURLERI = KESME_TURLERI | {"bitisik_ayri", "duzeltme_isareti_nispet"}
+YAZAR_YAZIMI_TURLERI = KESME_TURLERI | {"bitisik_ayri", "duzeltme_isareti_nispet", "unlu_dusmesi"}
 
 
 def alintilari_isaretle(tespitler: list[Tespit], alintilar: dict, denetciler=None) -> list[Tespit]:

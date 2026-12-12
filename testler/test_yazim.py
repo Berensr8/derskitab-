@@ -21,9 +21,9 @@ def turler(tespitler):
 
 
 SOZLUK = {"ali", "okula", "gitti", "ve", "kitap", "okudu", "kişisel", "gelişim", "geliyor",
-          "nesil", "nesle", "nesilden", "sen", "sınıfta", "bugün"}
+          "nesil", "nesle", "nesilden", "sen", "sınıfta", "bugün", "eski"}
 ikisi_de_bilir = (lambda k: k in SOZLUK, lambda k: k in SOZLUK)
-yalniz_zemberek_bilir = (lambda k: k in SOZLUK, lambda k: k in SOZLUK | {"nesile"})
+yalniz_zemberek_bilir = (lambda k: k in SOZLUK, lambda k: k in SOZLUK | {"nesile", "kitabı"})
 
 
 class KelimeDenetimiTesti(unittest.TestCase):
@@ -32,10 +32,17 @@ class KelimeDenetimiTesti(unittest.TestCase):
         self.assertEqual([(x.metin_parcasi, x.guven_skoru) for x in t], [("kisisel", 0.75)])
 
     def test_tek_arac_bilmiyorsa_dusuk_oncelik(self):
-        t = kelime_denetimi(blok("Ali nesilden nesile kitap okudu."), yalniz_zemberek_bilir)
-        self.assertEqual([(x.metin_parcasi, x.guven_skoru) for x in t], [("nesile", 0.25)])
+        t = kelime_denetimi(blok("Ali eski kitabı okudu."), yalniz_zemberek_bilir)
+        self.assertEqual([(x.metin_parcasi, x.guven_skoru) for x in t], [("kitabı", 0.25)])
         self.assertIn("yalnız Starlang", t[0].aciklama)
         self.assertIn("yalnız bir araç tanımadı", t[0].aciklama)
+
+    def test_unlu_dusmesi_tek_arac_bilse_de_kesin(self):
+        # "nesile": Zemberek tanısa da ünlü düşmesi kuralı (doğrusu "nesle", iki araç da tanıyor)
+        t = kelime_denetimi(blok("Ali nesilden nesile kitap okudu."), yalniz_zemberek_bilir)
+        self.assertEqual([(x.alt_tur, x.metin_parcasi, x.guven_skoru) for x in t],
+                         [("unlu_dusmesi", "nesile", 0.75)])
+        self.assertIn("Önerilen yazım: 'nesle'", t[0].aciklama)
 
     def test_buyuk_harfle_baslayan_ozel_isim_denetlenmez(self):
         sayac = Counter()
@@ -222,7 +229,21 @@ class GercekAraclarTesti(unittest.TestCase):
         t = analiz_et([blok("Üstlendiğimiz roller; kisisel gelisimimiz etkiler. "
                             "Değerleri nesilden nesile aktarmış.")], self.denetciler)
         bulunan = {x.metin_parcasi: x.guven_skoru for x in t}
-        self.assertEqual(bulunan, {"kisisel": 0.75, "gelisimimiz": 0.75, "nesile": 0.25})
+        # "nesile": yalnız Starlang tanımıyordu (0,25); ünlü düşmesi kuralıyla kesin hata (doğrusu "nesle")
+        self.assertEqual(bulunan, {"kisisel": 0.75, "gelisimimiz": 0.75, "nesile": 0.75})
+
+    def test_unlu_dusmesi(self):
+        t = analiz_et([blok("Bilgiler nesilden nesile aktarılır. Hücrenin şekili değişir. "
+                            "Kuşun ağızı açıktır. Bu kayıtı sakla. Köprüden nehiri geçtiler.")], self.denetciler)
+        bulunan = {x.metin_parcasi: (x.alt_tur, x.guven_skoru) for x in t}
+        self.assertEqual(bulunan, {k: ("unlu_dusmesi", 0.75) for k in ("nesile", "şekili", "ağızı", "kayıtı", "nehiri")})
+        oneriler = {x.metin_parcasi: x.aciklama.split("Önerilen yazım: ")[1] for x in t}
+        self.assertEqual(oneriler, {"nesile": "'nesle'.", "şekili": "'şekli'.", "ağızı": "'ağzı'.",
+                                    "kayıtı": "'kaydı'.", "nehiri": "'nehri'."})
+        # Doğru kelimeler (ünlü düşmüş biçim ya da kökle başlayan başka kelime) yakalanmaz
+        dogru = analiz_et([blok("Bilgiler nesilden nesle aktarılır. Hükümete bildirildi. Yol boyuna yürüdü. "
+                                "Alnına ter boncukları dizildi. Hücrenin şekli değişir.")], self.denetciler)
+        self.assertEqual([x for x in dogru if x.alt_tur == "unlu_dusmesi"], [])
 
     def test_dogru_metinde_tespit_yok(self):
         t = analiz_et([blok("Hayatımızın önemli bir bölümünü oluşturan eğitim sürecinde "

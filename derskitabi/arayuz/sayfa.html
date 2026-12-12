@@ -267,14 +267,34 @@ async function yonlendir() {
 window.addEventListener("hashchange", async () => { window.scrollTo(0, 0); await yonlendir(); $("#icerik").focus({ preventScroll: true }); });
 
 // ------------------------------------------------------------------ yeni inceleme
+// Tahmini süre (saniyeden): kısa işler dakikayla, uzunlar 5 dk'ya ya da yarım saate yuvarlanır
+function tahmin(sn) {
+  if (sn < 90) return "1–2 dk";
+  if (sn < 600) return `yaklaşık ${Math.round(sn / 60)} dk`;
+  if (sn < 5400) return `yaklaşık ${Math.round(sn / 300) * 5} dk`;
+  return `yaklaşık ${(Math.round(sn / 1800) / 2).toLocaleString("tr-TR")} saat`;
+}
+// İncelenecek sayfa sayısı: "Belirli sayfalar" seçiliyse aralıktaki geçerli sayfalar, değilse bütün kitap
+function secilenSayfaSayisi(f, toplam) {
+  if (f.kapsam !== "aralik") return toplam;
+  const sayfalar = new Set();
+  for (const parca of f.aralik.split(",")) {
+    const m = parca.trim().match(/^(\d+)\s*(?:[-–]\s*(\d+))?$/);
+    if (!m) continue;
+    const [a, b] = [Number(m[1]), Number(m[2] || m[1])];
+    for (let i = Math.max(1, Math.min(a, b)); i <= Math.min(toplam, Math.max(a, b)); i++) sayfalar.add(i);
+  }
+  return sayfalar.size || toplam;
+}
+// Süreler K43/K52 ölçümlerinden: sayfa okuma ~12,5 sn/sayfa, dil karmaşıklığı ~10, tutarlılık ~17
 const KRITERLER = [
   ["yazim", "Yazım ve noktalama", "Sözlükte olmayan kelimeler ve TDK kuralları (de/da, kesme işareti, noktalama…).",
-    s => s < 120 ? "1–2 dk" : "birkaç dakika"],
+    (s, y) => tahmin((s < 120 ? 60 : 180) + (y.hakem ? s * 1.5 : 0) + (y.sayfa_okuma ? s * 12.5 : 0))],
   ["okunabilirlik", "Dilsel karmaşıklık", "Sınıf düzeyine göre zor paragraflar (bilgisayardaki yapay zekâ programı açıksa; kapalıysa yalnız uzun cümleli paragraflar).",
-    s => `yapay zekâyla yaklaşık ${Math.max(5, Math.round(s * 10 / 60 / 5) * 5)} dk`],
+    (s, y) => y.yapay_zeka ? `yapay zekâyla ${tahmin(s * 10)}` : "1 dk'dan az"],
   ["mufredat", "Müfredat (öğretim programı)", "Programın anahtar kavramları kitapta geçiyor mu? (şimdilik Biyoloji, Fen Bilimleri ve Sosyal Bilgiler)", () => "1 dk'dan az"],
   ["tutarlilik", "Bilgi tutarsızlığı", "Kitabın kendi içinde çelişen bilgiler (bilgisayardaki yapay zekâ programıyla).",
-    s => `uzun: yaklaşık ${Math.max(5, Math.round(s * 17 / 60 / 5) * 5)} dk`],
+    s => `uzun: ${tahmin(s * 17)}`],
 ];
 
 async function yeniEkrani(ana) {
@@ -329,9 +349,10 @@ async function yeniEkrani(ana) {
         kapsamSecenegi("hepsi", "Bütün kitap"), kapsamSecenegi("aralik", "Belirli sayfalar")),
       f.kapsam === "aralik" ? el("div", { class: "satir" }, el("label", { class: "alan" },
         "PDF'teki sayfa numaraları (kitabın üzerinde yazan numara değil; ör. 13-32 ya da 15, 30-35)",
-        el("input", { type: "text", value: f.aralik, size: 28, "data-odak": "aralik", oninput: e => f.aralik = e.target.value, placeholder: "13-32" }))) : null);
+        el("input", { type: "text", value: f.aralik, size: 28, "data-odak": "aralik", oninput: e => f.aralik = e.target.value, onchange: () => ciz(), placeholder: "13-32" }))) : null);
 
     const ollama = durum.sistem.ollama;
+    const yz = { yapay_zeka: !ollama, hakem: !!(f.hakem && !ollama), sayfa_okuma: !!(f.sayfa_okuma && !ollama) };
     const kriterListesi = el("div", { style: "margin-top:14px" }, KRITERLER.map(([kod, ad, aciklama, sureF]) => {
       const kapali = kod === "tutarlilik" && ollama;
       if (kapali) f.kriterler.delete(kod);
@@ -339,7 +360,7 @@ async function yeniEkrani(ana) {
         el("input", { type: "checkbox", id: `k-${kod}`, checked: f.kriterler.has(kod), disabled: kapali, "data-odak": `k-${kod}`,
           "aria-describedby": `k-${kod}-not`, onchange: e => { e.target.checked ? f.kriterler.add(kod) : f.kriterler.delete(kod); ciz(); } }),
         el("label", { class: "ad", for: `k-${kod}` }, ad),
-        el("span", { class: "sure" }, b ? sureF(b.sayfa_sayisi) : "kitap seçilince hesaplanır"),
+        el("span", { class: "sure" }, b ? sureF(secilenSayfaSayisi(f, b.sayfa_sayisi), yz) : "kitap seçilince hesaplanır"),
         el("span", { class: "not", id: `k-${kod}-not` }, aciklama,
           kapali ? el("span", { class: "uyari", style: "display:block" },
             ollama === "Kontrol ediliyor…" ? "Yapay zekâ programı kontrol ediliyor…" : "Şu an kullanılamıyor. " + ollama) : null));
@@ -383,7 +404,7 @@ async function yeniEkrani(ana) {
         el("div", {}, el("h2", { class: "adim-baslik", id: "a2" }, "Nereler incelensin?"), kapsam, kriterListesi)),
       el("section", { class: "adim", "aria-labelledby": "a3" }, el("div", { class: "no", "aria-hidden": "true" }, "3"),
         el("div", {}, el("h2", { class: "adim-baslik", id: "a3" }, "Sonuçlar nereye kaydedilsin?"), cikti)),
-      baslatDugme, engel ? el("p", { class: "ipucu", id: "baslat-ipucu" }, engel) : null, hataKutusu);
+      ...[baslatDugme, engel ? el("p", { class: "ipucu", id: "baslat-ipucu" }, engel) : null, hataKutusu].filter(Boolean));
     odagiGeriVer(odak);
 
     async function pdfSec() {

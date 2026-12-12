@@ -160,7 +160,8 @@ def calistir(klasor: Path) -> dict:
             yol, sinif, ciktilar = bulunan
             muf_t = mufredat.kavram_kontrolu(bloklar, ciktilar)
             tespitleri_kaydet(muf_t, klasor / "mufredat_tespitler.json")
-            ders = {"biyoloji": "Biyoloji", "sosyal": "Sosyal Bilgiler", "turkdili": "Türk Dili ve Edebiyatı"}.get(
+            ders = {"biyoloji": "Biyoloji", "fen": "Fen Bilimleri", "sosyal": "Sosyal Bilgiler",
+                    "turkdili": "Türk Dili ve Edebiyatı"}.get(
                 yol.stem.replace("_programi", ""), yol.stem)
             il.adim("mufredat", "bitti", f"{ders} {sinif}. sınıf programı: {len(muf_t)} not")
     else:

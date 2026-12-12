@@ -3,6 +3,8 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+.coverage
+htmlcov/
 
 # Kitap PDF'leri ve çalışma çıktıları (büyük dosyalar, git'e eklenmez)
 veri/

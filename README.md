@@ -129,3 +129,9 @@ ollama pull bge-m3
 ollama pull gemma4:12b-it-qat
 ollama pull hf.co/ytu-ce-cosmos/Turkish-Gemma-9b-T1-GGUF:Q4_K_M
 ```
+
+## Lisans
+
+AGPL-3.0 (metni: [LICENSE](LICENSE)). Sebebi kullanılan kütüphaneler: PyMuPDF AGPL-3.0,
+Starlang GPL-3.0 lisanslıdır; bunları kullanan proje de açık kaynak kalmalıdır.
+Diğerleri (Zemberek Apache 2.0, openpyxl MIT) buna engel değildir.

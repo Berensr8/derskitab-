@@ -287,7 +287,8 @@ def mufredat_cumleleri(maddeler: list[dict]) -> list[str]:
     if kavram:
         adlar = [m["parca"] for m in kavram if m["parca"]]
         cumleler.append(f"Programın {len(kavram)} anahtar kavramı kitabın konu anlatımında geçmiyor"
-                        + (f": {_liste(adlar[:6])}." if adlar else "."))
+                        + (f": {_liste(adlar[:6] + ([f'{len(adlar) - 6} kavram daha'] if len(adlar) > 6 else []))}."
+                           if adlar else "."))
     if tema:
         cumleler.append(f"Programın {len(tema)} teması kitapta işlenmemiş görünüyor (başka bir ciltte olabilir).")
     return cumleler

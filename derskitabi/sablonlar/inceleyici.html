@@ -402,8 +402,8 @@ function ayrinti() {
       el("div", { class: "kart" }, el("b", {}, "Sistem nasıl çalışıyor?"),
         el("ol", { class: "akis" },
           el("li", {}, el("b", {}, "PDF okuma: "), "sayfa metin bloklarına ayrılır; her blok türüne göre renklenir."),
-          el("li", {}, el("b", {}, "Okunabilirlik: "), "paragrafların cümle ve hece uzunluğundan üç formülle puan hesaplanır; kitabın en zor %10'u işaretlenir (turuncu kesikli çerçeve)."),
-          el("li", {}, el("b", {}, "Yazım: "), "her kelime iki Türkçe morfoloji aracına (Starlang, Zemberek) sorulur; tanınmayanlar sahte hata önlemlerinden geçer, kalanlar hata sayılır. Ayrıca TDK kuralları (de/da, mi, noktalama…) denetlenir (kırmızı çizgi)."),
+          el("li", {}, el("b", {}, "Okunabilirlik: "), "yerel yapay zekâ (gemma4) her paragrafı okuyup hedef sınıf için zor mu diye karar verir ve sebebini yazar; yapay zekâ kapalıysa üç formülle (cümle ve hece uzunluğu) en uzun cümleli %10 işaretlenir (turuncu kesikli çerçeve)."),
+          el("li", {}, el("b", {}, "Yazım: "), "her kelime iki Türkçe morfoloji aracına (Starlang, Zemberek) sorulur; tanınmayanlar sahte hata önlemlerinden geçer, şüpheliler yerel yapay zekâya da sorulur. Ayrıca TDK kuralları (de/da, mi, kesme, noktalama, virgül, ünlü düşmesi…) denetlenir; seçildiyse yapay zekâ sayfayı baştan sona okuyup öneri de yapar (kırmızı çizgi)."),
           el("li", {}, el("b", {}, "Bilgi tutarlılığı: "), "kitaptaki bilgi cümleleri anlamca en benzer cümlelerle eşleştirilir (bge-m3); yerel bir dil modeli (gemma4) çelişip çelişmediğine bakar, şüphelileri iki model gerekçesiyle yeniden değerlendirir (mor kesikli kutu)."))));
     return;
   }

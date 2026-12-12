@@ -51,9 +51,9 @@ ONCELIK_RENGI = {"yüksek": "F8CBAD", "orta": "FFE699", "düşük": "D9D9D9"}
 GIRDI_RENGI = "FFF2CC"  # editörün dolduracağı hücreler
 BASLIK_RENGI = "1F4E79"
 ONCELIKLI = ("yazim", "tutarlilik")  # yalnız bunlar olası hata; öncelik verilir (K38)
-# Sistemin geliştirme sırasında ölçülmüş başarısı. İsabet etiketlerini geliştirici
-# (yapay zekâ asistanı) tek başına koydu; bağımsız etiketleme yapılmadı.
-# Kaynak: testseti/*_sonuclari.md. Sistem değişirse burası da güncellenmeli.
+# Sistemin ölçülmüş başarısı. Son ölçümler (K52 vb.) geliştirmede kullanılmamış kitaplarda,
+# sistemi yazmayan üç yapay zekâdan oluşan kurulla yapıldı; bazı alt satırlar geliştirme ölçümüdür
+# (satırın kendi metninde yazar). Kaynak: testseti/*_sonuclari.md. Sistem değişirse burası da güncellenmeli.
 OLCULEN_BASARI = [
     ("Yazım ve noktalama", "Bağımsız 3 modelli kurulla, geliştirmede hiç kullanılmamış iki kitapta (K52, "
      "2026-12-09: Fen Bilimleri 7, Sosyal Bilgiler 7; kod 0c8e100) varsayılan ayarda gösterilen tespitlerin %61'i "
@@ -272,7 +272,7 @@ def _ozet_sayfasi(ws, sonuclar: KitapSonuclari, kitap: str, sayfa_sayisi: int | 
 
     # Ölçülmüş başarı (geliştirme sırasında)
     r += 1
-    _hucre(ws, r, 1, "Sistemin ölçülmüş başarısı (geliştirme sırasında) — İsabet etiketlerini geliştirici tek başına koydu; bağımsız etiketleme yapılmadı", yazi=_yazi(kalin=True, boyut=11))
+    _hucre(ws, r, 1, "Sistemin ölçülmüş başarısı — her satırda hangi ölçüm olduğu yazar (K52: geliştirmede kullanılmamış kitaplarda bağımsız kurul)", yazi=_yazi(kalin=True, boyut=11))
     for i, (kriter, metin, kaynak) in enumerate(OLCULEN_BASARI, start=1):
         _hucre(ws, r + i, 1, kriter, alignment=Alignment(vertical="top"))
         _hucre(ws, r + i, 2, f"{metin} Kaynak: {kaynak}", alignment=Alignment(wrap_text=True, vertical="top"))

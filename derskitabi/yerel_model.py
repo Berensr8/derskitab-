@@ -83,6 +83,9 @@ def yalniz_bu_model(model: str) -> None:
 
 _DUSUNME_DESTEKLI: dict[str, bool] = {}
 
+# Sabit tohum (K61): None ise Ollama'ya tohum gönderilmez. Ölçümle karar verilir.
+TOHUM: int | None = None
+
 
 def sohbet(model: str, sistem: str, soru: str, ozellikler: dict, num_predict: int,
            num_ctx: int = 4096) -> dict | None:
@@ -90,7 +93,8 @@ def sohbet(model: str, sistem: str, soru: str, ozellikler: dict, num_predict: in
     yalniz_bu_model(model)
     govde = {"model": model, "stream": False,
              "format": {"type": "object", "properties": ozellikler, "required": list(ozellikler)},
-             "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": num_predict},
+             "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": num_predict,
+                         **({"seed": TOHUM} if TOHUM is not None else {})},
              "messages": [{"role": "system", "content": sistem}, {"role": "user", "content": soru}]}
     if _DUSUNME_DESTEKLI.get(model, True):
         try:

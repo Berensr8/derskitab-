@@ -100,6 +100,23 @@ class ProgramTesti(unittest.TestCase):
         self.assertEqual(c[0].kavramlar, ["uzay", "yıldız", "galaksi"])
         self.assertEqual(c[0].icerik, "Uzayda Neler Var?")
 
+    def test_ogrenci_profili_basligi_kavrama_karismaz(self):
+        # K52 gözlemi: Fen programında kavram listesinin ardından "ÖĞRENCİ PROFİLİ" başlığı geliyor
+        ham = " pozitif yüklü cisim, temaslı ve temassız elektriklenme, \nelektroskop\nÖĞRENCİ PROFİLİ\n"
+        self.assertEqual(mufredat._kavramlari_ayikla(ham),
+                         ["pozitif yüklü cisim", "temaslı ve temassız elektriklenme", "elektroskop"])
+        self.assertEqual(mufredat._kavramlari_ayikla(" yoğunlaşma (yoğuşma), de-\nğişken\nÖĞRENCİ PROFİLİ\n")[-1],
+                         "değişken")
+
+    def test_ilkeler_yasalar_ara_basligi_kavrama_karismaz(self):
+        # Fen programında başlık bölünmüş: "İlkeler/ Anahtar Kavramlar", sonra "İlkeler ... Anahtar Kavramlar ..."
+        ham = "\nYasalar\nOhm Yasası\nAnahtar Kavramlar\nseri bağlama, paralel bağlama, elektrik \nenerjisi santrali\n"
+        self.assertEqual(mufredat._kavramlari_ayikla(ham), ["seri bağlama", "paralel bağlama", "elektrik enerjisi santrali"])
+        self.assertEqual(mufredat._kavramlari_ayikla("/ Semboller vb. uzay, yıldız"), ["uzay", "yıldız"])
+        self.assertEqual(mufredat._icerigi_temizle("Elektrik Enerjisinin Dönüşmesi\nYasalar/"),
+                         "Elektrik Enerjisinin Dönüşmesi")
+        self.assertEqual(mufredat._icerigi_temizle("Uzayda Neler Var? Genellemeler/ İlkeler/"), "Uzayda Neler Var?")
+
     def test_program_altligi_kavrama_karismaz(self):
         self.assertEqual(mufredat._sade("töre 77 SOSYAL BİLGİLER DERSİ ÖĞRETİM PROGRAMI"), "töre")
 

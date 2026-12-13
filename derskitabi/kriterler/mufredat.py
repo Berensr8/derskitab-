@@ -105,6 +105,22 @@ def _sade(metin: str) -> str:
     return " ".join(_ALTLIK.sub(" ", metin.replace("-\n", "")).split())
 
 
+def _icerigi_temizle(ham: str) -> str:
+    """İçerik çerçevesinin sonundaki başlık parçaları atılır. Fen Bilimleri programında başlık
+    "Genellemeler/ İlkeler/ Yasalar/ Anahtar Kavramlar/ Semboller vb." biçiminde bölünüyor (K52)."""
+    return re.sub(r"(?:\s*(?:Genellemeler|İlkeler|Yasalar)/)+\s*$", "", _sade(ham))
+
+
+def _kavramlari_ayikla(ham: str) -> list[str]:
+    """Anahtar kavram listesi. Fen Bilimleri programında (K52 gözlemi, 2026-12-13'te düzeltildi):
+    listenin ardından "ÖĞRENCİ PROFİLİ" başlığı geliyor ("elektroskop ÖĞRENCİ PROFİLİ" sanılıyordu); bölünmüş
+    başlıkta asıl liste son "Anahtar Kavramlar"dan sonra ("İlkeler Kütlenin korunumu Anahtar Kavramlar metal")."""
+    metin = _sade(ham).split("ÖĞRENCİ PROFİLİ")[0]
+    metin = metin.split("Anahtar Kavramlar")[-1]
+    metin = re.sub(r"^/?\s*Semboller vb\.\s*", "", metin.strip())
+    return [k.strip() for k in metin.split(",") if k.strip()]
+
+
 def program_ciktilari(pdf_yolu) -> list[Cikti]:
     """Programdaki öğrenme çıktıları; her biri ait olduğu grubun içerik çerçevesi ve anahtar kavramlarıyla."""
     with pymupdf.open(pdf_yolu) as belge:
@@ -119,10 +135,7 @@ def program_ciktilari(pdf_yolu) -> list[Cikti]:
                 ciktilar[kod] = Cikti(kod, int(m.group(2)), int(m.group(3)), _sade(m.group(5)))
                 grup.append(ciktilar[kod])
         else:
-            # Fen Bilimleri programında başlık "Genellemeler/ İlkeler/ Anahtar Kavramlar/ Semboller vb." (K52)
-            icerik = re.sub(r"\s*Genellemeler/\s*İlkeler/\s*$", "", _sade(m.group(1)))
-            kavram_metni = re.sub(r"^/\s*Semboller vb\.\s*", "", _sade(m.group(2)))
-            kavramlar = [k.strip() for k in kavram_metni.split(",") if k.strip()]
+            icerik, kavramlar = _icerigi_temizle(m.group(1)), _kavramlari_ayikla(m.group(2))
             for c in grup:
                 c.icerik, c.kavramlar = icerik, kavramlar
             grup = []

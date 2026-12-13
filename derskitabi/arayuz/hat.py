@@ -67,6 +67,7 @@ def calistir(klasor: Path) -> dict:
     il = Ilerleme(klasor)
     baslangic = time.time()
     proje = Path(__file__).resolve().parents[2]
+    (proje / "veri").mkdir(exist_ok=True)  # ortak önbellekler burada (git dışı)
 
     il.adim("pdf")
     with pymupdf.open(pdf) as belge:
@@ -81,7 +82,8 @@ def calistir(klasor: Path) -> dict:
     # Okunabilirlik kitabın tamamına göre hesaplanır ("en zor %10" kitap geneline göre); hedef sınıf da buradan
     il.adim("okunabilirlik")
     # K58: seçiliyse ve yerel model hazırsa paragraflara model karar verir; değilse formüllerin en zor %10'u
-    zorluk_hakemi, okun_onbellek_yolu = None, klasor / "okunabilirlik_onbellek.json"
+    # K61: model cevapları bütün incelemelerde ortak (yazım hakemi gibi): aynı kitap, aynı paragraf → aynı karar
+    zorluk_hakemi, okun_onbellek_yolu = None, proje / "veri" / "okunabilirlik_onbellek.json"
     if "okunabilirlik" in secilen:
         from .. import yerel_model
         modeller = yerel_model.yuklu_modeller() or []
@@ -181,7 +183,7 @@ def calistir(klasor: Path) -> dict:
         elif sebep := ollama_durumu():
             neden["tutarlilik"] = sebep
         else:
-            onbellek_yolu = klasor / "tutarlilik_onbellek.json"
+            onbellek_yolu = proje / "veri" / "tutarlilik_onbellek.json"  # K61: incelemeler arasında ortak
             onbellek = json.loads(onbellek_yolu.read_text(encoding="utf-8")) if onbellek_yolu.exists() else {}
             tut_kayit = []
             try:

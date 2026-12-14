@@ -28,6 +28,21 @@ BLOKLAR = {(s, 1): Blok(s, 1, (1, 1, 2, 2), "Üstlendiğimiz roller kisisel geli
 
 
 class OzetTesti(unittest.TestCase):
+    def test_kavram_ozeti_sayar_ve_yalniz_incelenen_sayfaya_bag_verir(self):
+        liste = [{"kavram": "ay", "ciktilar": ["FB.6.1.1"], "sayfalar": [12, 40]},
+                 {"kavram": "yıldız", "ciktilar": ["FB.6.1.2"], "sayfalar": []}]
+        o = ozet.kavram_ozeti(liste, {12: "10", 40: None}, secili={40, 41})
+        self.assertEqual((o["toplam"], o["gecen"]), (2, 1))
+        self.assertEqual(o["kavramlar"][0]["sayfalar"], [{"sayfa": 40, "basili": None, "bagli": True},
+                                                         {"sayfa": 12, "basili": "10", "bagli": False}])
+        self.assertEqual(o["kavramlar"][1]["sayfalar"], [])
+        self.assertTrue(ozet.kavram_ozeti(liste, {}, None)["kavramlar"][0]["sayfalar"][0]["bagli"])
+
+    def test_mufredat_ozeti_kavram_listesini_tasir(self):
+        liste = {"toplam": 1, "gecen": 1, "kavramlar": []}
+        self.assertEqual(ozet.kriter_ozeti("mufredat", [], BLOKLAR, kavramlar=liste)["kavramlar"], liste)
+        self.assertNotIn("kavramlar", ozet.kriter_ozeti("yazim", [], BLOKLAR))
+
     def test_yazim_cumleleri_ve_sayilar(self):
         t = [tespit(5, 1.0), tespit(6, 1.0), tespit(7, 0.5, "ozel_ad_kesme", "Tibete"), tespit(8, 0.25)]
         o = ozet.kriter_ozeti("yazim", t, BLOKLAR, hakem=False)

@@ -92,8 +92,11 @@ OLCULEN_BASARI = [
      "geçiyordu); Fen Bilimleri 7'de kavram eksiği bildirilmedi ve 4 'tema bu ciltte yok' notunun 4'ü doğruydu. "
      "'Geçiyor' sayılan kavramların bir kısmı yalnız sözlükte ya da bir etkinlikte geçer (Sosyal 7 kontrol "
      "kavramlarının 3/8'i okuyuculara göre hiç geçmiyordu). Bir temanın kavramları başka temalarda da geçiyorsa "
-     "eksik görünmez. Öğrenme çıktısı kapsamını dil modeliyle değerlendirme ölçütü geçemedi (ürüne alınmadı).",
-     "testseti/bagimsiz7_sonuclari.md (K52), KARARLAR.md K31 ve eki"),
+     "eksik görünmez. K62'de (Fen Bilimleri 6 ve Sosyal Bilgiler 5, tam kitap) tek bildirilen kavram yanlıştı "
+     "(soğurma; kitap 'soğurulma' diyor), 'geçiyor' sayılan 20 kontrol kavramının 20'si işleniyordu; iki ölçüm "
+     "birlikte bildirilenlerin 5/8'i doğru. Öğrenme çıktısı kapsamını dil modeliyle değerlendirme ölçütü geçemedi "
+     "(ürüne alınmadı).",
+     "testseti/bagimsiz7_sonuclari.md (K52), testseti/k62_sonuclari.md (K62), KARARLAR.md K31 ve eki"),
     ("Ölçümlerin sınırı", "K52'de dört kriter de geliştirmede kullanılmamış kitaplarda bağımsız ölçüldü: yazım, "
      "tutarlılık ve okunabilirlik üç yapay zekâ modelinden oluşan kurulla (ChatGPT, Gemini, Claude; çoğunluk), "
      "müfredat üç bağımsız okuyucuyla. Kurul gerçek uzman ya da öğrenci değildir; yalnız iki kitap ve tek sınıf "
@@ -295,13 +298,35 @@ def _ozet_sayfasi(ws, sonuclar: KitapSonuclari, kitap: str, sayfa_sayisi: int | 
         _hucre(ws, r + i, 1, a)
 
 
+def _kavramlar_sayfasi(ws, liste: list[dict], basili: dict[int, str | None]) -> None:
+    ws.title = "Müfredat kavramları"
+    for i, (ad, genislik) in enumerate((("Kavram", 32), ("Öğrenme çıktısı", 24), ("Kitapta", 11),
+                                        ("Geçtiği sayfalar", 60)), start=1):
+        h = ws.cell(row=1, column=i, value=ad)
+        h.font, h.fill = _yazi(kalin=True, renk="FFFFFF"), _dolgu(BASLIK_RENGI)
+        ws.column_dimensions[chr(64 + i)].width = genislik
+    for r, k in enumerate(liste, start=2):
+        s = k["sayfalar"]
+        etiket = ", ".join(f"s. {basili[n]} (PDF {n})" if basili.get(n) else f"PDF {n}" for n in s) or None
+        for c, deger in enumerate((k["kavram"], ", ".join(k["ciktilar"]), "Geçiyor" if s else "Geçmiyor", etiket), start=1):
+            h = ws.cell(row=r, column=c, value=deger)
+            h.font, h.alignment = _yazi(), Alignment(wrap_text=c == 4, vertical="top")
+    ws.cell(row=len(liste) + 3, column=1,
+            value="'Geçiyor': kavram kitapta bir yerde geçiyor (etkinlik, soru ve sözlük dahil; kapak, içindekiler ve "
+                  "kaynakça hariç). Konunun anlatıldığı anlamına gelmez; sayfaya bakarak karar verin.").font = _yazi(boyut=9)
+    ws.freeze_panes = "A2"
+
+
 def rapor_olustur(cikti_yolu, sonuclar: KitapSonuclari, kitap: str, sayfa_sayisi: int | None = None,
-                  kapsam: str | None = None) -> dict:
+                  kapsam: str | None = None, mufredat_kavramlari: list[dict] | None = None,
+                  basili: dict[int, str | None] | None = None) -> dict:
     """Excel raporunu yazar. Döner: {kriter: satır sayısı}."""
     satirlar = tespit_satirlari(sonuclar)
     wb = Workbook()
     _ozet_sayfasi(wb.active, sonuclar, kitap, sayfa_sayisi, kapsam)
     _tespitler_sayfasi(wb.create_sheet(), satirlar)
+    if mufredat_kavramlari:
+        _kavramlar_sayfasi(wb.create_sheet(), mufredat_kavramlari, basili or {})
     wb.calculation.fullCalcOnLoad = True  # formüller açılışta hesaplansın
     wb.save(cikti_yolu)
     return dict(Counter(s["Kriter"] for s in satirlar))

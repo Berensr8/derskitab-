@@ -59,7 +59,7 @@ def calistir(klasor: Path) -> dict:
     from ..pdf_notlari import notlu_pdf_olustur
     from ..rapor import rapor_olustur
     from ..sonuclar import KitapSonuclari
-    from .ozet import kriter_ozeti
+    from .ozet import kavram_ozeti, kriter_ozeti
 
     ayar = json.loads((klasor / "ayar.json").read_text(encoding="utf-8"))
     pdf = Path(ayar["pdf"])
@@ -150,7 +150,7 @@ def calistir(klasor: Path) -> dict:
     else:
         il.adim("yazim", "atlandı", "Seçilmedi.")
 
-    muf_t = None
+    muf_t = muf_liste = None
     if "mufredat" in secilen:
         il.adim("mufredat")
         bulunan = mufredat.program_bul(bloklar, hedef)
@@ -160,7 +160,9 @@ def calistir(klasor: Path) -> dict:
             il.adim("mufredat", "atlandı", neden["mufredat"])
         else:
             yol, sinif, ciktilar = bulunan
-            muf_t = mufredat.kavram_kontrolu(bloklar, ciktilar)
+            kavram_sayfa = mufredat.kavram_sayfalari(sorted({k for c in ciktilar for k in c.kavramlar}), bloklar)
+            muf_t = mufredat.kavram_kontrolu(bloklar, ciktilar, kavram_sayfa)
+            muf_liste = mufredat.kavram_listesi(ciktilar, kavram_sayfa)
             tespitleri_kaydet(muf_t, klasor / "mufredat_tespitler.json")
             ders = {"biyoloji": "Biyoloji", "fen": "Fen Bilimleri", "sosyal": "Sosyal Bilgiler",
                     "turkdili": "Türk Dili ve Edebiyatı"}.get(
@@ -219,7 +221,11 @@ def calistir(klasor: Path) -> dict:
                       tutarlilik_kaydi=tut_kayit, kapsam=kapsam, mufredat_tespitleri=muf_t,
                       hakem=hakem_calisti)
     excel = klasor / f"{pdf.stem}_rapor.xlsx"
-    rapor_olustur(excel, sonuclar, pdf.name, sayfa_sayisi, kapsam)
+    basili = {}
+    for b in bloklar:
+        if b.basili_sayfa_no:
+            basili.setdefault(b.sayfa_no, b.basili_sayfa_no)
+    rapor_olustur(excel, sonuclar, pdf.name, sayfa_sayisi, kapsam, mufredat_kavramlari=muf_liste, basili=basili)
     il.adim("dosyalar", "bitti")
 
     blok_sozluk = {(b.sayfa_no, b.blok_no): b for b in bloklar}
@@ -228,7 +234,7 @@ def calistir(klasor: Path) -> dict:
             ("yazim", sec(yazim_t) if yazim_t is not None else None, {"hakem": hakem_calisti}),
             ("okunabilirlik", okun_sec if "okunabilirlik" in secilen else None,
              {"okunabilirlik_ozeti": ozet.sozluge() if ozet else None}),
-            ("mufredat", muf_t, {}),
+            ("mufredat", muf_t, {"kavramlar": kavram_ozeti(muf_liste, basili, secili) if muf_liste else None}),
             ("tutarlilik", sec(tut_t) if tut_t is not None else None,
              {"karsilastirma": (sum(1 for k in tut_kayit if k["a"]["sayfa_no"] in secili or k["b"]["sayfa_no"] in secili)
                                 if secili else len(tut_kayit)) if tut_kayit else None, "hazir": tut_hazir})):

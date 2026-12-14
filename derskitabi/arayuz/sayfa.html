@@ -118,6 +118,14 @@ input[type=text]:focus, select:focus { border-color: var(--murekkep); outline: n
 .sayfa-bag { color: var(--kalem); text-decoration: underline; text-underline-offset: 3px; font-size: 13.5px; white-space: nowrap; display: inline-block; padding: 6px 0; }
 .sayfa-bag:hover { color: var(--kalem-koyu); }
 .tumu { margin-top: 6px; }
+.kavramlar { margin: 12px 0 0; max-width: 78ch; }
+.kavramlar summary { cursor: pointer; color: var(--kalem); }
+.kavram-liste { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
+.kavram-liste li { padding: 4px 0; border-bottom: 1px dotted var(--cizgi); display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: baseline; }
+.kavram-liste .kavram-ad { min-width: 16ch; font-weight: 500; }
+.kavram-liste .yok { color: var(--soluk); font-style: italic; }
+.kavram-liste .sayfa-bag, .kavram-liste .sayfa-yazi { font-size: 13px; }
+.kavram-liste .sayfa-yazi { color: var(--soluk); }
 .guven { font-size: 13px; color: var(--soluk); margin: 10px 0 0; max-width: 70ch; }
 .genel-liste { margin: 6px 0 0; padding-left: 20px; }
 .genel-liste li { margin: 2px 0; }
@@ -512,6 +520,23 @@ function sayfaBagi(id, m) {
     title: (m.basili ? `Kitap sayfası ${m.basili}, PDF sayfası ${m.sayfa}` : `PDF sayfası ${m.sayfa}`) + " — yeni sekmede açılır" },
     `${sayfaEtiketi(m)} →`);
 }
+function kavramListesi(id, kv) {
+  const EN_COK = 6;
+  const sayfaEl = (kavram, s) => s.bagli
+    ? el("a", { class: "sayfa-bag", href: `/cikti/${id}/inceleme.html#s=${s.sayfa}`, target: "_blank", rel: "noopener",
+        title: `“${kavram}” bu sayfada geçiyor. Yeni sekmede açılır.` }, `${sayfaEtiketi(s)} →`)
+    : el("span", { class: "sayfa-yazi", title: "Bu sayfa incelemeye seçilmedi" }, sayfaEtiketi(s));
+  return el("details", { class: "kavramlar" },
+    el("summary", {}, `Programın ${sayi(kv.toplam)} anahtar kavramından ${sayi(kv.gecen)} tanesi kitapta geçiyor: sayfaları göster`),
+    el("p", { class: "guven" }, "“Geçiyor”: kavram kitapta bir yerde geçiyor (etkinlik, soru ve sözlük dahil; kapak, "
+      + "içindekiler ve kaynakça hariç). Konunun anlatıldığını göstermez; sayfaya bakıp siz karar verin."),
+    el("ul", { class: "kavram-liste", "aria-label": "Programın anahtar kavramları" }, kv.kavramlar.map(k =>
+      el("li", {}, el("span", { class: "kavram-ad", title: k.ciktilar.join(", ") }, k.kavram),
+        k.sayfalar.length
+          ? [...k.sayfalar.slice(0, EN_COK).map(s => sayfaEl(k.kavram, s)),
+             k.sayfalar.length > EN_COK ? el("span", { class: "sayfa-yazi" }, `+${sayi(k.sayfalar.length - EN_COK)} sayfa`) : null]
+          : el("span", { class: "yok" }, "kitapta geçmiyor")))));
+}
 function alintiEl(m) {
   if (!m.alinti) return el("span", { class: "alinti" }, m.parca || m.kisa);
   const a = m.alinti;
@@ -570,6 +595,7 @@ function sonucEkrani(ana, k, ozet) {
       bolum.append(el("p", { class: "tumu" }, el("a", { class: "sayfa-bag", href: `#/inceleme/${k.id}/${kod}` },
         `Hepsini listele (${sayi(v.maddeler.length)} ${{ okunabilirlik: "paragraf", mufredat: "not" }[kod] || "yer"}) →`)));
     }
+    if (v.kavramlar?.toplam) bolum.append(kavramListesi(k.id, v.kavramlar));
     if (v.guven) bolum.append(el("p", { class: "guven" }, v.guven));
     ana.append(bolum);
   }

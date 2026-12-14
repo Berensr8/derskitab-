@@ -70,6 +70,18 @@ class RaporDosyasiTesti(unittest.TestCase):
         self.assertTrue(ws.column_dimensions[HARF["Kimlik"]].hidden)
         self.assertEqual(ws.cell(row=2, column=1).font.name, "Arial")
 
+    def test_mufredat_kavramlari_sayfasi(self):
+        liste = [{"kavram": "ay", "ciktilar": ["FB.6.1.1", "FB.6.1.2"], "sayfalar": [12, 40]},
+                 {"kavram": "yıldız", "ciktilar": ["FB.6.1.2"], "sayfalar": []}]
+        rapor_olustur(self.yol, _sonuclar(), "ornek.pdf", 10, mufredat_kavramlari=liste,
+                      basili={12: "10"})
+        wb = load_workbook(self.yol)
+        self.assertEqual(wb.sheetnames, ["Özet", "Tespitler", "Müfredat kavramları"])
+        ws = wb["Müfredat kavramları"]
+        self.assertEqual([c.value for c in ws[2]][:4], ["ay", "FB.6.1.1, FB.6.1.2", "Geçiyor", "s. 10 (PDF 12), PDF 40"])
+        self.assertEqual([c.value for c in ws[3]][:4], ["yıldız", "FB.6.1.2", "Geçmiyor", None])
+        self.assertIn("anlatıldığı anlamına gelmez", ws.cell(row=5, column=1).value)
+
     def test_ozet_formulleri_dogru_sutunlara_bakar(self):
         rapor_olustur(self.yol, _sonuclar(), "ornek.pdf")
         oz = load_workbook(self.yol)["Özet"]

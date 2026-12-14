@@ -142,6 +142,17 @@ class KavramKontroluTesti(unittest.TestCase):
         self.assertIn("başka bir ciltte", next(t for t in tespitler if t.alt_tur == "tema_yok").aciklama)
 
 
+class KavramListesiTesti(unittest.TestCase):
+    def test_program_sirasi_ciktilar_ve_sayfalar(self):
+        ciktilar = [Cikti("FB.6.1.1", 6, 1, "a", kavramlar=["güneş tutulması", "ay"]),
+                    Cikti("FB.6.1.2", 6, 1, "b", kavramlar=["ay", "yıldız"])]
+        liste = mufredat.kavram_listesi(ciktilar, {"güneş tutulması": [12, 14], "ay": [13], "yıldız": []})
+        self.assertEqual(liste, [
+            {"kavram": "güneş tutulması", "ciktilar": ["FB.6.1.1"], "sayfalar": [12, 14]},
+            {"kavram": "ay", "ciktilar": ["FB.6.1.1", "FB.6.1.2"], "sayfalar": [13]},
+            {"kavram": "yıldız", "ciktilar": ["FB.6.1.2"], "sayfalar": []}])
+
+
 class AnalizTesti(unittest.TestCase):
     def test_en_benzer_paragraflar_hakeme_gider_ve_karsilanmayan_tespit_olur(self):
         ciktilar = [Cikti("BİY.10.1.5", 10, 1, "Fotosentezin evrelerini açıklayabilme", "Fotosentez", ["ışık enerjisi"]),

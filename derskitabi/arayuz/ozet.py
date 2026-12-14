@@ -45,9 +45,10 @@ GUVEN = {
                      "uzunluğuna bakılır; bu işaretler zor paragrafı ayırt etmiyor (önceki ölçümde %20'ye karşı %18).",
 
     "mufredat": "Ne kadar güvenilir? Yalnız kitapta hiç geçmeyen kavramları yakalar; bir konunun yeterince "
-                "işlenip işlenmediğini değerlendirmez. Son bağımsız ölçümde (K52) bildirdiği kavramların 7'de 5'i "
-                "gerçekten kitapta yoktu; biri başka adla anlatılıyordu. Yalnız sözlükte ya da bir etkinlikte geçen "
-                "kavramı da 'geçiyor' sayar.",
+                "işlenip işlenmediğini değerlendirmez. İki bağımsız ölçümde (K52, K62; 4 kitap) bildirdiği kavramların "
+                "8'de 5'i gerçekten kitapta yoktu; biri başka adla, biri başka biçimde (soğurma → soğurulma) "
+                "anlatılıyordu. Son ölçümde 'geçiyor' dediği 20 kavramın 20'si kitapta işleniyordu. Yalnız sözlükte "
+                "ya da bir etkinlikte geçen kavramı da 'geçiyor' sayar.",
     "tutarlilik": "Ne kadar güvenilir? Bilerek eklenen 35 çelişkinin 27'sini buldu (çelişkileri sistemi geliştiren "
                   "taraf yazdı). Gerçek kitaplarda zayıftır: 3 yeni kitapta gösterdiği 58 uyarının hiçbiri gerçek "
                   "çelişki değildi; son ölçümde (K52, 2 yeni kitap) hiç uyarı göstermedi, okuyucuların bulduğu 3 "
@@ -294,6 +295,16 @@ def mufredat_cumleleri(maddeler: list[dict]) -> list[str]:
     return cumleler
 
 
+def kavram_ozeti(liste: list[dict], basili: dict[int, str | None], secili: set[int] | None) -> dict:
+    """Müfredat kavram listesi sonuç ekranı için: her sayfanın basılı numarası ve incelemede açılıp açılmayacağı
+    (yalnız seçili sayfalar incelendiyse öbür sayfalar inceleme sayfasında yoktur; açılabilenler önce gelir)."""
+    return {"toplam": len(liste), "gecen": sum(1 for k in liste if k["sayfalar"]),
+            "kavramlar": [{"kavram": k["kavram"], "ciktilar": k["ciktilar"],
+                           "sayfalar": [{"sayfa": s, "basili": basili.get(s), "bagli": secili is None or s in secili}
+                                        for s in sorted(k["sayfalar"], key=lambda s: (secili is not None and s not in secili, s))]}
+                          for k in liste]}
+
+
 def tutarlilik_cumleleri(maddeler: list[dict], karsilastirma: int | None = None, hazir: bool = False) -> list[str]:
     kac = (f"Birbirine benzeyen {karsilastirma:,} cümle çifti karşılaştırıldı".replace(",", ".")
            if karsilastirma else "")
@@ -312,7 +323,8 @@ def tutarlilik_cumleleri(maddeler: list[dict], karsilastirma: int | None = None,
 
 def kriter_ozeti(kriter: str, tespitler: list[Tespit] | None, bloklar: dict, ilk_no: int = 1,
                  okunabilirlik_ozeti: dict | None = None, neden: str | None = None,
-                 hakem: bool | None = None, karsilastirma: int | None = None, hazir: bool = False) -> dict:
+                 hakem: bool | None = None, karsilastirma: int | None = None, hazir: bool = False,
+                 kavramlar: dict | None = None) -> dict:
     """tespitler None ise kriter çalışmadı (neden yazılır). hakem: yazımda yapay zekâ hakemi çalıştı mı;
     karsilastirma: tutarlılıkta karşılaştırılan aday çift sayısı (hazir: önceden hesaplanmış sonuç)."""
     if tespitler is None:
@@ -325,6 +337,9 @@ def kriter_ozeti(kriter: str, tespitler: list[Tespit] | None, bloklar: dict, ilk
                 "mufredat": lambda: mufredat_cumleleri(maddeler),
                 "tutarlilik": lambda: tutarlilik_cumleleri(maddeler, karsilastirma, hazir)}[kriter]()
     guven = GUVEN[kriter] + (" " + HAKEMSIZ if kriter == "yazim" and hakem is False and maddeler else "")
-    return {"ad": KRITERLER[kriter], "durum": "tamam", "neden": neden, "cumleler": cumleler,
-            "sayilar": _say(maddeler) if kriter in ONCELIKLI else {}, "turler": _turler(maddeler),
-            "ornekler": _ornekler(maddeler), "maddeler": maddeler, "guven": guven, "oncelikli": kriter in ONCELIKLI}
+    sonuc = {"ad": KRITERLER[kriter], "durum": "tamam", "neden": neden, "cumleler": cumleler,
+             "sayilar": _say(maddeler) if kriter in ONCELIKLI else {}, "turler": _turler(maddeler),
+             "ornekler": _ornekler(maddeler), "maddeler": maddeler, "guven": guven, "oncelikli": kriter in ONCELIKLI}
+    if kavramlar is not None:
+        sonuc["kavramlar"] = kavramlar
+    return sonuc

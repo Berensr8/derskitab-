@@ -299,6 +299,17 @@ def analiz_et(bloklar: list[Blok], ciktilar: list[Cikti], gomucu: Gomucu | None 
     return kayit, tespitler
 
 
+def kavram_listesi(ciktilar: list[Cikti], kavramlar: dict[str, list[int]]) -> list[dict]:
+    """Programın anahtar kavramları program sırasıyla, kitapta geçtiği sayfalarla (sonuç ekranı ve Excel için).
+    "Geçiyor" kavramın kitapta bir yerde (etkinlik, soru, sözlük dahil) geçtiği anlamına gelir; anlatıldığını
+    göstermez (K62 sonrası, 2026-12-14)."""
+    sahipler: dict[str, list[str]] = {}
+    for c in ciktilar:
+        for k in c.kavramlar:
+            sahipler.setdefault(k, []).append(c.kod)
+    return [{"kavram": k, "ciktilar": kodlar, "sayfalar": list(kavramlar.get(k, []))} for k, kodlar in sahipler.items()]
+
+
 TEMA_YOK_ORANI = 0.5  # bir temanın anahtar kavramlarının en az yarısı yoksa tema kitapta yok sayılır
 TEMA_YOK_EN_AZ = 3
 

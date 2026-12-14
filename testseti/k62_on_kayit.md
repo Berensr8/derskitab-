@@ -59,3 +59,16 @@ ile yazılır.
 - Sonuç ne olursa olsun slayt 13'ün müfredat satırı, konuşma notları ve sunum anlatım dosyası K62 sayılarını
   yazar (K52 geçmiş olarak kalır). Kontrol kavramlarındaki oran da notta söylenir.
 - Ürün kodu bu ölçüm yüzünden değiştirilmez (sunum öncesi kod donması).
+
+## 7. Sapmalar (okuyuculara gitmeden, hiçbir oy görülmeden yazıldı; 2026-12-14)
+
+1. **Ölçülen kod `acbdfa7` → `00337b0`.** İlk sistem koşusunda Fen 6'nın 4 "kavram yok" notunun 3'ü programın
+   kendi ayrıştırma hatasıydı: parantez içindeki virgül kavramı bölüyordu ("eşeysiz üreme (vejetatif"), programın
+   sayfa numarası kavrama yapışıyordu ("beyaz ve renkli görünmesi 128"). Bu, kavram listesinden mekanik olarak
+   görülüyor; kitap metnine ya da bir doğruluk bilgisine bakılmadı. Düzeltildi; önceki 7 kitabın (fen7, sosyal7,
+   biyoloji9–12, kitap) notları değişmedi. İlk koşu ve sayısı (4 not, 3'ü ayrıştırma hatası) sonuçta ayrıca yazılır.
+2. **Kontrol kavramı sayısı her kitapta 10.** Düzeltilmiş koşuda Fen 6'da 1, Sosyal 5'te 0 bildirilen kavram var;
+   §3 kuralıyla Fen 6'ya yalnız 1 kontrol kavramı düşüyordu. Kontrol kavramları kitap başına 10, Fen 6'da bildirilen
+   kavramın temalarından değil bütün temalardan (tohum aynı). Okuyucu iş yükü değişmez (12 sohbet).
+3. Bildirilen kavram 5'ten az olduğundan M2 ön kayıt gereği **"ölçülemedi"** olacak; K52 + K62 birleşik oran
+   ek bilgi olarak yazılır. Bu ölçümün ana sayısı kontrol kavramlarındaki GEÇMİYOR oranıdır.

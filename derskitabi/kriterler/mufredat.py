@@ -118,7 +118,34 @@ def _kavramlari_ayikla(ham: str) -> list[str]:
     metin = _sade(ham).split("ÖĞRENCİ PROFİLİ")[0]
     metin = metin.split("Anahtar Kavramlar")[-1]
     metin = re.sub(r"^/?\s*Semboller vb\.\s*", "", metin.strip())
-    return [k.strip() for k in metin.split(",") if k.strip()]
+    return [k for k in (_kavram_adi(p) for p in _ust_duzey_parcalar(metin)) if k]
+
+
+def _ust_duzey_parcalar(metin: str) -> list[str]:
+    """Virgülle ayrılmış liste; parantez içindeki virgül bölmez (K62: "eşeysiz üreme (vejetatif, tomurcuklanma…)").
+    Kapanan parantezden sonra virgülsüz yeni bir kavram başlıyorsa orada da bölünür ("…manto) canlı küre")."""
+    parcalar, parca, derinlik = [], "", 0
+    for i, ch in enumerate(metin):
+        if ch == "," and derinlik == 0:
+            parcalar.append(parca)
+            parca = ""
+            continue
+        parca += ch
+        if ch == "(":
+            derinlik += 1
+        elif ch == ")" and derinlik:
+            derinlik -= 1
+            if derinlik == 0 and metin[i + 1:].strip() and not metin[i + 1:].lstrip().startswith(","):
+                parcalar.append(parca)
+                parca = ""
+    return parcalar + [parca]
+
+
+def _kavram_adi(parca: str) -> str:
+    """Aranan ad: parantezden önceki ana ad ("eşeysiz üreme (vejetatif, …)" → "eşeysiz üreme"); programın sayfa
+    numarası atılır ("beyaz ve renkli görünmesi 128" → "beyaz ve renkli görünmesi"; K62)."""
+    ad = re.sub(r"\s*\(.*$", "", parca.strip(), flags=re.S)
+    return re.sub(r"\s+\d{1,3}$", "", ad).strip()
 
 
 def program_ciktilari(pdf_yolu) -> list[Cikti]:

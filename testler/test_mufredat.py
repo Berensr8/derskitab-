@@ -117,6 +117,17 @@ class ProgramTesti(unittest.TestCase):
                          "Elektrik Enerjisinin Dönüşmesi")
         self.assertEqual(mufredat._icerigi_temizle("Uzayda Neler Var? Genellemeler/ İlkeler/"), "Uzayda Neler Var?")
 
+    def test_parantez_icindeki_virgul_kavrami_bolmez(self):
+        # Fen 6 (K62 sistem koşusu): "eşeysiz üreme (vejetatif, tomurcuklanma ...)" ikiye bölünüyordu
+        ham = ("eşeysiz üreme (vejetatif, tomurcuklanma ve rejenerasyonla üreme), bölünme, taş küre (iç çekirdek, "
+               "dış çekirdek ve manto) canlı küre, kinetik ve potansiyel enerji (esneklik ve çekim)")
+        self.assertEqual(mufredat._kavramlari_ayikla(ham),
+                         ["eşeysiz üreme", "bölünme", "taş küre", "canlı küre", "kinetik ve potansiyel enerji"])
+
+    def test_programin_sayfa_numarasi_kavrama_yapismaz(self):
+        self.assertEqual(mufredat._kavramlari_ayikla("soğurma, beyaz ve renkli görünmesi 128"),
+                         ["soğurma", "beyaz ve renkli görünmesi"])
+
     def test_program_altligi_kavrama_karismaz(self):
         self.assertEqual(mufredat._sade("töre 77 SOSYAL BİLGİLER DERSİ ÖĞRETİM PROGRAMI"), "töre")
 

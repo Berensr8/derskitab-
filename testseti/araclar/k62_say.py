@@ -18,7 +18,7 @@ CEVAP = PROJE / "bagimsiz_degerlendirme8" / "cevaplar"
 CIKTI = PROJE / "veri" / "k62"
 OKUYUCULAR = ["chatgpt", "gemini", "claude"]
 GUC = {"GEÇMİYOR": 0, "YALNIZ GEÇİYOR": 1, "İŞLENİYOR": 2}
-SATIR = re.compile(r"^\s*\|?\s*\**\s*(M\d{2})\s*\**\s*\|\s*([^|]+)\|")
+SATIR = re.compile(r"^\s*\|?\s*\**\s*(M\d{2})\s*\**\s*[|\t]\s*([^|\t]+)[|\t]")  # | ya da sekme ayraçlı tablo
 
 
 def sade(metin: str) -> str:

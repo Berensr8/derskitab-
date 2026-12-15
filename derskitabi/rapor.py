@@ -45,6 +45,7 @@ HARF = {ad: chr(ord("A") + i) for i, (ad, _) in enumerate(SUTUNLAR)}
 TUR_ADLARI = {"morfoloji": "kelime (yazım)", "kitap_ici_zor_paragraf": "uzun cümleli paragraf",
               "model_zor_paragraf": "zor paragraf (yapay zekâ)",
               "kitap_ici_celiski": "kitap içi çelişki", "kavram_yok": "anahtar kavram yok",
+              "kavram_adi_yok": "anahtar kavram adıyla yok",
               "tema_yok": "tema / öğrenme alanı yok", **{k: f"TDK kuralı: {v}" for k, v in KURAL_ADLARI.items()},
               "sayfa_okuma": "dil modeli sayfa okuma"}
 ONCELIK_RENGI = {"yüksek": "F8CBAD", "orta": "FFE699", "düşük": "D9D9D9"}

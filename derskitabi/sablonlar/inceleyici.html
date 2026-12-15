@@ -246,7 +246,7 @@ function mufredatCipi(kutu) {
   if (!m.length) { kutu.append(el("span", { class: "cip" }, "Müfredat: ", el("b", {}, "bütün anahtar kavramlar var"))); return; }
   const panel = el("div", { id: "mufredatPanel", hidden: true },
     el("b", {}, "Öğretim programıyla karşılaştırma"), " — kitabın bütünü için; sayfalara işaretlenmez.",
-    el("ul", {}, m.map(n => el("li", {}, n.tur === "kavram_yok" ? el("span", { class: "kavram" }, n.parca + ": ") : null, n.aciklama))));
+    el("ul", {}, m.map(n => el("li", {}, (n.tur === "kavram_yok" || n.tur === "kavram_adi_yok") ? el("span", { class: "kavram" }, n.parca + ": ") : null, n.aciklama))));
   document.querySelector("header").after(panel);
   const dugme = el("button", { class: "cip", "aria-expanded": "false", title: "Notları göster / gizle" },
     "Müfredat: ", el("b", {}, `${m.length} not`), " ▾");

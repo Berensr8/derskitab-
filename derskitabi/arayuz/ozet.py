@@ -131,6 +131,8 @@ def kisa_aciklama(t: Tespit) -> str:
     if t.kriter == "mufredat":
         if t.alt_tur == "tema_yok":
             return "Bu temanın anahtar kavramlarının çoğu kitapta geçmiyor; tema başka bir ciltte olabilir."
+        if t.alt_tur == "kavram_adi_yok":
+            return "Bu adla geçmiyor, kelimeleri ayrı ayrı geçiyor; başka adla işlenmiş olabilir, kontrol edin."
         if "tanıtım" in t.aciklama:
             return "Yalnız tanıtım ya da kapak sayfasında geçiyor, konu anlatımında yok."
         return "Kitabın konu anlatımında geçmiyor."
@@ -292,6 +294,10 @@ def mufredat_cumleleri(maddeler: list[dict]) -> list[str]:
         cumleler.append(f"Programın {len(kavram)} anahtar kavramı kitabın konu anlatımında geçmiyor"
                         + (f": {_liste(adlar[:6] + ([f'{len(adlar) - 6} kavram daha'] if len(adlar) > 6 else []))}."
                            if adlar else "."))
+    adi_yok = [m["parca"] for m in maddeler if m["tur"] == tur_adi("kavram_adi_yok") and m["parca"]]
+    if adi_yok:
+        cumleler.append(f"{len(adi_yok)} anahtar kavram bu adla geçmiyor ama kelimeleri ayrı ayrı geçiyor; başka adla "
+                        f"işlenmiş olabilir, kontrol edin: {_liste(adi_yok[:6] + ([f'{len(adi_yok) - 6} kavram daha'] if len(adi_yok) > 6 else []))}.")
     if tema:
         cumleler.append(f"Programın {len(tema)} teması kitapta işlenmemiş görünüyor (başka bir ciltte olabilir).")
     return cumleler

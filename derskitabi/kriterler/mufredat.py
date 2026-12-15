@@ -181,10 +181,17 @@ def tanitim_sayfalari(bloklar: list[Blok]) -> set[int]:
     return {b.sayfa_no for b in bloklar if _TANITIM.search(b.metin)}
 
 
-def _kelime_desenleri(kavram: str) -> list[re.Pattern]:
-    """Çok kelimeli kavramın kelimeleri ayrı ayrı, ek ve iyelik payıyla ("ısı dengesi" → "ısı", "deng…")."""
-    kokler = [k if len(k) <= 4 else k[:max(4, len(k) - 3)] for k in yazim.tr_kucuk(kavram).split()]
-    return [re.compile(r"(?<![^\W\d_])" + re.escape(k)) for k in kokler]
+def _tamlama_deseni(kavram: str) -> re.Pattern:
+    """K65: çok kelimeli kavramın her kelimesi ek alabilir, ama kelimeler sırayla ve yan yana geçmeli
+    ("kan basıncı dengesi" → "kan basıncının dengelenmesi", "kuvvetler birliği" → "kuvvetlerin birliği").
+    Kısa kelimenin (≤ 4 harf) eki ünlü ya da yaygın ek ünsüzüyle başlamalı: 'ağı' 'ağızdan'ı tutmaz."""
+    parcalar = []
+    for k in yazim.tr_kucuk(kavram).split():
+        if len(k) <= 4:
+            parcalar.append(re.escape(k) + r"(?:[aeıioöuüâîûnlysdtmcçk][^\W\d_]*)?")
+        else:
+            parcalar.append(re.escape(k[:max(4, len(k) - 3)]) + r"[^\W\d_]*")
+    return re.compile(r"(?<![^\W\d_])" + r"(?:['’][^\W\d_]*)?\s+".join(parcalar) + r"(?![^\W\d_])")
 
 
 def _sayfa_metinleri(bloklar: list[Blok], tanitim: set[int], tanitim_mi: bool) -> dict[int, str]:
@@ -195,21 +202,54 @@ def _sayfa_metinleri(bloklar: list[Blok], tanitim: set[int], tanitim_mi: bool) -
     return sayfa_metni
 
 
+def _sayfa_cumleleri(bloklar: list[Blok], haric: set[int]) -> dict[int, list[str]]:
+    """Sayfa başına cümleler (blok sınırı da cümle sınırı sayılır: başlık sonraki cümleye eklenmez)."""
+    cumleler: dict[int, list[str]] = {}
+    for b in bloklar:
+        if b.sayfa_no not in haric:
+            cumleler.setdefault(b.sayfa_no, []).extend(
+                c for c in _RE_CUMLE_SONU.split(yazim.tr_kucuk(b.metin)) if c.strip())
+    return cumleler
+
+
+_RE_CUMLE_SONU = re.compile(r"(?<=[.!?…])\s+|\n")
+
+
 def kavram_sayfalari(kavramlar: list[str], bloklar: list[Blok]) -> dict[str, list[int]]:
     """{kavram: kitapta geçtiği sayfalar} (tanıtım sayfaları sayılmaz). Kavram aynen geçmiyorsa çok kelimeli
-    kavramın bütün kelimelerinin aynı sayfada geçtiği sayfalar ("kan basıncı dengesi" ↔ "kan basıncını düzenleyen")."""
+    kavramın kelimeleri ekli ama sırayla ve yan yana geçtiği sayfalar ("kan basıncı dengesi" ↔ "kan basıncının
+    dengelenmesi"). K65: önce kelimelerin aynı sayfada herhangi bir yerde geçmesi yetiyordu; K52'de Sosyal 7'nin
+    'hukuk devleti', 'genel oy ilkesi', 'kuvvetler birliği' kavramları böyle 'geçiyor' sayıldı (kurul: geçmiyor).
+    Aynı cümle de yetmedi: "Osmanlı Devleti'nde hukuk…", "besinlerin ağızdan…" ('besin ağı')."""
     haric = tanitim_sayfalari(bloklar) | kunye_kaynakca_sayfalari(bloklar)
     sayfa_metni = _sayfa_metinleri(bloklar, haric, False)
+    sayfa_cumleleri = None
     sonuc = {}
     for k in kavramlar:
         bulunan = set()
         for v in _bicimler(k):
             bulunan |= {s for s, m in sayfa_metni.items() if _kavram_deseni(v).search(m)}
             if not bulunan and len(v.split()) > 1:
-                desenler = _kelime_desenleri(v)
-                bulunan |= {s for s, m in sayfa_metni.items() if all(d.search(m) for d in desenler)}
+                desen = _tamlama_deseni(v)
+                sayfa_cumleleri = sayfa_cumleleri or _sayfa_cumleleri(bloklar, haric)
+                bulunan |= {s for s, cs in sayfa_cumleleri.items() if any(desen.search(c) for c in cs)}
         sonuc[k] = sorted(bulunan)
     return sonuc
+
+
+def daginik_sayfalar(kavram: str, bloklar: list[Blok]) -> list[int]:
+    """K65: çok kelimeli kavram adıyla geçmiyorsa kelimelerinin (ekli) aynı sayfada ayrı ayrı geçtiği sayfalar.
+    Kavram başka adla işlenmiş olabilir ('ısı dengesi' ↔ 'vücut sıcaklığı dengelenir') ya da hiç işlenmemiş
+    olabilir ('hukuk devleti' ↔ 'Osmanlı Devleti'nde hukuk'): sistem ayırt edemez, editöre sorulur."""
+    haric = tanitim_sayfalari(bloklar) | kunye_kaynakca_sayfalari(bloklar)
+    sayfa_metni = _sayfa_metinleri(bloklar, haric, False)
+    bulunan = set()
+    for v in _bicimler(kavram):
+        kokler = [k if len(k) <= 4 else k[:max(4, len(k) - 3)] for k in yazim.tr_kucuk(v).split()]
+        if len(kokler) > 1:
+            desenler = [re.compile(r"(?<![^\W\d_])" + re.escape(k)) for k in kokler]
+            bulunan |= {s for s, m in sayfa_metni.items() if all(d.search(m) for d in desenler)}
+    return sorted(bulunan)
 
 
 def _bicimler(kavram: str) -> list[str]:
@@ -344,6 +384,17 @@ def kavram_kontrolu(bloklar: list[Blok], ciktilar: list[Cikti],
             bildirilen.add(kv)
             sahipler = [c.kod for c in ciktilar if kv in c.kavramlar]
             kapak = yalniz_tanitimda(kv, bloklar)
+            daginik = daginik_sayfalar(kv, bloklar)
+            if daginik:
+                ornek = ", ".join(map(str, daginik[:5])) + ("…" if len(daginik) > 5 else "")
+                ad_yeri = (f"konu anlatımında bu adla geçmiyor (adıyla yalnız tanıtım/kapak sayfasında: PDF s. "
+                           f"{', '.join(map(str, kapak))})" if kapak else "kitapta bu adla geçmiyor")
+                tespitler.append(Tespit(daginik[0], 0, (0, 0, 0, 0), "mufredat",
+                                        f"Programın anahtar kavramı '{kv}' ({', '.join(sahipler)}) {ad_yeri}; "
+                                        f"kelimeleri ayrı ayrı geçiyor (PDF s. {ornek}). Konu başka adla "
+                                        "işlenmiş olabilir, kontrol edin.",
+                                        0.5, None, alt_tur="kavram_adi_yok", metin_parcasi=kv))
+                continue
             yer = (f"yalnız tanıtım/kapak sayfasında geçiyor (PDF s. {', '.join(map(str, kapak))}), konu "
                    f"anlatımında geçmiyor" if kapak else "kitapta geçmiyor")
             tespitler.append(Tespit(kapak[0] if kapak else 1, 0, (0, 0, 0, 0), "mufredat",

@@ -67,11 +67,26 @@ class ProgramTesti(unittest.TestCase):
         self.assertEqual(ks, {"tasarım": [], "ekoloji": [], "hücre zarı": [20]})
         self.assertEqual([b.sayfa_no for b in mufredat.paragraflar(tum_bloklar)], [20])
 
-    def test_cok_kelimeli_kavram_kelimeleri_ayni_sayfada(self):
-        # Biyoloji 11: "kan basıncı dengesi" kitapta "kan basıncını düzenleyen…denge" olarak işleniyor
-        b = [Blok(30, 1, (0, 0, 1, 1), "Böbrekler kan basıncını düzenleyen hormonlarla vücudun su dengesini korur.", "30", "paragraf")]
-        self.assertEqual(mufredat.kavram_sayfalari(["kan basıncı dengesi", "sivil toplum kuruluşu (STK)"], b),
-                         {"kan basıncı dengesi": [30], "sivil toplum kuruluşu (STK)": []})
+    def test_cok_kelimeli_kavram_ekli_ve_yan_yana(self):
+        # Biyoloji 11 s.210: "kan basıncı dengesi" kitapta "kan basıncının dengelenmesi" olarak işleniyor
+        b = [Blok(30, 1, (0, 0, 1, 1), "Hormonlar kan basıncının dengelenmesinde rol oynar.", "30", "paragraf"),
+             Blok(31, 1, (0, 0, 1, 1), "Yasama ve yürütme kuvvetlerin birliği ilkesiyle tek elde toplanmıştı.", "31",
+                  "paragraf")]
+        self.assertEqual(mufredat.kavram_sayfalari(["kan basıncı dengesi", "kuvvetler birliği",
+                                                    "sivil toplum kuruluşu (STK)"], b),
+                         {"kan basıncı dengesi": [30], "kuvvetler birliği": [31], "sivil toplum kuruluşu (STK)": []})
+
+    def test_kelimeler_ayni_sayfada_ayri_yerlerde_gecerse_sayilmaz(self):
+        # K65: K52 Sosyal 7'de bu kavramlar böyle "geçiyor" sayılıyordu; kurul "geçmiyor" dedi
+        b = [Blok(40, 1, (0, 0, 1, 1), "Osmanlı Devleti'nde hukuk alanında yenilikler yapıldı. Halk genel "
+                  "olarak oy kullanamıyordu; bu ilke sonra değişti.", "40", "paragraf"),
+             Blok(41, 1, (0, 0, 1, 1), "Böbrekler kan basıncını düzenleyen hormonlarla vücudun su dengesini korur. "
+                  "Besinlerin ağızdan yemek borusuna iletilmesi.", "41", "paragraf")]
+        self.assertEqual(mufredat.kavram_sayfalari(["hukuk devleti", "genel oy ilkesi", "kan basıncı dengesi",
+                                                    "besin ağı"], b),
+                         {"hukuk devleti": [], "genel oy ilkesi": [], "kan basıncı dengesi": [], "besin ağı": []})
+        self.assertEqual(mufredat.kavram_sayfalari(["besin ağı"], [Blok(42, 1, (0, 0, 1, 1),
+                         "Ormandaki besin ağının bozulması türleri etkiler.", "42", "paragraf")]), {"besin ağı": [42]})
         self.assertEqual(mufredat._bicimler("üretim-dağıtım-tüketim"), ["üretim dağıtım tüketim"])
         self.assertEqual(mufredat._bicimler("sivil toplum kuruluşu (STK)"), ["sivil toplum kuruluşu", "STK"])
 
@@ -140,6 +155,18 @@ class KavramKontroluTesti(unittest.TestCase):
         self.assertEqual(sorted((t.alt_tur, t.metin_parcasi) for t in tespitler),
                          [("kavram_yok", "ökaryot"), ("tema_yok", "BİY.10.2")])  # 3/4 kavram yok: tek tema notu
         self.assertIn("başka bir ciltte", next(t for t in tespitler if t.alt_tur == "tema_yok").aciklama)
+
+    def test_adiyla_gecmeyen_ama_kelimeleri_gecen_kavram_kontrol_notu_alir(self):
+        # K65: 'ısı dengesi' Biyoloji 11'de "vücut sıcaklığı dengelenir… ısı kaybı" diye işleniyor; sistem bunu
+        # 'hukuk devleti' ↔ "Osmanlı Devleti'nde hukuk" durumundan ayıramaz: kesin "yok" yerine kontrol notu
+        b = [Blok(20, 1, (0, 0, 1, 1), "Kuşlar tüylerini kabartarak ısı kaybını azaltır. Böylece vücut sıcaklığı "
+                  "dengelenir.", "20", "paragraf")]
+        ciktilar = [Cikti("BİY.11.2.1", 11, 2, "Homeostazi", "", ["ısı dengesi", "ökaryot", "kuş", "tüy", "vücut sıcaklığı"])]
+        t = {x.metin_parcasi: x for x in mufredat.kavram_kontrolu(b, ciktilar)}
+        self.assertEqual({k: (x.alt_tur, x.guven_skoru) for k, x in t.items()},
+                         {"ısı dengesi": ("kavram_adi_yok", 0.5), "ökaryot": ("kavram_yok", 1.0)})
+        self.assertIn("başka adla işlenmiş olabilir", t["ısı dengesi"].aciklama)
+        self.assertIn("PDF s. 20", t["ısı dengesi"].aciklama)
 
 
 class KavramListesiTesti(unittest.TestCase):

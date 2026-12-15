@@ -60,6 +60,10 @@ KURAL_ADLARI = {"noktalama_bosluk": "noktalamadan sonra boşluk", "bag_te_ta": "
                "ve_oncesi_virgul": "sıralamada 've'den önce virgül",
                "ondalik_nokta": "kesirli sayıda virgül yerine nokta",
                "sirali_cumle_virgul": "sıralı cümlede eksik virgül",
+               "donem_adi_buyuk": "tarihî dönem adında büyük harf",
+               "sifat_fiil_noktali_virgul": "sıfat-fiilden sonra noktalı virgül",
+               "tirnak_uyumsuz": "tırnak işaretleri uyumsuz",
+               "sapka": "düzeltme işareti (kağıt → kâğıt)",
                "sayfa_okuma": "dil modeli sayfa okuma önerisi"}
 UYARI = "Bu not sistemin önerisidir, kesin hata değildir; editör kontrolü gerekir."
 

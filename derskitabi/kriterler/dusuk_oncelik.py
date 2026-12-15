@@ -80,7 +80,7 @@ def eski_metin_sayfasi(tespitler: list[Tespit], bloklar: list[Blok], denetciler=
                 sonuc.append(replace(t, guven_skoru=min(t.guven_skoru, DUSUK_GUVEN),
                                      aciklama=f"{t.aciklama} {ESKI_METIN_NOTU}: sayfada sözlükte bulunmayan çok sayıda "
                                               f"kelime var (eski Türkçe ya da ağız özelliği olabilir) — düşük öncelik."))
-        elif t.alt_tur in alinti.KESME_TURLERI | {"unlu_dusmesi"}:
+        elif t.alt_tur in alinti.KESME_TURLERI | {"unlu_dusmesi", "sapka", "donem_adi_buyuk"}:
             yeni_aciklama = t.aciklama.replace(" (TDK)", "").replace("(TDK)", "").strip()
             sonuc.append(replace(t, guven_skoru=min(t.guven_skoru, DUSUK_GUVEN),
                                  aciklama=f"{yeni_aciklama} {ESKI_METIN_NOTU}: eski metin aktarımı olabilir; "

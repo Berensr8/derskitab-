@@ -469,6 +469,36 @@ _RE_SIRALI_CUMLE = re.compile(
     rf" (bu yüzden|bu nedenle|bu sebeple|bu sebepten|dolayısıyla)(?![{_H}])")
 _SIRALI_CUMLE_DISI = {"kültür", "tür", "satır", "hatır", "yatır", "batır", "namaz", "geçmiş", "yemiş", "ermiş",
                       "kemer", "devir", "zamir"}
+# K63: son bağımsız ölçümde (K52) kaçan hata türlerinden kesin karar verilebilenler.
+# Tarihî dönem adları büyük harfle başlar (TDK, büyük harflerin kullanıldığı yerler, madde 24: "Lale Devri",
+# "Tanzimat Dönemi'nde", "Cilalı Taş Devri"). Yalnız bu listedeki adlar; "Osmanlı dönemi" gibi tanımlayıcı
+# kullanımlar ve çoğul ("buzul dönemleri") alınmaz.
+_DONEM_ADLARI = ("Tanzimat", "Lale", "Lâle", "Cahiliye", "Buzul", "Millî Edebiyat", "Milli Edebiyat", "Servetifünun",
+                 "Cilalı Taş", "Yontma Taş", "Fetret", "Meşrutiyet", "Tunç", "Demir", "Bakır", "Maden")
+_RE_DONEM_ADI = re.compile(
+    rf"(?<![{_H}])({'|'.join(_DONEM_ADLARI)}) (dönem|devr|devir|çağ)([a-zçğıöşü]*)(?![{_H}])")
+# Noktalı virgül sıfat-fiilden ('kullanılan; yakıt, motor') sonra gelmez: TDK'nin saydığı üç kullanımın
+# (virgüllü takımları, virgüllü sıralı cümleleri, virgüllü cümlede özneyi ayırmak) hiçbiri değildir.
+# Alınmayanlar: noktalı virgülden önceki grupta virgül varsa (TDK: virgüllü takımları ayırır), sonrası kısa bir
+# tanım listesiyse (sözlükçe: 'ait olan; öze, has, mahsus.') ve 'anlaşılan' (görünüşe göre) gibi zarflar.
+_RE_SIFAT_FIIL_NV = re.compile(rf"(?<![{_H}])([a-zçğıöşü]{{2,}}(?:[ıiuü]l[ae]n|[ıiuü]n[ae]n|y[ae]n)|olan); (?=[a-zçğıöşü])")
+_SIFAT_FIIL_NV_DISI = {"anlaşılan"}
+SOZLUK_TANIMI_EN_COK = 6  # noktalı virgülden sonra cümle sonuna kadar en çok bu kadar kelime: sözlük tanımı
+# Tırnak uyumsuzluğu: “ ile açılıp " ile kapanan (ya da " ile açılıp ” ile kapanan) alıntı. Düz tırnağın kapanış
+# olması için ardından harf gelmemeli (iç içe alıntıdaki açılış: “… de "Söğütlük" …”).
+_RE_TIRNAK_UYUMSUZ = re.compile(rf"“[^“”\"\n]{{0,200}}[^\s“”\"]\"(?![{_H}])|(?<![\w])\"(?=[{_H}])[^“”\"\n]{{1,200}}”")
+# Kaynakça satırı ('Demir, Ş. (2011). Tanzimat döneminde …'): yayın adları özgün yazımıyla kalır.
+_RE_KAYNAKCA = re.compile(r"\((?:19|20)\d{2}[a-z]?\)\.")
+# Düzeltme işareti: TDK Güncel Türkçe Sözlük'te tek yazımı şapkalı olan (ya da şapkasız olan) kelimeler
+# (sozluk.gov.tr, 2026-12-15'te tek tek bakıldı). İki yazımı da madde olanlar (kar/kâr, hala/hâlâ,
+# hakim/hâkim, alem/âlem) alınmaz.
+SAPKA = {"kağıt": "kâğıt", "kağıd": "kâğıd", "hikaye": "hikâye", "rüzgar": "rüzgâr", "dükkan": "dükkân",
+         "mekan": "mekân", "imkan": "imkân", "şikayet": "şikâyet", "hükumet": "hükûmet", "mahkum": "mahkûm",
+         "katip": "kâtip", "kainat": "kâinat", "kafi": "kâfi", "tezgah": "tezgâh", "kabus": "kâbus",
+         "kahya": "kâhya", "yegane": "yegâne", "dergah": "dergâh", "kase": "kâse", "nikah": "nikâh",
+         "sükunet": "sükûnet", "lâle": "lale"}
+_SAPKA_DISI = ("mekani", "mekano", "kafile", "kafiye", "kaset", "kased", "kasei")  # mekanizma, mekanoreseptör, kaset
+_RE_SAPKA = re.compile(rf"(?<![{_H}])({'|'.join(SAPKA)})([a-zçğıöşüâîû]*)(?![{_H}])", re.I)
 _RE_IKI_NOKTA_BOSLUKLU = re.compile(r"\b([A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]{2,})\s+:")
 _RE_IKI_NOKTA_BOSLUKSUZ = re.compile(r"\b([A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]{2,}):")
 _RE_CIFT_NOKTA = re.compile(r"\b([A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)\.\.(?!\.)")
@@ -796,6 +826,47 @@ def kural_denetimi(blok: Blok) -> list[Tespit]:
                 blok, "sirali_cumle_virgul", 0.75, parca,
                 f"İki cümle '{m.group(2)}' ile bağlanırken araya virgül konur ('{m.group(1)}, {m.group(2)}' "
                 f"olmalı; sıralı cümleler virgülle ayrılır, TDK)."))
+
+        # K63: tarihî dönem adı, sıfat-fiilden sonra noktalı virgül, tırnak uyumsuzluğu, düzeltme işareti
+        kaynakca = bool(_RE_KAYNAKCA.search(metin))
+        for m in _RE_DONEM_ADI.finditer(metin):
+            if m.group(3).startswith(("ler", "lar")) or kaynakca:
+                continue  # 'buzul dönemleri': genel ad; kaynakçada yayın adı
+            ad = m.group(1).replace("Lâle", "Lale")
+            ikinci = {"dönem": "Dönemi", "devr": "Devri", "devir": "Devri"}.get(m.group(2), "Çağı")
+            tespitler.append(_tespit(
+                blok, "donem_adi_buyuk", 0.75, m.group(0),
+                f"Tarihî dönem adlarının her kelimesi büyük harfle başlar ('{ad} {ikinci}' olmalı; TDK örneği: "
+                f"Tanzimat Dönemi'nde, Lale Devri)."))
+        for m in _RE_SIFAT_FIIL_NV.finditer(metin):
+            onceki_grup = re.split(r"[.;:!?]", metin[:m.start()])[-1]
+            sonrasi = re.split(r"[.!?]", metin[m.end():])[0]
+            if ("," in onceki_grup or m.group(1) in _SIFAT_FIIL_NV_DISI
+                    or len(sonrasi.split()) <= SOZLUK_TANIMI_EN_COK):
+                continue
+            parca = m.group(0).strip()
+            tespitler.append(_tespit(
+                blok, "sifat_fiil_noktali_virgul", 0.75, parca,
+                f"'{m.group(1)}' sıfat-fiilinden sonra noktalı virgül konmaz; noktalı virgül virgüllü takımları "
+                f"ya da sıralı cümleleri ayırır (TDK). Gerekirse iki nokta ya da hiçbir işaret."))
+        for m in _RE_TIRNAK_UYUMSUZ.finditer(metin):
+            parca = m.group(0) if len(m.group(0)) <= 40 else f"{m.group(0)[:15]}…{m.group(0)[-15:]}"
+            tespitler.append(_tespit(
+                blok, "tirnak_uyumsuz", 0.75, parca,
+                "Alıntı bir tırnak türüyle açılıp başka bir türle kapatılmış (“…” ya da \"…\" olmalı)."))
+        for m in _RE_SAPKA.finditer(metin):
+            kelime = m.group(0)
+            kucuk = tr_kucuk(kelime)
+            sonrasi = metin[m.end():m.end() + 25]
+            if (kucuk.startswith(_SAPKA_DISI) or kaynakca or sonrasi.startswith(("-i", "-ı"))
+                    or (kelime[:1].isupper() and re.match(r"(?:, [A-ZÇĞİÖŞÜ]\.| [A-ZÇĞİÖŞÜ]{2,})", sonrasi))):
+                continue  # kaynakça, Osmanlıca tamlama ('kase-i fağfur'), kişi adı ('Kahya, E.', 'Rüzgar ÇİÇEK')
+            dogru = SAPKA[tr_kucuk(m.group(1))] + m.group(2)
+            if kelime[:1].isupper():
+                dogru = tr_buyuk(dogru[:1]) + dogru[1:]
+            tespitler.append(_tespit(
+                blok, "sapka", 0.5, kelime,
+                f"TDK Güncel Türkçe Sözlük'te '{dogru}' biçiminde yazılır."))
 
     if blok.tur != "paragraf" or _aralikli_mi(metin):
         return tespitler

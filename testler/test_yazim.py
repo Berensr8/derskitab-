@@ -480,5 +480,61 @@ class K59VirgulTesti(unittest.TestCase):
         self.assertEqual(self.bul("Babasının sanatı dolayısıyla İtalya’ya gitti."), [])
 
 
+class K63KacanHataTesti(unittest.TestCase):
+    """K63: K52'de kaçan hata türlerinden dört kesin kural (örnekler K52 ve geliştirme kümesinden)."""
+
+    YENI = {"donem_adi_buyuk", "sifat_fiil_noktali_virgul", "tirnak_uyumsuz", "sapka"}
+
+    def bul(self, metin, tur="paragraf"):
+        return [(x.alt_tur, x.metin_parcasi, x.guven_skoru) for x in kural_denetimi(blok(metin, tur))
+                if x.alt_tur in self.YENI]
+
+    def test_tarihi_donem_adi(self):
+        self.assertEqual(self.bul("Bu yüzden ferman, bütün Tanzimat dönemi boyunca uygulandı."),
+                         [("donem_adi_buyuk", "Tanzimat dönemi", 0.75)])
+        self.assertEqual(self.bul("Şiirleri II. Meşrutiyet döneminde yayımlandı."),
+                         [("donem_adi_buyuk", "Meşrutiyet döneminde", 0.75)])
+        # Doğru yazım, genel ad (çoğul), listede olmayan tanımlayıcı kullanım ve kaynakça yakalanmaz
+        self.assertEqual(self.bul("Tanzimat Dönemi'nde gazeteye önem verildi; Lale Devri sona erdi."), [])
+        self.assertEqual(self.bul("Dünya tarihinde birçok buzul dönemleri yaşanmıştır. Buzul dönemleri uzundur."), [])
+        self.assertEqual(self.bul("Osmanlı döneminde yapılan eserler incelendi."), [])
+        self.assertEqual(self.bul("Demir, Ş. (2011). Tanzimat döneminde bir devlet politikası. Türkiyat Dergisi."), [])
+
+    def test_sifat_fiilden_sonra_noktali_virgul(self):
+        self.assertEqual(self.bul("Roket: Uyduları uzaya taşımak için kullanılan; yakıt, motor, egzoz gibi bölümlerden "
+                                  "oluşan sivri burunlu araçtır."),
+                         [("sifat_fiil_noktali_virgul", "kullanılan;", 0.75)])
+        self.assertEqual(self.bul("Uzay Mekiği Yeniden kullanılabilme özelliği olan; büyük uyduları, astronotları ve "
+                                  "malzemeleri taşıyan araçtır."),
+                         [("sifat_fiil_noktali_virgul", "olan;", 0.75)])
+        # Önceki grupta virgül (TDK: virgüllü takımları ayırır), sözlük tanımı ve 'anlaşılan' zarfı yakalanmaz
+        self.assertEqual(self.bul("Teşbihin temel ögeleri, benzeyen ve benzetilen; yardımcı ögeleri ise benzetme "
+                                  "yönü ve benzetme edatıdır."), [])
+        self.assertEqual(self.bul("özgü: 1. Birine, bir şeye ait olan; öze, has, mahsus."), [])
+        self.assertEqual(self.bul("Ozan çok dertliydi anlaşılan; bu söz onun yüreğinden kopup gelen bir ağıttı."), [])
+
+    def test_tirnak_uyumsuzlugu(self):
+        self.assertEqual(self.bul("Bu, yapay zekâ destekli “Orman Yangın Sistemi\" ile izlenir."),
+                         [("tirnak_uyumsuz", "“Orman Yangın Sistemi\"", 0.75)])
+        self.assertEqual(self.bul("Bana: \"Siz\", \"Kâmran Bey” derken eğleniyorsun gibi geliyor."),
+                         [("tirnak_uyumsuz", "\"Kâmran Bey”", 0.75)])
+        # Uyumlu tırnaklar ve iç içe alıntıdaki açılış tırnağı yakalanmaz
+        self.assertEqual(self.bul("Atatürk “Muhtaç olduğun kudret mevcuttur!” diyor. \"Bu da\" doğru."), [])
+        self.assertEqual(self.bul("“Burada en sevdiğim bir yer de \"Söğütlük\" dedikleri dere kenarı.”"), [])
+
+    def test_duzeltme_isareti(self):
+        self.assertEqual(self.bul("Fermanın özelliği kağıt üzerinde kalmamasıydı. Lâle Devri’nde ilişkiler gelişti."),
+                         [("sapka", "kağıt", 0.5), ("sapka", "Lâle", 0.5)])
+        self.assertEqual(self.bul("Çalışma Kağıdı’na karekoddan ulaşabilirsiniz."),
+                         [("sapka", "Kağıdı", 0.5)])
+        # TDK'de iki yazımı olanlar, benzer başlayan başka kelimeler, Osmanlıca tamlama, kişi adı ve kaynakça yakalanmaz
+        self.assertEqual(self.bul("Kar yağdı, hala gelmedi; hakim karar verdi."), [])
+        self.assertEqual(self.bul("Mekanoreseptörler ve mekanizma; kafile kasedi dinledi."), [])
+        self.assertEqual(self.bul("kase-i fağfur: Çin porseleninden yapılmış kâse."), [])
+        self.assertEqual(self.bul("Görsel: Rüzgar ÇİÇEK. Kaynak: Kahya, E. (2022). Prehistorik izler."), [])
+        # Doğru yazım
+        self.assertEqual(self.bul("Kâğıt, hikâye, rüzgâr ve dükkân doğru yazılmıştır; lale açtı."), [])
+
+
 if __name__ == "__main__":
     unittest.main()

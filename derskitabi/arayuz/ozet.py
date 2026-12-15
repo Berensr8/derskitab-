@@ -26,7 +26,9 @@ _SADE_TUR = {"morfoloji": "kelime yazımı", "kitap_ici_zor_paragraf": "uzun cü
              "noktalama_bosluk": "noktalamadan sonra boşluk eksik", "ozel_ad_kesme": "özel ada gelen ekte kesme eksik",
              "kisaltma_kesme": "kısaltmaya gelen ekte kesme eksik", "sayi_kesme": "sayıya gelen ekte kesme eksik",
              "sayfa_okuma": "sayfa okuma (dil modeli önerisi)",
-             "unlu_dusmesi": "ünlü düşmesi (nesile → nesle)"}
+             "unlu_dusmesi": "ünlü düşmesi (nesile → nesle)", "sapka": "düzeltme işareti (kağıt → kâğıt)",
+             "donem_adi_buyuk": "dönem adında büyük harf", "tirnak_uyumsuz": "tırnak uyumsuzluğu",
+             "sifat_fiil_noktali_virgul": "yersiz noktalı virgül"}
 # Sistemin ölçülmüş başarısı, kullanıcının diliyle (kaynak: testseti/*_sonuclari.md; rapor.py OLCULEN_BASARI)
 GUVEN = {
     "yazim": "Ne kadar güvenilir? Sistemi yazmayan üç yapay zekâdan oluşan kurulun son ölçümünde (K52, Fen Bilimleri "

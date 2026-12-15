@@ -44,6 +44,8 @@ IPUCU_ACIKLAMALARI = {
     "PDF okuma parçası": "PDF okuma parçası: kelime metin çıkarılırken parçalanmış (düşük öncelik)",
     "eski metin sayfası": "eski metin sayfası: sayfada çok sayıda sözlük dışı kelime var, eski yazım olabilir "
                           "(düşük öncelik)",
+    "tırnak içinde örnek kelime": "tırnak içinde örnek kelime: ağız, eski yazım ya da yanlış yazım örneği olarak "
+                                  "bilerek öyle yazılmış olabilir (düşük öncelik)",
     "yalnız bir araç tanımadı": "tek araç: denetim araçlarından biri geçerli kabul etti (düşük öncelik)"}
 
 

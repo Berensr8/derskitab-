@@ -18,7 +18,8 @@ ESKI_METIN_ESIGI = 4
 
 # açıklamadaki not -> raporda gösterilen kısa ad
 KITAP_IPUCU_NOTLARI = {pdf_parcasi.PARCA_NOTU: "PDF okuma parçası", terim.TERIM_NOTU + ":": "terim",
-                       alinti.ALINTI_NOTU: "alıntı içinde", ESKI_METIN_NOTU: "eski metin sayfası"}
+                       alinti.ALINTI_NOTU: "alıntı içinde", ESKI_METIN_NOTU: "eski metin sayfası",
+                       yazim.ORNEK_KELIME_NOTU: "tırnak içinde örnek kelime"}  # K64
 YALNIZ_BIR_ARAC_NOTU = "yalnız bir araç tanımadı"
 NOTLAR = {**KITAP_IPUCU_NOTLARI, YALNIZ_BIR_ARAC_NOTU: "yalnız bir araç tanımadı"}
 

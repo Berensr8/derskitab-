@@ -232,6 +232,29 @@ class GercekAraclarTesti(unittest.TestCase):
         # "nesile": yalnız Starlang tanımıyordu (0,25); ünlü düşmesi kuralıyla kesin hata (doğrusu "nesle")
         self.assertEqual(bulunan, {"kisisel": 0.75, "gelisimimiz": 0.75, "nesile": 0.75})
 
+    def test_k64_yanlis_alarmlar(self):
+        """K64: K52'de 'hata değil' çıkan sözlük dışı kelime türleri."""
+        def bul(metin):
+            return {x.metin_parcasi: (x.guven_skoru, x.aciklama) for x in analiz_et([blok(metin)], self.denetciler)
+                    if x.alt_tur == "morfoloji"}
+        # Şapkalı nispet î, SI birim adı ve yabancı adın ayraç içindeki okunuşu hata sayılmaz
+        self.assertEqual(bul("Osmanlı hukuk sisteminde şer’î hukuk ile örfî hukuk arasındaki ilişki incelenir."
+                             ).keys() - {"şer’î"}, set())
+        self.assertEqual(bul("Cisme uygulanan kuvvet birimi newton [nivtın (N)], yer değiştirme birimi metredir. "
+                             "Kuvvet 10 newtonluk bir cisme uygulanır."), {})
+        # Tırnak içinde verilen örnek kelime düşük önceliğe iner ve hakeme gitmez
+        t = bul("Libya'da günlük dilde kullanılan \"ardakaş\", \"ucak\" gibi kelimeler Türkçeden geçmiştir.")
+        self.assertEqual({k: g for k, (g, _) in t.items()}, {"ardakaş": 0.25, "ucak": 0.25})
+        from derskitabi.kriterler.dusuk_oncelik import sebep
+        ornek = next(x for x in analiz_et([blok("Bölgede \"ucak\" kelimesi kullanılır.")], self.denetciler)
+                     if x.metin_parcasi == "ucak")
+        self.assertEqual(sebep(ornek), "tırnak içinde örnek kelime")
+        # Gerçek hatalar yakalanmaya devam eder: tırnak dışı, ve tanınan küçük harfli kelimeden sonraki ayraç
+        t = bul("Ülkemizin bu alandaki faliyetlerini anlatınız. Bitkiler besin üretir (fotosentz yaparak).")
+        self.assertEqual({k: g for k, (g, _) in t.items()}, {"faliyetlerini": 0.75, "fotosentz": 0.75})
+        # Şapkasız deneme yalnız sondaki nispet î için: kelime içindeki yanlış şapka yine yakalanır
+        self.assertIn("kabûl", bul("Bu teklif herkesçe kabûl edildi."))
+
     def test_unlu_dusmesi(self):
         t = analiz_et([blok("Bilgiler nesilden nesile aktarılır. Hücrenin şekili değişir. "
                             "Kuşun ağızı açıktır. Bu kayıtı sakla. Köprüden nehiri geçtiler.")], self.denetciler)

@@ -148,12 +148,41 @@ def varsayilan_denetciler() -> tuple[Denetci, Denetci]:
             functools.cache(lambda k: len(zemberek.analyze(k).analysis_results) > 0))
 
 
+# K64: SI birim adları (araçlardan biri ya da ikisi tanımıyor; K52'de 'newton' yanlış alarmı) ve ekli biçimleri
+_RE_BIRIM_ADI = re.compile(
+    r"(?:newton|joule|jul|watt|pascal|kelvin|volt|amper|ohm|hertz|coulomb|kulon|tesla|weber|henry|siemens|"
+    r"kandela|desibel)(?:['’]?(?:l[uü]k|d[ae]n?|t[ae]n?|[yn]?[aeıiuü]|[ıiuü]n|n[ıiuü]n|l[ae]r|l[ae]))?")
+# K64: tırnak içinde tek başına verilmiş kelime: ağız, eski yazım ya da yanlış yazım örneği ('"ucak"', '“ardakaş”')
+ORNEK_KELIME_NOTU = "Tırnak içinde verilmiş örnek kelime"
+_ACILIS_TIRNAK, _KAPANIS_TIRNAK = "\"“‘'«", "\"”’'»"
+
+
+def _ayrac_ici_okunus_mu(metin: str, m: re.Match, eslesmeler: list, sonuclar: list) -> bool:
+    """K64: kelime, yabancı bir adın (araçların tanımadığı ya da büyük harfli) hemen ardından açılan kısa bir ayraç
+    içindeyse okunuştur: 'newton [nivtın (N)]', 'Joule (Jul)'."""
+    bas = m.start()
+    ayrac = max(metin.rfind("(", 0, bas), metin.rfind("[", 0, bas))
+    if ayrac < 0 or any(c in metin[ayrac:bas] for c in ")]"):
+        return False
+    kapanis = re.search(r"[)\]]", metin[bas:])
+    if not kapanis or len(metin[ayrac + 1:bas + kapanis.start()].split()) > 3:
+        return False
+    for e, (st, zb) in zip(reversed(eslesmeler), reversed(sonuclar)):
+        if e.end() <= ayrac:
+            if metin[e.end():ayrac].strip():
+                return False  # ayraç kelimenin hemen ardından açılmıyor
+            return not (st and zb) or e.group(0)[:1].isupper() or bool(_RE_BIRIM_ADI.fullmatch(tr_kucuk(e.group(0))))
+    return False
+
+
 def _gecerli(denetci: Denetci, kelime: str) -> bool:
     """Kelime ya da Türkçe küçük harfli hâli geçerliyse True. Büyük harfli başlıklarda
     PDF'in "İ"yi "I" olarak kaydettiği görüldü (s.7), o yüzden I->İ biçimi de denenir."""
     adaylar = [kelime, tr_kucuk(kelime)]
     if "I" in kelime:
         adaylar.append(tr_kucuk(kelime.replace("I", "İ")))
+    if tr_kucuk(kelime).endswith("î"):  # K64: araçlar nispet î'yi ('örfî') tanımıyor; yalnız kelime sonunda
+        adaylar.append(tr_kucuk(kelime)[:-1] + "i")  # ('kabûl', 'berâber' gibi yanlış şapkalar yine yakalanır)
     try:
         return any(denetci(a) for a in dict.fromkeys(adaylar))
     except Exception:  # noqa: BLE001 — araç bu kelimede çökerse "bilinmiyor" say, hata üretme
@@ -296,6 +325,10 @@ def kelime_denetimi(blok: Blok, denetciler: tuple[Denetci, Denetci],
         if st_gecerli and zb_gecerli:
             continue
         sebep = _atlanma_sebebi(metin, m, ilk=(i == 0), son=(i == len(eslesmeler) - 1))
+        if not sebep and _RE_BIRIM_ADI.fullmatch(tr_kucuk(kelime)):
+            sebep = "ölçü birimi adı (newton, watt)"
+        if not sebep and _ayrac_ici_okunus_mu(metin, m, eslesmeler[:i], sonuclar[:i]):
+            sebep = "yabancı adın okunuşu (ayraç içinde)"
         iz["kelimeler"][i]["sebep"] = sebep
         if sebep:
             if atlananlar is not None:
@@ -313,6 +346,11 @@ def kelime_denetimi(blok: Blok, denetciler: tuple[Denetci, Denetci],
             "yalnız Starlang" if not st_gecerli else "yalnız Zemberek")
         guven = 0.75 if hemfikir else 0.25
         ek_sebep = "" if hemfikir else " (yalnız bir araç tanımadı)"
+        if metin[m.start() - 1:m.start()] in _ACILIS_TIRNAK and m.start() > 0 \
+                and metin[m.end():m.end() + 1] in _KAPANIS_TIRNAK and metin[m.end():m.end() + 1]:
+            guven = 0.25
+            ek_sebep += (f". {ORNEK_KELIME_NOTU} (ağız, eski yazım ya da yanlış yazım örneği olabilir) — "
+                         f"düşük öncelik")
         tespitler.append(_tespit(
             blok, "morfoloji", guven, kelime,
             f"'{kelime}' kelimesi Türkçe kök ve ek kurallarına göre çözümlenemedi ({kim}); "

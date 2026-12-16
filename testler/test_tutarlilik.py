@@ -144,6 +144,19 @@ class CumleSecimiTesti(unittest.TestCase):
                   "Gördüğünüz canlıların ortak özelliklerini defterinize yazınız."]:
             self.assertFalse(bilgi_cumlesi_mi(c), c)
 
+    def test_bosluk_doldurma_maddesi_alinmaz(self):
+        # K69, Biyoloji 9 s.144: boşluk doldurma maddeleri bilerek birbirine zıt ("omurgalı" / "omurgasız");
+        # bağlamsız hızlı tur üçünü iki modelle "çelişki" (güven 1,0) diye gösterdi
+        for c in ["............. numaralı görsel(ler)de verilen canlı(lar) hayvanlar âleminde omurgalı hayvanlar "
+                  "grubunda yer alır çünkü",
+                  "İçerisinde Dünya ve diğer tüm gök cisimlerinin bulunduğu yapıya ……………….. denir.",
+                  "Sanayi İnkılabı'ndan önce üretim küçük ……………......…… içinde yapılırken bu dönemde kurulmuştur.",
+                  "Vücudun iç dengesini koruma durumuna ______ denir ve bu durum sinir sistemiyle sağlanır."]:
+            self.assertFalse(bilgi_cumlesi_mi(c), c)
+        # Üç nokta + nokta ("çekti....") boşluk değildir (Sosyal 6 s.100)
+        self.assertTrue(bilgi_cumlesi_mi("Ormana köyü sürdürülebilir kalkınma anlayışıyla dikkatleri üzerine "
+                                         "çekti...."))
+
     def test_bilgi_tasimayan_cumleler_alinmaz(self):
         for c in ["Malazgirt Savaşı hangi yılda yapılmıştır ve sonuçları nelerdir?",
                   "Hazırladığınız ürün dereceli puanlama anahtarı ile değerlendirilecektir.",
@@ -269,10 +282,15 @@ class AnalizTesti(unittest.TestCase):
         hizli = [c for c in hakem.cagrilar if not c[1]]
         aciklamali = [c for c in hakem.cagrilar if c[1]]
         self.assertEqual(len(hizli), 2)  # iki aday çift
-        self.assertTrue(all(c[2] is None for c in hizli))  # hızlı tur bağlamsız
+        self.assertTrue(all(c[2] for c in hizli))  # hızlı tur da bağlamlı (K67)
         self.assertTrue(all(c[2] for c in aciklamali))  # açıklamalı tur bağlamlı
         self.assertEqual(sorted(m for m, _, _ in aciklamali),
                          sorted([tutarlilik.HAKEM_MODELI, tutarlilik.IKINCI_GORUS_MODELI]))
+
+    def test_hizli_tur_istenirse_baglamsiz(self):
+        hakem = sahte_hakem()
+        analiz_et(KITAP, sahte_gomucu, hakem, hizli_baglamli=False)
+        self.assertTrue(all(c[2] is None for c in hakem.cagrilar if not c[1]))
 
     def test_onbellekteki_cift_yeniden_sorulmaz(self):
         onbellek, hakem = {}, sahte_hakem()

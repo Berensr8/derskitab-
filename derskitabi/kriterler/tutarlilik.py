@@ -80,6 +80,10 @@ _SIK = re.compile(r"^\s*[A-EİI]\s*\)")
 # Boşluklu etkinlik maddesi: "(...) ETS'de son elektron alıcı organiktir (NADP)." öğrenci doğru/yanlış ya da
 # fotosentez/solunum yazar; maddeler bilerek birbirine zıttır (K53, Biyoloji 12 s.116)
 _BOSLUK = re.compile(r"^\s*(?:\d{1,3}\s*[.)]\s*)?\(\s*(?:\.{2,}|…|_+)?\s*\)")
+# K69: Boşluk doldurma maddesi ("…………… denir.", "............. numaralı görsel(ler)de …"): öğrencinin dolduracağı
+# cümle kitabın iddiası değil; maddeler bilerek zıt yazılır (Biyoloji 9 s.144: üçü güven 1,0 "çelişki" çıktı).
+# En az 5 nokta: "çekti...." (üç nokta + nokta) bilgi cümlesidir (Sosyal 6 s.100).
+_DOLDURMA = re.compile(r"\.{5,}|…{2,}|_{3,}|…\s*\.{2,}|\.{2,}\s*…")
 # Karakter konuşması ("Ayşe: …", "Ahmet: …"): sorulardaki öğrenci karakterleri bilerek farklı
 # görüşler savunur; kitabın iddiası değildir (K20 tanımı). Biyoloji 10, s.88'de iki karakterin
 # sözleri "çelişki" diye işaretlendi. "Not:", "Örnek:" gibi başlıklar konuşma sayılmaz.
@@ -231,6 +235,7 @@ def bilgi_cumlesi_mi(c: str) -> bool:
             and (not c.startswith("Görsel") or bool(_GORSEL_GIRISI.match(c)))
             and not _SIK.match(c)
             and not _BOSLUK.match(c)
+            and not _DOLDURMA.search(c)
             and not c.rstrip().endswith("?")
             and not any(_YONERGE.search(w.lower()) for w in _ARA_SOZ.sub(" ", c).split()))
 
@@ -351,8 +356,11 @@ def _konum(c: Cumle) -> str:
 def analiz_et(bloklar: list[Blok], gomucu: Gomucu | None = None, hakem: Hakem | None = None,
               kayit: list | None = None, onbellek: dict | None = None,
               ilerleme: Callable[[str], None] | None = None, bekci: Bekci | None = None,
-              haric: set | None = None) -> list[Tespit]:
-    """kayit verilirse her aday çiftin bütün kararları buraya yazılır (inceleme için).
+              haric: set | None = None, hizli_baglamli: bool = True) -> list[Tespit]:
+    """hizli_baglamli: hızlı turda da cümlelerin geçtiği yer verilir (K67). Dört geliştirme kitabında hızlı
+    turun "çelişki" dediği çift 98'den 21'e indi, gösterilen tespit 7'den 5'e; Ç028 bağlamla yakalandı.
+    Kapatılırsa eski (bağlamsız) davranış; önbellekteki cevaplar ayrı anahtarla durur.
+    kayit verilirse her aday çiftin bütün kararları buraya yazılır (inceleme için).
     haric: karşılaştırılmayacak alıntı blokları (alinti_haric()).
     onbellek: önceki çalıştırmaların hakem cevapları (aynı çift yeniden sorulmaz).
     bekci: gerçek modellerle çalışırken bilgisayarı korur (pil, sıcaklık, mola; donanim.py)."""
@@ -393,7 +401,8 @@ def analiz_et(bloklar: list[Blok], gomucu: Gomucu | None = None, hakem: Hakem | 
     for n, (i, j, s) in enumerate(adaylar, 1):
         a, b = sorted((cumleler[i], cumleler[j]), key=lambda c: (c.sayfa_no, c.blok_no))
         izler.append({"a": a, "b": b, "benzerlik": round(s, 3),
-                      "hizli": sor(HAKEM_MODELI, a, b, False)["karar"]})
+                      "hizli": sor(HAKEM_MODELI, a, b, False,
+                                   (a.baglam, b.baglam) if hizli_baglamli else None)["karar"]})
         if n % 100 == 0:
             yaz(f"  hızlı karar {n}/{len(adaylar)} ({time.perf_counter() - t:.0f} sn)")
     supheli = [iz for iz in izler if iz["hizli"] == "celiski"]

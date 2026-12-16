@@ -233,6 +233,11 @@ def kavram_sayfalari(kavramlar: list[str], bloklar: list[Blok]) -> dict[str, lis
                 desen = _tamlama_deseni(v)
                 sayfa_cumleleri = sayfa_cumleleri or _sayfa_cumleleri(bloklar, haric)
                 bulunan |= {s for s, cs in sayfa_cumleleri.items() if any(desen.search(c) for c in cs)}
+        if not bulunan:
+            # K68: yalnız kavram adıyla hiç geçmiyorsa edilgen biçimine bakılır. Her zaman bakılınca Sosyal 7'de
+            # 'yürütme' (yürütme gücü) "yürütülen çalışmalar" sayfalarını da topluyordu: anlamı başka.
+            for v in _edilgen_bicimler(k):
+                bulunan |= {s for s, m in sayfa_metni.items() if _kavram_deseni(v).search(m)}
         sonuc[k] = sorted(bulunan)
     return sonuc
 
@@ -258,6 +263,39 @@ def _bicimler(kavram: str) -> list[str]:
     ana = re.sub(r"\s*\([^)]*\)", "", kavram).strip()
     parantez = re.findall(r"\(([^)]*)\)", kavram)
     return [re.sub(r"(?<=\w)[-–](?=\w)", " ", b) for b in [ana, *parantez] if b]
+
+
+def _edilgen_bicimler(kavram: str) -> list[str]:
+    """K68: kavramın son kelimesi '-ma/-me' ile bitiyorsa edilgen biçimi ("soğurma" → "soğurulma")."""
+    sonuc = []
+    for b in _bicimler(kavram):
+        *bas, son = b.split()
+        edilgen = _edilgen(son)
+        if edilgen:
+            sonuc.append(" ".join([*bas, edilgen]))
+    return sonuc
+
+
+_UNLU_UYUMU = {**dict.fromkeys("aıâ", "ı"), **dict.fromkeys("eiî", "i"), **dict.fromkeys("ouû", "u"),
+               **dict.fromkeys("öü", "ü")}
+
+
+def _edilgen(kelime: str) -> str | None:
+    """K68: '-ma/-me' ile biten kelimenin edilgen biçimi: kök + (ı/i/u/ü)l/n + ma/me ("soğurma" → "soğurulma",
+    "boşaltma" → "boşaltılma"). K62'de Fen 6 'soğurma' kitapta yalnız "soğurulma" olarak geçtiği için yanlış
+    "kavram yok" notu almıştı. Kök en az 4 harf: kısa köklerde edilgen başka anlama kayabiliyor ('yanma' ↔
+    'yanılma')."""
+    k = yazim.tr_kucuk(kelime)
+    if not re.fullmatch(r"[^\W\d_]+m[ae]", k) or len(k) - 2 < 4:
+        return None
+    kok, ek = k[:-2], k[-2:]
+    unluler = [h for h in kok if h in _UNLU_UYUMU]
+    if not unluler:
+        return None
+    if kok[-1] in _UNLU_UYUMU:
+        return kok + "n" + ek
+    u = _UNLU_UYUMU[unluler[-1]]
+    return kok + u + ("n" if kok[-1] == "l" else "l") + ek
 
 
 def yalniz_tanitimda(kavram: str, bloklar: list[Blok]) -> list[int]:

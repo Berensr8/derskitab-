@@ -90,6 +90,22 @@ class ProgramTesti(unittest.TestCase):
         self.assertEqual(mufredat._bicimler("üretim-dağıtım-tüketim"), ["üretim dağıtım tüketim"])
         self.assertEqual(mufredat._bicimler("sivil toplum kuruluşu (STK)"), ["sivil toplum kuruluşu", "STK"])
 
+    def test_edilgen_bicim_de_aranir(self):
+        # K62: Fen 6'da 'soğurma' kitapta "soğurulma" olarak işleniyordu; üç okuyucu da "işleniyor" dedi
+        b = [Blok(50, 1, (0, 0, 1, 1), "Işığın siyah yüzeylerde soğurulması daha fazladır.", "50", "paragraf")]
+        self.assertEqual(mufredat.kavram_sayfalari(["soğurma", "yansıma", "yanma"], b),
+                         {"soğurma": [50], "yansıma": [], "yanma": []})
+        # Sosyal 7: 'yürütme' (yürütme gücü) adıyla geçiyorsa "yürütülen çalışmalar" sayfası eklenmez (anlamı başka)
+        b2 = [Blok(82, 1, (0, 0, 1, 1), "Yasama, yürütme ve yargı yetkileri ayrıdır.", "82", "paragraf"),
+              Blok(64, 1, (0, 0, 1, 1), "Çevre için önemli faaliyetler yürütülmektedir.", "64", "paragraf")]
+        self.assertEqual(mufredat.kavram_sayfalari(["yürütme"], b2), {"yürütme": [82]})
+        self.assertEqual(mufredat._edilgen("soğurma"), "soğurulma")
+        self.assertEqual(mufredat._edilgen("ölçme"), None)  # kök 4 harften kısa: 'yanma' ↔ 'yanılma' karışmasın
+        self.assertEqual(mufredat._edilgen("boşaltma"), "boşaltılma")
+        self.assertEqual(mufredat._edilgen("ayrıştırma"), "ayrıştırılma")
+        self.assertEqual(mufredat._edilgen("dönüştürme"), "dönüştürülme")
+        self.assertEqual(mufredat._edilgen("ekoloji"), None)
+
     def test_fen_programi_bicimi(self):
         # K52: Fen Bilimleri programı "FB." kodu ve "Genellemeler/ İlkeler/ Anahtar Kavramlar/ Semboller vb." başlığı
         import tempfile

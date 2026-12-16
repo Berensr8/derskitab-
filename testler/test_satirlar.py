@@ -54,6 +54,30 @@ class SatirTesti(unittest.TestCase):
         c = satir(2, 114, "Yunan ilişkileri gelişti ve yeni bir dönem başladı.")
         self.assertIn("Türk-Yunan", grup_metni([satir(1, 100, "bu dönemde Türk-"), c])[0])  # büyük harf: gerçek tire
 
+    def test_tireyle_bolunmus_kelime_girintili_alt_satirda_birlesir(self):
+        # K66, Sosyal 7 s.105: madde girintisi (alt satır 18 nk içeride), 17 nk satır, 4 nk bindirme.
+        # K52'nin gerçek çelişkisi Ç091 (günün adı) kopan parçadaydı.
+        a = Blok(105, 14, (55, 623, 480, 640), 'Zaferin kazanıldığı 27 Eylül günü, 1944 yılından itibaren "Preveze '
+                 'Deniz Zaferi ve Deniz Kuv-', "105", "paragraf")
+        b = Blok(105, 15, (73, 636, 256, 652), 'vetleri Günü" olarak kutlanmaya başlandı.', "105", "paragraf")
+        gruplar = satir_gruplari([a, b])
+        self.assertEqual([[x.blok_no for x in g] for g in gruplar], [[14, 15]])
+        self.assertIn("Deniz Kuvvetleri Günü\" olarak kutlanmaya", grup_metni(gruplar[0])[0])
+        # Tire yoksa aynı geometride birleşmez (girintili madde ayrı bir madde olabilir)
+        a2 = Blok(105, 14, (55, 623, 480, 640), "Akdeniz’de Osmanlı hâkimiyeti pekişti ve bölge", "105", "paragraf")
+        self.assertEqual(len(satir_gruplari([a2, b])), 2)
+        # Tireden sonra büyük harf ya da liste maddesi: birleşmez
+        b2 = Blok(105, 15, (73, 636, 256, 652), "a) olarak kutlanmaya başlandı.", "105", "paragraf")
+        self.assertEqual(len(satir_gruplari([a, b2])), 2)
+
+    def test_ara_soz_tiresi_silinmez(self):
+        # K66, TDE 12 s.130: satır sonundaki tire ara sözü kapatıyor; kelime bölme tiresi değil
+        a = Blok(130, 34, (59, 698, 513, 710), "dizeleri size şairlerle -genel olarak sanatçılarla-", "130", "paragraf")
+        b = Blok(130, 35, (71, 712, 205, 724), "ilgili neler düşündürmektedir?", "130", "paragraf")
+        gruplar = satir_gruplari([a, b])
+        self.assertEqual(len(gruplar), 1)
+        self.assertIn("-genel olarak sanatçılarla- ilgili neler", grup_metni(gruplar[0])[0])
+
     def test_birlesik_blok_ilk_numarayi_ve_kutuyu_alir(self):
         b = birlesik_bloklar(BIYOGRAFI)
         self.assertEqual(len(b), 1)

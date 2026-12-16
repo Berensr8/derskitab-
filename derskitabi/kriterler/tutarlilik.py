@@ -210,6 +210,15 @@ class Cumle:
     baglam: str = ""  # geçtiği yer: aynı sayfadaki önceki bloklar + paragraf (kısaltılmış)
 
 
+# K66: "Görsel 1.2.5'te gördüğünüz gibi … takımyıldız denir." resim altı yazısı değil, bilgi cümlesidir (K52'nin
+# gerçek çelişkisi Ç028 bu yüzden aday olamadı). "Görsel 1'de … verilmiştir" resmi tarif eder: alınmaz.
+_GORSEL_GIRISI = re.compile(r"Görsel\s*[\d.]*\d\s*['’]\s*[^\W\d_]*\s+(?:gördüğünüz|görüldüğü|görüleceği|"
+                            r"gösterildiği|görülebileceği)\s+gibi\b")
+
+# K66: "gördüğünüz gibi", "bildiğiniz gibi" ara sözdür, yönerge değil ("… işaretleyiniz" gibi değil)
+_ARA_SOZ = re.compile(r"\b(?:gördüğünüz|bildiğiniz|hatırlayacağınız|hatırladığınız)\s+gibi\b", re.I)
+
+
 def bilgi_cumlesi_mi(c: str) -> bool:
     k = c.split()
     uzun_kucuk = [w for w in k if len(w) >= 4 and w[:1].islower()]
@@ -219,11 +228,11 @@ def bilgi_cumlesi_mi(c: str) -> bool:
             # St. Petersburg'dur") → 2
             and len(uzun_kucuk) >= 2
             and sum(map(len, k)) / len(k) >= 3.5
-            and not c.startswith("Görsel")
+            and (not c.startswith("Görsel") or bool(_GORSEL_GIRISI.match(c)))
             and not _SIK.match(c)
             and not _BOSLUK.match(c)
             and not c.rstrip().endswith("?")
-            and not any(_YONERGE.search(w.lower()) for w in k))
+            and not any(_YONERGE.search(w.lower()) for w in _ARA_SOZ.sub(" ", c).split()))
 
 
 def _baglam(bloklar: list[Blok], k: int, cumle: str, paragraf_metni: str | None = None) -> str:

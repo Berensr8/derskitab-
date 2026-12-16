@@ -133,6 +133,17 @@ class CumleSecimiTesti(unittest.TestCase):
     def test_bilgi_cumlesi(self):
         self.assertTrue(bilgi_cumlesi_mi("Malazgirt Savaşı 1071 yılında Selçuklular ile Bizans arasında yapılmıştır."))
 
+    def test_gorsel_girisli_bilgi_cumlesi_alinir(self):
+        # K66, Fen 7 s.45: K52'nin gerçek çelişkisi Ç028 bu cümle seçilmediği için aday olamadı
+        self.assertTrue(bilgi_cumlesi_mi("Görsel 1.2.5’te gördüğünüz gibi gökyüzüne bakıldığında birbirine yakın "
+                                         "duran ve çeşitli şekiller oluşturan yıldız kümelerine takımyıldız denir."))
+        self.assertTrue(bilgi_cumlesi_mi("Bildiğiniz gibi Malazgirt Savaşı 1071 yılında Bizans ile yapılmıştır."))
+        # Resim altı ve resmi tarif eden cümle alınmaz
+        for c in ["Görsel 1.2.5: Kutup Yıldızı (Polaris) ve çevresindeki takımyıldızlar",
+                  "Görsel 2.5’te substrat düzeyinde fosforilasyonun gerçekleşme şekli gösterilmiştir.",
+                  "Gördüğünüz canlıların ortak özelliklerini defterinize yazınız."]:
+            self.assertFalse(bilgi_cumlesi_mi(c), c)
+
     def test_bilgi_tasimayan_cumleler_alinmaz(self):
         for c in ["Malazgirt Savaşı hangi yılda yapılmıştır ve sonuçları nelerdir?",
                   "Hazırladığınız ürün dereceli puanlama anahtarı ile değerlendirilecektir.",

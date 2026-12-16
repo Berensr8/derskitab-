@@ -23,6 +23,9 @@ _LISTE = re.compile(r"^\s*(?:[a-zçğıöşü]\)|[•▪◘\-–—])")
 _SON_KELIME = re.compile(r"[^\W\d_]+$")
 _SATIR_SONU_TIRESI = re.compile(r"(?<=[^\W\d_])[-‐‑¬]$")
 _ILK_KELIME = re.compile(r"^[^\W\d_]+")
+# K66: satır sonundaki tire ara sözü kapatıyor ("şairlerle -genel olarak sanatçılarla-" / "ilgili…", TDE 12 s.130):
+# kelime bölme tiresi değil, silinmez
+_ARA_SOZ_TIRESI = re.compile(r"(?:^|\s)[-–][^\W\d_][^-–]*[^\W\d_][-–]$")
 
 
 def devam_ediyor_mu(a: Blok, b: Blok) -> bool:
@@ -30,6 +33,13 @@ def devam_ediyor_mu(a: Blok, b: Blok) -> bool:
     if a.sayfa_no != b.sayfa_no or a.tur not in ("paragraf", "kisa") or b.tur not in ("paragraf", "kisa"):
         return False
     satir = a.bbox[3] - a.bbox[1]
+    if _SATIR_SONU_TIRESI.search(a.metin.rstrip()) and b.metin.lstrip()[:1].islower():
+        # K66: kelime satır sonunda bölünmüş ("…Deniz Kuv-" / "vetleri Günü…"): en güçlü devam işareti.
+        # Sosyal 7 s.105'te madde girintisi (alt satır 18 nk içeride), 17 nk satır ve 4 nk bindirme yüzünden
+        # birleşmiyordu; K52'nin gerçek çelişkisi Ç091 (günün adı) kopan parçadaydı.
+        bosluk = b.bbox[1] - a.bbox[3]
+        return (satir <= 22 and -6 <= bosluk <= 0.6 * satir and abs(b.bbox[0] - a.bbox[0]) <= 25
+                and not _LISTE.match(b.metin))
     if satir > _SATIR_YUKSEKLIGI_EN_FAZLA:
         return False
     bosluk = b.bbox[1] - a.bbox[3]
@@ -74,7 +84,7 @@ def grup_metni(grup: list[Blok], bilesik_mi=None, parca_mi=None, tireli_mi=None)
     metin, baslar = "", []
     for b in grup:
         parca = b.metin.strip()
-        if metin and _SATIR_SONU_TIRESI.search(metin):
+        if metin and _SATIR_SONU_TIRESI.search(metin) and not _ARA_SOZ_TIRESI.search(metin):
             sol = _SON_KELIME.search(metin[:-1])
             sag = _ILK_KELIME.search(parca)
             tire_korunsun = False

@@ -44,7 +44,9 @@ GUVEN = {
                      "ölçümde (K52, 2 yeni kitap) işaretlenen paragrafların %43'ü (13/30), işaretlenmeyenlerin %3'ü "
                      "(1/30) kurulca zor bulundu: işaret zor paragrafı belirgin biçimde ayırıyor, ama işaretlenenlerin "
                      "yarıdan fazlası sınıf düzeyine uygun bulundu. Yapay zekâ kapalıyken yalnız cümle ve kelime "
-                     "uzunluğuna bakılır; bu işaretler zor paragrafı ayırt etmiyor (önceki ölçümde %20'ye karşı %18).",
+                     "uzunluğuna bakılır; bu işaretler zor paragrafı ayırt etmiyor (önceki ölçümde %20'ye karşı %18). "
+                     "Bu ölçümden sonra modele verilen talimat değişti (K70: yarım kopmuş metin ve metinde açıklanan "
+                     "terim zorluk sayılmıyor); yeni hâli henüz bağımsız ölçülmedi.",
 
     "mufredat": "Ne kadar güvenilir? Yalnız kitapta hiç geçmeyen kavramları yakalar; bir konunun yeterince "
                 "işlenip işlenmediğini değerlendirmez. İki bağımsız ölçümde (K52, K62; 4 kitap) bildirdiği kavramların "

@@ -42,6 +42,17 @@ ZORLUK_MODELI = "gemma4:12b-it-qat"
 MODEL_GUVENI = 0.75
 SEBEP_ADI = {"UZUN_CUMLE": "uzun ve iç içe cümleler", "TERIM": "açıklanmamış ya da yoğun terim",
              "SOYUT": "soyut, ön bilgi gerektiren anlatım", "DIGER": "diğer"}
+# K70: talimata "Dikkat" maddeleri eklendi (K52'de "zor" denen paragrafların çoğu PDF'ten yarım kopmuş metin, soru
+# maddesi ya da metinde açıklanan terimdi). Önbellek anahtarı talimat sürümünü içerir; eski cevaplar yeniden kullanılmaz.
+ZORLUK_TALIMAT_SURUMU = 2
+
+
+def onbellek_anahtari(sinif: int, metin: str) -> str:
+    """1. sürümün anahtarı [model, sınıf, metin] idi (K52 araçları onu okur); sonrakilere sürüm eklenir."""
+    return json.dumps([ZORLUK_MODELI, sinif, metin] + ([ZORLUK_TALIMAT_SURUMU] if ZORLUK_TALIMAT_SURUMU > 1 else []),
+                      ensure_ascii=False)
+
+
 # (paragraf metni, hedef sınıf) -> {"karar": KOLAY/UYGUN/ZOR, "sebep": ..., "gerekce": ...}
 ZorlukHakemi = Callable[[str, int], dict]
 ZORLUK_SISTEMI = """Sen bir MEB ders kitabı editörüsün. Sana bir ders kitabından alınmış bir paragraf ve kitabın sınıfı verilecek. Görevin: o sınıftaki ortalama bir öğrencinin bu paragrafı okuyup anlamasının ne kadar zor olduğuna karar vermek.
@@ -49,6 +60,9 @@ ZORLUK_SISTEMI = """Sen bir MEB ders kitabı editörüsün. Sana bir ders kitab�
 - UYGUN: Bu sınıfın düzeyine uygun; dikkatle okuyan öğrenci anlar.
 - ZOR: Bu sınıfın öğrencisi için anlaşılması belirgin biçimde zor.
 ZOR ise ana sebebi: UZUN_CUMLE (cümleler uzun ve iç içe), TERIM (açıklanmamış ya da yoğun terim, yabancı kelime), SOYUT (kavramsal olarak soyut, ön bilgi gerektiriyor), DIGER. ZOR değilse sebep YOK.
+Dikkat:
+- Paragraf PDF'ten otomatik çıkarıldı: yarım başlayıp yarım bitebilir; soru, etkinlik maddesi ya da bulmaca ipucu olabilir. Yarım kalmış, kopuk ya da parçalı görünmesi zorluk sebebi değildir; yalnız okunabilen cümlelerin anlaşılmasına bak.
+- Metnin içinde açıklanan ya da parantezle karşılığı verilen terim zorluk sebebi değildir. Öğrenciden araştırması istenen kavramların adı ve "puanlama anahtarı", "öz değerlendirme formu" gibi kitabın her yerinde geçen yönerge kalıpları da zorluk sebebi değildir.
 Paragrafın doğru ya da yanlış olmasına değil, yalnız okunup anlaşılmasının zorluğuna bak. Paragraf kitaptaki yerinden ayrı verildi; yalnız metne göre karar ver. Önce tek cümlelik gerekçe yaz, sonra kararını ver."""
 
 _UNLULER = set("aeıioöuüâîûAEIİOÖUÜÂÎÛ")
@@ -270,7 +284,7 @@ def analiz_et(bloklar: list[Blok], hedef_sinif: int | None = None, hakem: Zorluk
         tespitler = []
         sorulacak = [(b, s) for b, s in adaylar if sayfalar is None or b.sayfa_no in sayfalar]
         for n, (b, s) in enumerate(sorulacak, 1):
-            anahtar = json.dumps([ZORLUK_MODELI, hedef_sinif, b.metin], ensure_ascii=False)
+            anahtar = onbellek_anahtari(hedef_sinif, b.metin)
             if anahtar not in onbellek:
                 cevap = hakem(b.metin, hedef_sinif)
                 if cevap.get("karar") == "?":  # model cevap veremedi: önbelleğe yazılmaz, sonra yeniden denenir

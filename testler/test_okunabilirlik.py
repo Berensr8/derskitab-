@@ -1,5 +1,6 @@
 """Okunabilirlik kriteri testleri. Çalıştırma: python -m unittest -v"""
 
+import json
 import unittest
 
 from derskitabi.kriterler.okunabilirlik import (
@@ -194,6 +195,21 @@ class ModelKarariTesti(unittest.TestCase):
         cagri.clear()
         analiz_et(self.kitap(), hakem=hakem, onbellek=onbellek)
         self.assertEqual(cagri, [ZOR])  # yalnız cevapsız olan yeniden soruldu
+
+    def test_eski_talimatin_cevabi_yeniden_kullanilmaz(self):
+        # K70: talimat değişti; 1. sürümün [model, sınıf, metin] anahtarlı cevabı yeni talimatın yerine geçmez
+        from derskitabi.kriterler import okunabilirlik as O
+        eski = {json.dumps([O.ZORLUK_MODELI, 6, b.metin], ensure_ascii=False): {"karar": "ZOR", "sebep": "DIGER"}
+                for b in self.kitap()}
+        cagri = []
+        analiz_et(self.kitap(), hakem=lambda m, s: cagri.append(m) or {"karar": "UYGUN"}, onbellek=eski)
+        self.assertTrue(cagri)
+        self.assertIn(O.onbellek_anahtari(6, cagri[0]), eski)
+
+    def test_talimat_parcali_metni_ve_aciklanan_terimi_anlatir(self):
+        from derskitabi.kriterler import okunabilirlik as O
+        self.assertIn("parçalı görünmesi zorluk sebebi değildir", O.ZORLUK_SISTEMI)
+        self.assertIn("Metnin içinde açıklanan", O.ZORLUK_SISTEMI)
 
     def test_sinif_yoksa_formul(self):
         bloklar = [b for b in self.kitap() if b.tur == "paragraf"]

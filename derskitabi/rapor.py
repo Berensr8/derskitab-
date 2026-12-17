@@ -77,7 +77,8 @@ OLCULEN_BASARI = [
      "(%43), işaretlenmeyenlerin 1/30'u (%3) zor bulundu; fark 40 puan (Fisher p = 0,0002). İşaret zor paragrafı "
      "ayırıyor, ama işaretlenenlerin yarıdan fazlası sınıf düzeyine uygun bulundu (%60 ölçütü tutmadı). Yapay zekâ "
      "kapalıyken kullanılan formüller (cümle ve kelime uzunluğu) zor paragrafı ayırt etmiyor: K57'de işaretlenenlerin "
-     "%20'si, işaretlenmeyenlerin %18'i zor bulundu.",
+     "%20'si, işaretlenmeyenlerin %18'i zor bulundu. K52'den sonra modelin talimatı değişti (K70); yeni hâli "
+     "henüz bağımsız ölçülmedi.",
      "testseti/bagimsiz7_sonuclari.md (K52), testseti/bagimsiz6_sonuclari.md (K57), "
      "testseti/okunabilirlik_sonuclari.md (K24)"),
     ("Bilgi tutarsızlığı", "Bilerek eklenen 35 çelişkinin 27'si bulundu (%77; çelişkileri sistemi geliştiren taraf "

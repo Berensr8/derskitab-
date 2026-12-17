@@ -521,6 +521,19 @@ _RE_DONEM_ADI = re.compile(
 # tanım listesiyse (sözlükçe: 'ait olan; öze, has, mahsus.') ve 'anlaşılan' (görünüşe göre) gibi zarflar.
 _RE_SIFAT_FIIL_NV = re.compile(rf"(?<![{_H}])([a-zçğıöşü]{{2,}}(?:[ıiuü]l[ae]n|[ıiuü]n[ae]n|y[ae]n)|olan); (?=[a-zçğıöşü])")
 _SIFAT_FIIL_NV_DISI = {"anlaşılan"}
+# K71: TDK Kesme İşareti: "Kurum, kuruluş, kurul, birleşim, oturum ve iş yeri adlarına gelen ekler kesmeyle
+# ayrılmaz" (Türk Dil Kurumundan, Bakanlar Kurulunun, Türkiye Büyük Millet Meclisine). Yalnız adın son kelimesi
+# kurum bildiriyorsa. Alınmayanlar (yapı ya da devlet de olabilir): Müzesi, Kütüphanesi, Birliği (Sovyetler
+# Birliği), Hükûmeti, Ordusu, Cephesi; 'Kilisesi' yalnız mezhep adıyla (Katolik Kilisesi kurum, Akdamar
+# Kilisesi yapı).
+_KURUM_SON = ("Kurumu", "Kurulu", "Kuruluşu", "Meclisi", "Bakanlığı", "Başkanlığı", "Müdürlüğü", "Bölümü",
+              "Ortaklığı", "Birleşimi", "Oturumu", "Bankası", "Üniversitesi", "Fakültesi", "Derneği", "Vakfı",
+              "Partisi", "Fırkası", "Cemiyeti", "Teşkilatı", "Teşkilâtı", "Örgütü", "Konseyi", "Komisyonu",
+              "Komitesi", "Mahkemesi", "Lisesi", "Enstitüsü", "Akademisi", "Ajansı", "Şirketi", "Okulu")
+_MEZHEP = ("Katolik", "Ortodoks", "Protestan", "Anglikan", "Ermeni", "Süryani")
+_RE_KURUM_KESME = re.compile(
+    rf"(?<![{_H}’'])(?:[A-ZÇĞİÖŞÜÂÎÛ][{_H}.-]*\s+){{1,6}}(?<=\s)({'|'.join(_KURUM_SON)})([’'])([a-zçğıöşü]+)"
+    rf"(?![{_H}])|(?<![{_H}])(?:{'|'.join(_MEZHEP)})\s+(Kilisesi)([’'])([a-zçğıöşü]+)(?![{_H}])")
 SOZLUK_TANIMI_EN_COK = 6  # noktalı virgülden sonra cümle sonuna kadar en çok bu kadar kelime: sözlük tanımı
 # Tırnak uyumsuzluğu: “ ile açılıp " ile kapanan (ya da " ile açılıp ” ile kapanan) alıntı. Düz tırnağın kapanış
 # olması için ardından harf gelmemeli (iç içe alıntıdaki açılış: “… de "Söğütlük" …”).
@@ -905,6 +918,15 @@ def kural_denetimi(blok: Blok) -> list[Tespit]:
             tespitler.append(_tespit(
                 blok, "sapka", 0.5, kelime,
                 f"TDK Güncel Türkçe Sözlük'te '{dogru}' biçiminde yazılır."))
+
+        for m in _RE_KURUM_KESME.finditer(metin):
+            if kaynakca:
+                continue
+            son, kesme_, ek = (m.group(1), m.group(2), m.group(3)) if m.group(1) else m.group(4, 5, 6)
+            tespitler.append(_tespit(
+                blok, "kurum_adi_kesme", 0.75, f"{son}{kesme_}{ek}",
+                f"Kurum adına gelen ek kesmeyle ayrılmaz ('{son}{ek}' olmalı; TDK örneği: Türk Dil "
+                f"Kurumundan, Bakanlar Kurulunun)."))
 
     if blok.tur != "paragraf" or _aralikli_mi(metin):
         return tespitler

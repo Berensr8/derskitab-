@@ -503,6 +503,31 @@ class K59VirgulTesti(unittest.TestCase):
         self.assertEqual(self.bul("Babasının sanatı dolayısıyla İtalya’ya gitti."), [])
 
 
+class KurumAdiKesmeTesti(unittest.TestCase):
+    """K71: TDK: kurum, kuruluş, kurul adlarına gelen ekler kesmeyle ayrılmaz (Türk Dil Kurumundan)."""
+
+    def bul(self, metin):
+        return [(x.metin_parcasi, x.guven_skoru) for x in kural_denetimi(blok(metin)) if x.alt_tur == "kurum_adi_kesme"]
+
+    def test_kurum_adina_gelen_ek(self):
+        self.assertEqual(self.bul("Luther, Katolik Kilisesi’nin uygulamalarına karşı çıktı."),
+                         [("Kilisesi’nin", 0.75)])
+        self.assertEqual(self.bul("Milletvekili olarak Türkiye Büyük Millet Meclisi'ne girdi."),
+                         [("Meclisi'ne", 0.75)])
+        self.assertEqual(self.bul("Bu arada Diyanet İşleri Başkanlığı’nca görevlendirildi."),
+                         [("Başkanlığı’nca", 0.75)])
+        self.assertIn("'Meclisine' olmalı", kural_denetimi(blok("Türkiye Büyük Millet Meclisi'ne"))[0].aciklama)
+
+    def test_kesmesiz_yapi_devlet_ve_kaynakca_yakalanmaz(self):
+        self.assertEqual(self.bul("Bilgiler Türk Dil Kurumundan alındı."), [])
+        self.assertEqual(self.bul("Van'daki Akdamar Kilisesi’ni gezdik."), [])  # yapı adı
+        self.assertEqual(self.bul("Hırvatistan Avrupa Birliği’ne katıldı; Sovyetler Birliği’nin dağılması."), [])
+        self.assertEqual(self.bul("Anadolu Medeniyetleri Müzesi’ndeki eserler."), [])
+        self.assertEqual(self.bul("Mustafa Kemal Kafkas Cephesi’ne atandı."), [])
+        self.assertEqual(self.bul("Kaya, A. (2010). Türk Dil Kurumu'nun tarihi. Ankara: TDK."), [])
+        self.assertEqual(self.bul("Okulumuzun müdürü Kurulu'nun kararını okudu."), [])  # ad değil
+
+
 class K63KacanHataTesti(unittest.TestCase):
     """K63: K52'de kaçan hata türlerinden dört kesin kural (örnekler K52 ve geliştirme kümesinden)."""
 

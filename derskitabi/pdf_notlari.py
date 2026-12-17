@@ -57,6 +57,8 @@ KURAL_ADLARI = {"noktalama_bosluk": "noktalamadan sonra boşluk", "bag_te_ta": "
                "devlet_adi_kesme": "devlet adına gelen ekte kesme eksik",
                "kurum_adi_kesme": "kurum adına gelen ekte gereksiz kesme",
                "cok_kelimeli_ad_kesme": "çok kelimeli özel ada gelen ekte kesme eksik",
+               "sik_yanlis": "sözlükte olmayan yazım",
+               "tabi_tabii": "'tabii' yerine 'tabi'",
                "unlu_dusmesi": "ünlü düşmesi (nesile → nesle)",
                "virgul_once_bosluk": "virgülden önce boşluk",
                "ve_oncesi_virgul": "sıralamada 've'den önce virgül",

@@ -406,8 +406,9 @@ KESME_TURLERI = {"ozel_ad_kesme", "kisaltma_kesme", "sayi_kesme", "gereksiz_kesm
                  "kurum_adi_kesme", "cok_kelimeli_ad_kesme"}
 # K51: bitişik/ayrı yazım ('hiç bir') ve düzeltme işareti de yazarın ya da dönemin yazım tercihidir (MEB TYMM 2.4.1)
 # K63: düzeltme işareti ve dönem adının büyük harfi de eski metinde yazarın/dönemin yazımıdır
+# K75: 'itibariyle', 'tabi ki' de eski metinde dönemin yazımıdır
 YAZAR_YAZIMI_TURLERI = KESME_TURLERI | {"bitisik_ayri", "duzeltme_isareti_nispet", "unlu_dusmesi", "sapka",
-                                        "donem_adi_buyuk"}
+                                        "donem_adi_buyuk", "sik_yanlis", "tabi_tabii"}
 
 
 def alintilari_isaretle(tespitler: list[Tespit], alintilar: dict, denetciler=None) -> list[Tespit]:

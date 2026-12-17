@@ -72,7 +72,9 @@ _SORU_EKI = re.compile(r"m([ıiuü])(y?[ıiuü]m|s[ıiuü]n|y[ıiuü]z|s[ıiuü]
 BITISIK_AYRI = [("hiç bir", "hiçbir"), ("bir çok", "birçok"), ("bir kaç", "birkaç"),
                 ("her hangi", "herhangi"), ("hiç biri", "hiçbiri"), ("birden bire", "birdenbire"),
                 ("birşey", "bir şey"), ("herşey", "her şey"), ("hiçkimse", "hiç kimse"),
-                ("herbiri", "her biri"), ("birgün", "bir gün"), ("hergün", "her gün")]
+                ("herbir", "her bir"), ("birgün", "bir gün"), ("hergün", "her gün"),
+                # K75: TDK Güncel Türkçe Sözlük 'gök cismi' (ayrı); 'gökcismi' madde değil
+                ("gökcisim", "gök cisim"), ("gökcism", "gök cism")]
 TEKRAR_EDILMEYEN = {"ve", "ile", "veya", "ya", "ama", "fakat", "için", "da", "de"}
 # Sondan ayrılınca geçerli kelime kalıyorsa "ayrı yazılmalı olabilir" notu eklenen ekler
 _AYRILABILIR_EKLER = ["mısın", "misin", "musun", "müsün", "mıyım", "miyim", "muyum", "müyüm",
@@ -512,7 +514,10 @@ _SIRALI_CUMLE_DISI = {"kültür", "tür", "satır", "hatır", "yatır", "batır"
 # "Tanzimat Dönemi'nde", "Cilalı Taş Devri"). Yalnız bu listedeki adlar; "Osmanlı dönemi" gibi tanımlayıcı
 # kullanımlar ve çoğul ("buzul dönemleri") alınmaz.
 _DONEM_ADLARI = ("Tanzimat", "Lale", "Lâle", "Cahiliye", "Buzul", "Millî Edebiyat", "Milli Edebiyat", "Servetifünun",
-                 "Cilalı Taş", "Yontma Taş", "Fetret", "Meşrutiyet", "Tunç", "Demir", "Bakır", "Maden")
+                 "Cilalı Taş", "Yontma Taş", "Fetret", "Meşrutiyet", "Tunç", "Demir", "Bakır", "Maden",
+                 # K75: sıfat olan çağ adları ('Neolitik Dönem', 'Paleolitik Çağ'; TDK: Cilalı Taş Devri)
+                 "Neolitik", "Paleolitik", "Mezolitik", "Kalkolitik")
+_SIFAT_DONEM = {"Neolitik", "Paleolitik", "Mezolitik", "Kalkolitik"}
 _RE_DONEM_ADI = re.compile(
     rf"(?<![{_H}])({'|'.join(_DONEM_ADLARI)}) (dönem|devr|devir|çağ)([a-zçğıöşü]*)(?![{_H}])")
 # Noktalı virgül sıfat-fiilden ('kullanılan; yakıt, motor') sonra gelmez: TDK'nin saydığı üç kullanımın
@@ -550,6 +555,20 @@ SAPKA = {"kağıt": "kâğıt", "kağıd": "kâğıd", "hikaye": "hikâye", "rü
          "sükunet": "sükûnet", "lâle": "lale"}
 _SAPKA_DISI = ("mekani", "mekano", "kafile", "kafiye", "kaset", "kased", "kasei")  # mekanizma, mekanoreseptör, kaset
 _RE_SAPKA = re.compile(rf"(?<![{_H}])({'|'.join(SAPKA)})([a-zçğıöşüâîû]*)(?![{_H}])", re.I)
+# K75: 'hal' sözlükte üç ayrı maddedir (çözme; sebze meyve satılan yer; tahttan indirme), 'durum' anlamı 'hâl'dir
+# (sozluk.gov.tr, 2026-12-17). Yalnız durum anlamından başka okunamayan kalıplar: 'haline gelmek/getirmek',
+# 'halinde', 'halini', 'haliyle', 'halleri', 'o halde' / 'olduğu halde'. Geliştirme kitaplarının hepsinde
+# 'hâl' yazımı çoğunlukta.
+_RE_HAL = re.compile(rf"(?<![{_H}])([Hh])al(inde|ine|ini|iyle|ler[a-zçğıöşü]*|de)(?![{_H}])")
+_RE_HALDE_ONCESI = re.compile(r"(?:(?<![^\s])(?:[Oo]|[Bb]u|[Şş]u|[Hh]er|[Aa]ksi|hiçbir)|"
+                              r"[a-zçğıöşü]+(?:d|t)[ıiuü]ğ[ıiuü]|[a-zçğıöşü]+[ae]n|[a-zçğıöşü]+m[ae]z)\s+$")
+# K75: TDK Güncel Türkçe Sözlük'te madde olmayan, sık görülen yanlış yazımlar
+SIK_YANLIS = {"itibariyle": "itibarıyla"}
+_RE_SIK_YANLIS = re.compile(rf"(?<![{_H}])({'|'.join(SIK_YANLIS)})(?![{_H}])", re.I)
+# 'tabii' (elbette) ile 'tabi' (bağımlı: 'kurala tabi') ayrı kelimelerdir. 'tabi ki' ve cümle başında ya da
+# bağlaçtan sonra gelen 'tabi' zarftır.
+_RE_TABI = re.compile(rf"(?:(?<![^\s])(?:ve|ama|fakat|ancak|yani)\s+|(?:^|[.!?…]\s+))([Tt]abi)(?=\s*,|\s+(?!ol|tut|kıl|idi|değil|ki(?![{_H}]))[a-zçğıöşü])"
+                      rf"|(?<![{_H}])([Tt]abi)(?=\s+ki(?![{_H}]))")
 _RE_IKI_NOKTA_BOSLUKLU = re.compile(r"\b([A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]{2,})\s+:")
 _RE_IKI_NOKTA_BOSLUKSUZ = re.compile(r"\b([A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]{2,}):")
 _RE_CIFT_NOKTA = re.compile(r"\b([A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)\.\.(?!\.)")
@@ -709,7 +728,7 @@ def kural_denetimi(blok: Blok) -> list[Tespit]:
     tespitler = []
 
     # R1: noktalamadan sonra boşluk yok
-    for m in re.finditer(rf"(\S*?[{_KUCUK}])([.,;:!?])(?=[{_HARF}]|\(…\)|\(\.\.\.\))", metin):
+    for m in re.finditer(rf"(\S*?[{_KUCUK}])([.,;:!?])(?=[{_HARF}]|\(…\)|\(\.\.\.\)|['‘’\"“”][A-ZÇĞİÖŞÜ])", metin):
         onceki_kelime = re.split(r"[^\w]", m.group(1))[-1].lower()
         sonraki = metin[m.end():m.end() + 15].split()[0] if metin[m.end():].strip() else ""
         if (onceki_kelime in KISALTMALAR or len(onceki_kelime) <= 1
@@ -733,10 +752,15 @@ def kural_denetimi(blok: Blok) -> list[Tespit]:
                                  "'yâda' (yabancıya) anlamında olabilir."))
 
     # R7: bitişik / ayrı yazım listesi
+    # Bitişik yazılmış olanlar ekli de aranır ('herşeyi', 'gökcisimlerini'; K75). Boşluklu olanlar aranmaz:
+    # 'bir çok' ekli aranırsa 'bir çokgen' de tutulur.
     for yanlis, dogru in BITISIK_AYRI:
-        for m in re.finditer(rf"(?<![{_HARF}]){yanlis}(?![{_HARF}])", metin, re.I):
+        ek = "" if " " in yanlis else "[a-zçğıöşü]*"
+        for m in re.finditer(rf"(?<![{_HARF}]){yanlis}({ek})(?![{_HARF}])", metin, re.I):
+            if ek and m.group(0)[:1].isupper() and re.match(r"\s+[A-ZÇĞİÖŞÜ]", metin[m.end():]):
+                continue  # ad ya da okunuşu ('Herbırt Vayn Boyır')
             tespitler.append(_tespit(blok, "bitisik_ayri", 1.0, m.group(0),
-                                     f"'{m.group(0)}' değil, '{dogru}' yazılır (TDK)."))
+                                     f"'{m.group(0)}' değil, '{dogru}{m.group(1)}' yazılır (TDK)."))
 
     # R13: Cümle sonu noktasından sonra parantezli gönderme ve tekrar nokta (K41)
     for m in re.finditer(r"(\w+\.)(\s*\((?:Görsel|Tablo|Şekil|Grafik|Harita|Resim|Fotoğraf|Şema|Bkz\.|bkz\.)\s*[^)]+\))(\.)", metin):
@@ -936,6 +960,8 @@ def kural_denetimi(blok: Blok) -> list[Tespit]:
                 continue  # 'buzul dönemleri': genel ad; kaynakçada yayın adı
             ad = m.group(1).replace("Lâle", "Lale")
             ikinci = {"dönem": "Dönemi", "devr": "Devri", "devir": "Devri"}.get(m.group(2), "Çağı")
+            if ad in _SIFAT_DONEM:
+                ikinci = {"dönem": "Dönem", "devr": "Devir", "devir": "Devir"}.get(m.group(2), "Çağ")
             tespitler.append(_tespit(
                 blok, "donem_adi_buyuk", 0.75, m.group(0),
                 f"Tarihî dönem adlarının her kelimesi büyük harfle başlar ('{ad} {ikinci}' olmalı; TDK örneği: "
@@ -969,6 +995,28 @@ def kural_denetimi(blok: Blok) -> list[Tespit]:
             tespitler.append(_tespit(
                 blok, "sapka", 0.5, kelime,
                 f"TDK Güncel Türkçe Sözlük'te '{dogru}' biçiminde yazılır."))
+        for m in _RE_HAL.finditer(metin):
+            if kaynakca or metin[m.end():m.end() + 2] in ("-i", "-ı"):
+                continue
+            if m.group(2) == "de" and not _RE_HALDE_ONCESI.search(metin[max(0, m.start() - 30):m.start()]):
+                continue  # 'halde' yalnız 'o halde', 'olduğu halde' gibi kalıpta durum anlamındadır
+            dogru = f"{m.group(1)}âl{m.group(2)}"
+            tespitler.append(_tespit(
+                blok, "sapka", 0.5, m.group(0),
+                f"Durum anlamındaki 'hâl' düzeltme işaretiyle yazılır ('{dogru}' olmalı; TDK Güncel Türkçe Sözlük: "
+                f"'hal' çözme ya da sebze meyve satılan yer, 'hâl' durum)."))
+        for m in _RE_SIK_YANLIS.finditer(metin):
+            if kaynakca:
+                continue
+            dogru = SIK_YANLIS[tr_kucuk(m.group(1))]
+            tespitler.append(_tespit(
+                blok, "sik_yanlis", 0.75, m.group(0),
+                f"TDK Güncel Türkçe Sözlük'te '{dogru}' biçiminde yazılır; '{m.group(0)}' sözlükte yok."))
+        for m in _RE_TABI.finditer(metin):
+            kelime = m.group(1) or m.group(2)
+            tespitler.append(_tespit(
+                blok, "tabi_tabii", 0.75, kelime,
+                f"'Elbette' anlamında '{kelime[0]}abii' yazılır; 'tabi' bağımlı demektir ('kurala tabi') (TDK)."))
 
         for m in _RE_KURUM_KESME.finditer(metin):
             if kaynakca:

@@ -608,5 +608,36 @@ class K63KacanHataTesti(unittest.TestCase):
         self.assertEqual(self.bul("Kâğıt, hikâye, rüzgâr ve dükkân doğru yazılmıştır; lale açtı."), [])
 
 
+class K75KuralTesti(unittest.TestCase):
+    """K75: eski ölçümlerin A sayfalarında kaçan, TDK'ye dayanan türler."""
+
+    def _turler(self, metin):
+        return [(t.alt_tur, t.metin_parcasi) for t in kural_denetimi(blok(metin))]
+
+    def test_bitisik_ekli(self):
+        self.assertIn(("bitisik_ayri", "gökcisimlerini"), self._turler("Teleskoplarla gökcisimlerini incelemek."))
+        self.assertIn(("bitisik_ayri", "herşeyi"), self._turler("O herşeyi bilir."))
+        self.assertEqual(self._turler("Bir çokgenin alanını bulunuz."), [])
+        self.assertEqual(self._turler("Herbırt Vayn Boyır geldi."), [])  # adın okunuşu
+
+    def test_hal_durum_anlami(self):
+        self.assertIn(("sapka", "haline"), self._turler("Yıldız haline gelir."))
+        self.assertIn(("sapka", "halde"), self._turler("Geldiği halde konuşmadı."))
+        self.assertEqual(self._turler("Sebzeler halde satılır."), [])  # sebze meyve hali
+        self.assertEqual(self._turler("Yıldız hâline gelir."), [])
+
+    def test_itibariyle_ve_tabi(self):
+        self.assertIn(("sik_yanlis", "itibariyle"), self._turler("Genel itibariyle yalın."))
+        self.assertIn(("tabi_tabii", "tabi"), self._turler("Sözleri ve tabi bu arada görüşleri."))
+        self.assertIn(("tabi_tabii", "Tabi"), self._turler("Tabi ki gelecek."))
+        self.assertEqual(self._turler("Halk göçe tabi tutuldu. Kurala tabi olan herkes."), [])
+
+    def test_neolitik_ve_tirnak_boslugu(self):
+        tur = self._turler("Bu alanlar Neolitik döneme ait.")
+        self.assertIn(("donem_adi_buyuk", "Neolitik döneme"), tur)
+        self.assertIn("'Neolitik Dönem'", kural_denetimi(blok("Bu alanlar Neolitik döneme ait."))[0].aciklama)
+        self.assertTrue(any(a == "noktalama_bosluk" for a, _ in self._turler("Bunlar var.’Dedeoğlu da yazdı.")))
+
+
 if __name__ == "__main__":
     unittest.main()

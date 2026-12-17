@@ -64,7 +64,8 @@ OLCULEN_BASARI = [
      "kaçanlar çoğunlukla virgül ve noktalı virgül, özel ve kurum adlarında büyük harf, kesme işaretidir. Sayfa "
      "okuma (yerel dil modeli, K48): önerilerin %31'i (18/58) gerçek hata, bulmayı 3/24'ten 6/24'e çıkarır, sayfa "
      "başına ~0,3 öneri ekler. Ön kayıttaki ölçüt sınırda tuttuğu için K52'den sonra yapay zekâ hazırsa varsayılan "
-     "açıktır (yalnız ChatGPT ile Gemini'nin hemfikir olduğu adaylarla isabeti %20, ölçüt tutmuyor). Tamamı büyük "
+     "açıktır (yalnız ChatGPT ile Gemini'nin hemfikir olduğu adaylarla isabeti %20, ölçüt tutmuyor; K52'den sonra "
+     "eklenen K73 süzgeçleri henüz bağımsız ölçülmedi). Tamamı büyük "
      "harfli kelimelerdeki 'İ yerine I' uyarıları K49'da 0/18 çıktı; K50'den beri basılı harfe bakılır. Bilerek "
      "eklenen 56 hatanın 55'i gerileme setinde yakalanmıştır.",
      "testseti/bagimsiz7_sonuclari.md (K52), testseti/bagimsiz4_sonuclari.md (K49), "

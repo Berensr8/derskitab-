@@ -20,6 +20,10 @@ K52 bağımsız ölçümü (testseti/bagimsiz7_sonuclari.md, Fen Bilimleri 7 ve 
 (%31) gerçek hata; A sayfalarındaki 24 gerçek hatadan 3'ünü ek olarak buldurdu (3 → 6). Ön kayıttaki ölçüt (Y4) tuttuğu
 için varsayılan AÇIK (yapay zekâ hazırsa). Ölçüt sınırda tuttu: yalnız ChatGPT ile Gemini'nin hemfikir olduğu
 adaylarla hesaplanınca tutmuyor (%20). Önceki ölçüm K49: %23 (14/60), varsayılan kapalıydı.
+
+K73 (K52'den sonra): şık harfi, şapka kaldırma, kurum adına kesme ve üslup gerekçesi süzgeçleri. K52 önerilerinden
+yazıldı (isabet %30 → %41); K49 önerilerinde kör denendi (bugünkü süzgeçlerle %34 → %44, gerçek hata kaybı 0).
+Bağımsız ölçüm yeni kitaplarda yapılacak.
 """
 
 import hashlib
@@ -91,6 +95,11 @@ SURZGEC_ADLARI = {
     "yapay_bosluk": "kaldırılan boşluk basılı sayfada yok (satır sonu ya da harita yazısı)",
     "kelime_degisimi": "cümleyi yeniden yazıyor (kelime ekliyor ya da siliyor)",
     "tekrar_kaldirma": "yalnız tekrarlanan kelimeyi siliyor (PDF'te iki kez çizilmiş başlık)",
+    # K73 süzgeçleri (K52 önerilerinden yazıldı; K49'da kör denendi: hiçbiri gerçek hata atmadı)
+    "sik_harfi": "şık harfini değiştiriyor ('ç.' → 'c.'; alfabede ç var)",
+    "sapka_kaldirma": "yalnız düzeltme işaretini kaldırıyor (tarihî, kâğıt TDK yazımı)",
+    "kurum_kesmesi": "kurum adına kesme ekliyor (TDK: kurum adına gelen ek kesmeyle ayrılmaz)",
+    "uslup_gerekcesi": "gerekçesi üslup ya da tutarlılık tercihi ('daha yaygın', 'tutarlılık için')",
 }
 
 
@@ -254,6 +263,45 @@ def yapay_bosluk_mu(rawdict: dict | None, kitaptaki: str, onerilen: str) -> bool
     return True  # tek satırda yok: silinen boşluk satır sonu
 
 
+_SIK = re.compile(r"^\s*([A-ZÇa-zç])\s*[.)]")
+
+
+def sik_harfi_mi(kitaptaki: str, onerilen: str) -> bool:
+    """'ç.' → 'c.' ya da 'd.', 'Ç. Aşağıda' → 'C. Aşağıda': model Türk alfabesindeki ç'yi şık sırasında atlıyor
+    (a, b, c, ç, d). K52'de 3 öneri, üçü de hata değildi."""
+    m1, m2 = _SIK.match(kitaptaki), _SIK.match(onerilen)
+    return bool(m1 and m2 and m1.group(1) in "çÇ" and m2.group(1) != m1.group(1)
+                and kitaptaki[m1.end():].strip() == onerilen[m2.end():].strip())
+
+
+_SAPKASIZ = str.maketrans("âîûÂÎÛ", "aiuAİU")
+
+
+def sapka_kaldirma_mi(kitaptaki: str, onerilen: str) -> bool:
+    """Öneri yalnız düzeltme işaretini kaldırıyor ('Tarihî' → 'Tarihi', 'Nizâm-ı Cedîd' → 'Nizam-ı Cedid'). Nispet î ve
+    sözlükteki şapkalı yazım TDK yazımıdır (K63, K64); K52 ve K49'da bu türün 4 önerisinin 4'ü de hata değildi."""
+    sayi = lambda m: sum(c in "âîûÂÎÛ" for c in m)
+    return (kitaptaki != onerilen and kitaptaki.translate(_SAPKASIZ) == onerilen.translate(_SAPKASIZ)
+            and sayi(onerilen) < sayi(kitaptaki))
+
+
+def kurum_kesmesi_mi(kitaptaki: str, onerilen: str) -> bool:
+    """Öneri kurum adına gelen eki kesmeyle ayırıyor ('Millî Eğitim Bakanlığına' → 'Bakanlığı'na'). TDK: kurum,
+    kuruluş, kurul adlarına gelen ekler kesmeyle ayrılmaz (K71). K52 ve K49'da 2 öneri, ikisi de hata değildi."""
+    from .yazim import _RE_KURUM_KESME
+    return bool(_RE_KURUM_KESME.search(onerilen)) and not _RE_KURUM_KESME.search(kitaptaki)
+
+
+# Gerekçesi hata değil tercih bildiren öneriler ('daha yaygındır', 'tutarlılık açısından', 'daha doğal'). K52'de 8,
+# K49'da 5 öneri; hiçbiri gerçek hata değildi.
+_USLUP = re.compile(r"yaygın|tutarlılı|daha uygun|daha doğal|genellikle|okunabilirliğ|tercih edil|akıcı|anlatım",
+                    re.IGNORECASE)
+
+
+def uslup_gerekcesi_mi(gerekce: str) -> bool:
+    return bool(_USLUP.search(gerekce or ""))
+
+
 def harf_degisiyor_mu(kitaptaki: str, onerilen: str) -> bool:
     """Öneri harf ya da rakam değiştiriyor mu (yalnız noktalama/boşluk değil)?"""
     return re.sub(r"[\W_]", "", kitaptaki) != re.sub(r"[\W_]", "", onerilen)
@@ -373,6 +421,14 @@ def uygula(tespitler: list[Tespit], bloklar: list[Blok], sayfalar: set[int] | No
                 sayac["tekrar_kaldirma"] += 1
             elif kelime_degisimi_mi(k, o):
                 sayac["kelime_degisimi"] += 1
+            elif sik_harfi_mi(k, o):
+                sayac["sik_harfi"] += 1
+            elif sapka_kaldirma_mi(k, o):
+                sayac["sapka_kaldirma"] += 1
+            elif kurum_kesmesi_mi(k, o):
+                sayac["kurum_kesmesi"] += 1
+            elif uslup_gerekcesi_mi(g):
+                sayac["uslup_gerekcesi"] += 1
             elif pdf_yolu and yapay_bosluk_mu(_rawdict(sno), k, o):
                 sayac["yapay_bosluk"] += 1
             elif (cakisan := [j for j in mevcut_idx if _eslesir(k, sonuc[j].metin_parcasi)]):

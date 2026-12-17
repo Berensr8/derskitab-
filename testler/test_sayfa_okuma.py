@@ -259,5 +259,41 @@ class K50SuzgecTesti(unittest.TestCase):
         self.assertFalse(so.harf_degisiyor_mu("‘kıramazsınız’ Şöyle", "‘kıramazsınız.’ Şöyle"))
 
 
+class K73SuzgecTesti(unittest.TestCase):
+    """K73: K52 sayfa okuma önerilerinin yanlış alarm türleri (K49'da kör denendi)."""
+
+    def test_sik_harfi(self):
+        self.assertTrue(so.sik_harfi_mi("ç.", "c."))
+        self.assertTrue(so.sik_harfi_mi("Ç. Aşağıda verilen", "C. Aşağıda verilen"))
+        self.assertFalse(so.sik_harfi_mi("c. Kalp", "ç. Kalp"))  # ç'ye çevirmek atılmaz
+        self.assertFalse(so.sik_harfi_mi("ç. Kalp atar", "ç. Kalp atar."))
+
+    def test_sapka_kaldirma(self):
+        self.assertTrue(so.sapka_kaldirma_mi("Tarihî", "Tarihi"))
+        self.assertTrue(so.sapka_kaldirma_mi("Nizâm-ı Cedîd", "Nizam-ı Cedid"))
+        self.assertFalse(so.sapka_kaldirma_mi("kağıt", "kâğıt"))  # şapka eklemek gerçek öneri olabilir
+        self.assertFalse(so.sapka_kaldirma_mi("tarihî bir önemi", "tarihî bir önem"))
+
+    def test_kurum_kesmesi(self):
+        self.assertTrue(so.kurum_kesmesi_mi("Millî Eğitim Bakanlığına", "Millî Eğitim Bakanlığı'na"))
+        self.assertTrue(so.kurum_kesmesi_mi("Dünya Meteoroloji Örgütüne", "Dünya Meteoroloji Örgütü'ne"))
+        self.assertFalse(so.kurum_kesmesi_mi("Osmanlıda", "Osmanlı'da"))  # özel ad: gerçek öneri
+
+    def test_uslup_gerekcesi(self):
+        self.assertTrue(so.uslup_gerekcesi_mi("Roma rakamı yerine Arap rakamı kullanımı daha yaygındır."))
+        self.assertTrue(so.uslup_gerekcesi_mi("Metin içi tutarlılık açısından düzeltilmelidir."))
+        self.assertFalse(so.uslup_gerekcesi_mi("Kelime yazım hatasıdır. 'Olduğunu' şeklinde yazılmalıdır."))
+
+    def test_akista_sayilir(self):
+        bloklar = [Blok(5, 1, (0, 0, 100, 20), "Bu kitap Millî Eğitim Bakanlığına aittir. Tarihî eser.", "5",
+                        "paragraf")]
+        okuyucu = lambda baslik, metin: [
+            {"kitaptaki": "Millî Eğitim Bakanlığına", "onerilen": "Millî Eğitim Bakanlığı'na", "gerekce": "kesme"},
+            {"kitaptaki": "Tarihî", "onerilen": "Tarihi", "gerekce": "şapka kullanılmaz"}]
+        sonuc, sayac = so.uygula([], bloklar, okuyucu=okuyucu)
+        self.assertEqual(sonuc, [])
+        self.assertEqual((sayac["kurum_kesmesi"], sayac["sapka_kaldirma"]), (1, 1))
+
+
 if __name__ == "__main__":
     unittest.main()

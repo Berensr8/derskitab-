@@ -29,7 +29,8 @@ _SADE_TUR = {"morfoloji": "kelime yazımı", "kitap_ici_zor_paragraf": "uzun cü
              "unlu_dusmesi": "ünlü düşmesi (nesile → nesle)", "sapka": "düzeltme işareti (kağıt → kâğıt)",
              "donem_adi_buyuk": "dönem adında büyük harf", "tirnak_uyumsuz": "tırnak uyumsuzluğu",
              "sifat_fiil_noktali_virgul": "yersiz noktalı virgül",
-             "kurum_adi_kesme": "kurum adına gelen ekte gereksiz kesme"}
+             "kurum_adi_kesme": "kurum adına gelen ekte gereksiz kesme",
+             "cok_kelimeli_ad_kesme": "özel ada gelen ekte kesme eksik"}
 # Sistemin ölçülmüş başarısı, kullanıcının diliyle (kaynak: testseti/*_sonuclari.md; rapor.py OLCULEN_BASARI)
 GUVEN = {
     "yazim": "Ne kadar güvenilir? Sistemi yazmayan üç yapay zekâdan oluşan kurulun son ölçümünde (K52, Fen Bilimleri "

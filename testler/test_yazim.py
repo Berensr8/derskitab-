@@ -528,6 +528,30 @@ class KurumAdiKesmeTesti(unittest.TestCase):
         self.assertEqual(self.bul("Okulumuzun müdürü Kurulu'nun kararını okudu."), [])  # ad değil
 
 
+class CokKelimeliAdKesmeTesti(unittest.TestCase):
+    """K72: çok kelimeli özel ada gelen durum eki; kitap aynı adı başka yerde kesmeyle yazmışsa."""
+
+    def bul(self, *metinler):
+        from derskitabi.kriterler.yazim import cok_kelimeli_ad_kesme_denetimi
+        bloklar = [Blok(10 + i, 1, (0.0, 0.0, 100.0, 20.0), m, "10", "paragraf") for i, m in enumerate(metinler)]
+        return [t.metin_parcasi for t in cok_kelimeli_ad_kesme_denetimi(bloklar)]
+
+    def test_kitap_kesmeyle_yazdigi_adi_kesmesiz_yazmis(self):
+        self.assertEqual(self.bul("James Webb Uzay Teleskobu’nun aynası büyüktür.",
+                                  "James Webb Uzay Teleskobundan gelen görüntüler."), ["James Webb Uzay Teleskobundan"])
+        # Aynı yerde iki ad ('Dünya Savaşı', 'İkinci Dünya Savaşı'): uzun olan bir kez
+        self.assertEqual(self.bul("İkinci Dünya Savaşı’nda Türkiye tarafsız kaldı. Dünya Savaşı’ndan sonra.",
+                                  "İkinci Dünya Savaşından sonra yeni bir düzen kuruldu."), ["İkinci Dünya Savaşından"])
+
+    def test_belirsiz_durumlar_yakalanmaz(self):
+        self.assertEqual(self.bul("Uzay Teleskobundan gelen görüntüler."), [])  # kitap kesmeyle yazmamış
+        self.assertEqual(self.bul("Türk Edebiyatı’nda", "Türk Edebiyatında", "Türk Edebiyatının"), [])  # çoğunluk kesmesiz
+        self.assertEqual(self.bul("Mümtaz Bey’in evi.", "Mümtaz Beyin evi."), [])  # unvan
+        self.assertEqual(self.bul("Türk Dil Kurumu’nun", "Türk Dil Kurumunun"), [])  # kurum adı kesme almaz (K71)
+        self.assertEqual(self.bul("Türk Medeni Kanunu’na göre", "Türk Medeni Kanunu kabul edildi."), [])  # ad parçası
+        self.assertEqual(self.bul("Orta Çağ’da", "Kaya, A. (2010). Orta Çağda Avrupa. Ankara."), [])  # kaynakça
+
+
 class K63KacanHataTesti(unittest.TestCase):
     """K63: K52'de kaçan hata türlerinden dört kesin kural (örnekler K52 ve geliştirme kümesinden)."""
 

@@ -607,6 +607,57 @@ def devlet_adi_kesme_denetimi(bloklar: list[Blok], kitap_bloklari: list[Blok] | 
     return tespitler
 
 
+# K72: Çok kelimeli özel ada gelen durum ekinin kesmesiz yazılması ('James Webb Uzay Teleskobundan', 'Orta Çağda').
+# Kesme modülü son kelime cins ad olduğu için (teleskop, çağ) bunları atlıyor. TDK: özel adlara getirilen durum ekleri
+# kesmeyle ayrılır. Yalnız kitap aynı adı başka yerde kesmeyle yazmışsa ve kesmeli yazım kesmesizden az değilse
+# işaretlenir (ozel_ad_kesme gibi: hem TDK'ye hem kitabın kendi yazımına aykırı). Alınmayanlar: kurum adları (K71: kesme
+# almaz), devlet adları (K50 ayrı kural), yapı/kuruluş olabilen adlar, unvanlar (Mümtaz Bey, Bilge Kağan), çoğul adlar
+# (Müttefik Devletler) ve iyelik ya da yapım eki olabilen ekler ('Medeni Kanunu', 'İstiklâl Marşımız').
+_AD_KELIMESI = rf"[A-ZÇĞİÖŞÜÂÎÛ][{_H}]+"
+_RE_COK_KELIMELI_KESMELI = re.compile(rf"(?<![{_H}])((?:{_AD_KELIMESI} )+{_AD_KELIMESI})[’']([a-zçğıöşü]+)(?![{_H}])")
+_DURUM_EKI = r"(?:n?d[ae]n?|n?t[ae]n?|[yn]?[ae]|n?[ıiuü]n|y?l[ae]|[ny][ıiuü])"
+_COK_KELIMELI_DISI = (set(_KURUM_SON) | set(_DEVLET_BAS)
+                      | {"Kilisesi", "Hükûmeti", "Hükümeti", "Müzesi", "Kütüphanesi", "Birliği", "Topluluğu", "Grubu",
+                         "Kızılayı", "Bey", "Beğ", "Efendi", "Paşa", "Hanım", "Kağan", "Han", "Ağa", "Hoca", "Sultan",
+                         "Hazretleri"})
+
+
+def cok_kelimeli_ad_kesme_denetimi(bloklar: list[Blok], kitap_bloklari: list[Blok] | None = None) -> list[Tespit]:
+    kaynak = kitap_bloklari or bloklar
+    kesmeli = Counter()
+    for b in kaynak:
+        for m in _RE_COK_KELIMELI_KESMELI.finditer(b.metin):
+            son = m.group(1).split()[-1]
+            if son not in _COK_KELIMELI_DISI and not re.search(r"l[ae]r[ıi]?$", son):
+                kesmeli[m.group(1)] += 1
+    if not kesmeli:
+        return []
+    desenler = {ad: re.compile(rf"(?<![{_H}]){re.escape(ad)}({_DURUM_EKI})(?![{_H}’'])") for ad in kesmeli}
+    kesmesiz = Counter()
+    for b in kaynak:
+        for ad, d in desenler.items():
+            kesmesiz[ad] += len(d.findall(b.metin))
+    tespitler = []
+    for b in bloklar:
+        if _RE_KAYNAKCA.search(b.metin):
+            continue
+        bulunan = []
+        for ad, d in desenler.items():
+            if kesmeli[ad] < kesmesiz[ad]:
+                continue  # kitap adı çoğunlukla kesmesiz yazıyor: ad olarak kullanıldığı belirsiz ('Türk Edebiyatında')
+            bulunan += [(ad, m) for m in d.finditer(b.metin)]
+        alinan = []  # 'İkinci Dünya Savaşında' ile 'Dünya Savaşında' aynı yer: uzun olan kalır
+        for ad, m in sorted(bulunan, key=lambda x: x[1].start() - x[1].end()):
+            if all(m.end() <= a.start() or m.start() >= a.end() for _, a in alinan):
+                alinan.append((ad, m))
+        for ad, m in sorted(alinan, key=lambda x: x[1].start()):
+            tespitler.append(_tespit(
+                b, "cok_kelimeli_ad_kesme", 0.5, m.group(0),
+                f"Özel ada gelen ek kesmeyle ayrılır ('{ad}’{m.group(1)}' olmalı, TDK); kitap bu adı başka "
+                f"yerde {kesmeli[ad]} kez kesmeyle yazmış."))
+    return tespitler
+
+
 def iki_nokta_bosluk_denetimi(bloklar: list[Blok], kitap_bloklari: list[Blok] | None = None) -> list[Tespit]:
     """İki noktadan önce boşluk denetimi (K44).
 
@@ -1047,6 +1098,9 @@ def analiz_et(bloklar: list[Blok], denetciler: tuple[Denetci, Denetci] | None = 
     kural_tespitleri += nispet_i_denetimi(bloklar, kitap_bloklari)
     kural_tespitleri += iki_nokta_bosluk_denetimi(bloklar, kitap_bloklari)
     kural_tespitleri += devlet_adi_kesme_denetimi(bloklar, kitap_bloklari)
+    ozel = {(t.sayfa_no, t.blok_no, t.metin_parcasi) for t in kural_tespitleri if t.alt_tur == "ozel_ad_kesme"}
+    kural_tespitleri += [t for t in cok_kelimeli_ad_kesme_denetimi(bloklar, kitap_bloklari)
+                         if (t.sayfa_no, t.blok_no, t.metin_parcasi.split()[-1]) not in ozel]  # 'Kül Tiginin' bir kez
 
     kitap_kelimeleri = kitap_kelime_sayilari(kitap_bloklari or bloklar)
     terimler = kitaba_ozel_terimler({tr_kucuk(t.metin_parcasi) for t in kelime_tespitleri},

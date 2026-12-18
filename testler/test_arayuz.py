@@ -113,6 +113,14 @@ class OzetTesti(unittest.TestCase):
         self.assertNotIn("Starlang", sade)
         self.assertIn("hakemi de hata dedi", sade)
 
+    def test_her_dusuk_oncelik_sebebinin_sade_aciklamasi_var(self):
+        # K74: "tırnak içinde örnek kelime" (K64) sade açıklamada yoktu, hat Sosyal 5'te KeyError ile çöktü
+        from derskitabi.kriterler import dusuk_oncelik
+        self.assertLessEqual(set(dusuk_oncelik.NOTLAR.values()), set(ozet.DUSUK_ONCELIK_SADE))
+        for not_, ad in dusuk_oncelik.NOTLAR.items():
+            t = tespit(5, 0.25, aciklama=f"'kisisel' kelimesi çözümlenemedi. {not_} (düşük öncelik)")
+            self.assertIn(ozet.DUSUK_ONCELIK_SADE[ad], ozet.sade_aciklama(t))
+
 
 class GecmisTesti(unittest.TestCase):
     def setUp(self):

@@ -144,6 +144,19 @@ def kisa_aciklama(t: Tespit) -> str:
     return re.split(r"(?<=[.!?])\s", t.aciklama, maxsplit=1)[0]
 
 
+# Düşük öncelik sebebinin sade açıklaması: dusuk_oncelik.NOTLAR'daki her ad burada olmalı (testi var; K74'te
+# "tırnak içinde örnek kelime" eksikti, Sosyal 5'te hat çöktü)
+DUSUK_ONCELIK_SADE = {
+    "PDF okuma parçası": "Büyük ihtimalle hata değil: kitabın değil, PDF'in okunmasının sorunu.",
+    "terim": "Büyük ihtimalle hata değil: kitabın kendi açıkladığı bir terim.",
+    "alıntı içinde": "Büyük ihtimalle hata değil: bir alıntının içinde (yazarın ya da eski yazım).",
+    "eski metin sayfası": "Büyük ihtimalle hata değil: bu sayfada çok sayıda sözlük dışı kelime var (eski Türkçe ya da "
+                          "ağız özelliği olabilir).",
+    "tırnak içinde örnek kelime": "Büyük ihtimalle hata değil: tırnak içinde örnek olarak verilmiş bir kelime (ağız, "
+                                  "eski yazım ya da yanlış yazım örneği olarak bilerek öyle yazılmış olabilir).",
+    "yalnız bir araç tanımadı": "Büyük ihtimalle hata değil: denetim araçlarından biri kelimeyi geçerli kabul etti."}
+
+
 def sade_aciklama(t: Tespit) -> str:
     """Ayrıntıda gösterilen açıklama: araç ve model adları, formül puanları olmadan."""
     a = t.aciklama
@@ -164,15 +177,7 @@ def sade_aciklama(t: Tespit) -> str:
         if t.guven_skoru < 0.5:
             for not_, ad in NOTLAR.items():
                 if not_ in a:  # düşük öncelik sebebi önce söylenir
-                    cumleler = [{"PDF okuma parçası": "Büyük ihtimalle hata değil: kitabın değil, PDF'in okunmasının sorunu.",
-                                 "terim": "Büyük ihtimalle hata değil: kitabın kendi açıkladığı bir terim.",
-                                 "alıntı içinde": "Büyük ihtimalle hata değil: bir alıntının içinde (yazarın ya da "
-                                                  "eski yazım).",
-                                 "eski metin sayfası": "Büyük ihtimalle hata değil: bu sayfada çok sayıda sözlük dışı "
-                                                       "kelime var (eski Türkçe ya da ağız özelliği olabilir).",
-                                 "yalnız bir araç tanımadı": "Büyük ihtimalle hata değil: denetim araçlarından biri "
-                                                             "kelimeyi geçerli kabul etti."}[ad],
-                                "Sözlükte bulunmadığı için işaretlendi."]
+                    cumleler = [DUSUK_ONCELIK_SADE[ad], "Sözlükte bulunmadığı için işaretlendi."]
                     break
         return " ".join(cumleler)
     if t.kriter == "yazim" and t.alt_tur == "sayfa_okuma":

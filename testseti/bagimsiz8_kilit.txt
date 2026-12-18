@@ -44,3 +44,49 @@ Yapılan: Sosyal 5'in yarım klasörü `veri/bagimsiz8/sosyal5c1_cokme_9c5d22c/`
 Sosyal 5 dbee2b8 ile baştan koşulur. Fen 6'nın 9c5d22c çıktısı `veri/bagimsiz8/fen6c1_9c5d22c/` olarak saklanır,
 Fen 6 da dbee2b8 ile yeniden koşulur ve iki çıktı bayt bayt karşılaştırılır (ön kayıt §2, K52 düzeni). Ölçülen
 çıktı dbee2b8'inkidir.
+
+## Koşu sonucu (dbee2b8; koşu 71f99f8 üzerinde, 2026-12-18 17:26–17:35)
+
+Fen 6 141 sn, Sosyal 5 424 sn (yapay zekâ cevaplarının çoğu ilk koşudan ortak önbellekte). İki kitapta bloklar ön
+kayıtla aynı (`sure.json`: bloklar_on_kayitla_ayni true).
+
+### Fen 6, eski ve yeni çıktının karşılaştırması (sapma 1)
+
+Aynı: ayar, bloklar, okunabilirlik_tespitler, okunabilirlik_ozet, tutarlilik_adaylar, tutarlilik_tespitler.
+Farklı: yazim_tespitler (118 → 119; eski 118 tespitin hepsi yenide birebir var, yenide 1 sayfa okuma tespiti
+fazla) ve ondan türeyen ozet, inceleme, notlu PDF, Excel (ve zaman damgalı ilerleme, sure).
+Sebep düzeltme değil: ilk koşuda sayfa okumada model 143. ve 173. sayfalara geçerli cevap vermedi, iki sayfa
+atlandı (ürün davranışı: uyarı yazılır, sayfa önbelleğe girmez). Yeniden koşuda bu iki sayfa yeniden soruldu ve
+okundu (185/185 sayfa, 183'ü önbellekten). Yalnız ilerleme mesajları ve sayılar karşılaştırıldı.
+Sosyal 5'te yeniden koşuda 3 sayfa (30, 58, 94) aynı sebeple atlandı. Atlanan sayfaların hiçbiri A sayfası
+(bulma örneklemi) değil.
+Ölçülen çıktı, önceden yazıldığı gibi dbee2b8'inkidir.
+
+## Çıktılar (sayılar mekanik; parmak izleri SHA-256, LF)
+
+### Fen 6 (veri/bagimsiz8/fen6c1/)
+
+- Yazım 119 tespit: sayfa okuma dışı 49 (güven 1,0: 1; 0,75: 14; 0,5: 2; 0,25: 32), sayfa okuma 70 (0,5).
+  `yazim_tespitler.json`: `58400e0894822ccc129d02af00f089b942d52ce581892b90a164114fea8ae78a`
+- Okunabilirlik 7 tespit (model, güven 0,75).
+  `okunabilirlik_tespitler.json`: `d427fe7594886a4860fcc9bb45bcbb368a9e54f9c93a20f9d7bdc608b0f22165`
+  `okunabilirlik_ozet.json`: `61f41a3fb7e97ccfd26c048697c78af3511b7fb85ce631822cb59bf1bc35c31b`
+- Tutarlılık 7 tespit (güven 1,0: 5; 0,25: 2). 709 aday çift.
+  `tutarlilik_adaylar.json`: `a5049169b940465d52310c84703b8a88688d6d31f1b978413be1484009f7a03a`
+  `tutarlilik_tespitler.json`: `8108f9e60b6590e4bd3650ca4798722b22638d6cc7a64098bc4a29497879bc24`
+- `ozet.json`: `61584c180c3ebb38574ee85f25d841a88001579b0b5ee3824a4b91500ef885bf`
+
+### Sosyal 5 (veri/bagimsiz8/sosyal5c1/)
+
+- Yazım 141 tespit: sayfa okuma dışı 83 (güven 1,0: 5; 0,75: 16; 0,5: 13; 0,25: 49), sayfa okuma 58
+  (0,5: 57; 0,25: 1).
+  `yazim_tespitler.json`: `61a9efa96399af555a9fe980ad934cb27072c91c3090aa531994832a64d0046a`
+- Okunabilirlik 12 tespit (model, güven 0,75).
+  `okunabilirlik_tespitler.json`: `389c5adb86cd0b74012f59ed6f6811b476af42ef8df859e20cb39ac517f8dd39`
+  `okunabilirlik_ozet.json`: `41e93f3bd2e1ad3b42354e49c9ad1426aac247338c12672b4d851f9f35d393e8`
+- Tutarlılık 1 tespit (güven 0,25). 828 aday çift.
+  `tutarlilik_adaylar.json`: `d74a2aa2d4a86d5d675b41133dc7ef3df1898ea1bee48d2867e2c211ac9927f0`
+  `tutarlilik_tespitler.json`: `3bc199531bffd2a9b3d335a9d9039ba5178ae6fbf85f8dd9d9b35c2107217b5c`
+- `ozet.json`: `8ab965d50d26fa5d25f9c3d1f73baf99352db4e2dfa94b74cb3913faf69f5ddf`
+
+Bu bölüm A okuması başlamadan commit edilir (kilit 1).

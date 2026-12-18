@@ -21,9 +21,13 @@ K52 bağımsız ölçümü (testseti/bagimsiz7_sonuclari.md, Fen Bilimleri 7 ve 
 için varsayılan AÇIK (yapay zekâ hazırsa). Ölçüt sınırda tuttu: yalnız ChatGPT ile Gemini'nin hemfikir olduğu
 adaylarla hesaplanınca tutmuyor (%20). Önceki ölçüm K49: %23 (14/60), varsayılan kapalıydı.
 
+K74 bağımsız ölçümü (testseti/bagimsiz8_sonuclari.md, Fen Bilimleri 6 ve Sosyal Bilgiler 5, K73 süzgeçleriyle):
+önerilerin 23/60'ı (%38) gerçek hata; 33 gerçek hatadan 6'sını ek olarak buldurdu (5 → 11). Y4 yine tuttu, varsayılan
+AÇIK kalır. İkili hesapta (ChatGPT + Gemini hemfikir) yine tutmuyor (%26).
+
 K73 (K52'den sonra): şık harfi, şapka kaldırma, kurum adına kesme ve üslup gerekçesi süzgeçleri. K52 önerilerinden
 yazıldı (isabet %30 → %41); K49 önerilerinde kör denendi (bugünkü süzgeçlerle %34 → %44, gerçek hata kaybı 0).
-Bağımsız ölçüm yeni kitaplarda yapılacak.
+Bağımsız ölçümü K74 (yukarıda).
 """
 
 import hashlib
@@ -51,7 +55,7 @@ ALINTI_GUVENI = 0.25
 ALT_TUR = "sayfa_okuma"
 MEVCUT_NOTU = "Sayfa okuma da işaretledi"
 SURE_UYARISI = "Kitap başına yaklaşık 1 saat ekler (300 sayfa)."
-OLCUM_NOTU = "bağımsız ölçümde (K52) bu önerilerin yaklaşık üçte biri (%31) gerçek hata çıktı"
+OLCUM_NOTU = "son bağımsız ölçümde (K74) bu önerilerin %38'i gerçek hata çıktı"
 ONBELLEK_ADI = "sayfa_okuma_onbellek.json"
 
 # K43/K47 ile birebir aynı sistem istemi, soru şablonu ve JSON şeması (testseti/k43_on_kayit.md)

@@ -40,7 +40,7 @@ class SuzgecTesti(unittest.TestCase):
         self.assertIn("Yerel dil modeli (gemma4) sayfayı okurken işaretledi", t.aciklama)
         self.assertIn("'gece gündüz fotosentezi' → 'gece gündüz, fotosentezi'", t.aciklama)
         self.assertIn("Gerekçe: Gerekçe.", t.aciklama)
-        self.assertIn("bağımsız ölçümde (K52) bu önerilerin yaklaşık üçte biri", t.aciklama)
+        self.assertIn("bağımsız ölçümde (K74) bu önerilerin %38'i", t.aciklama)
         self.assertEqual(sayac["tespit"], 1)
 
     def test_kitapta_gecmeyen_aday_atilir(self):
@@ -208,8 +208,8 @@ class UrunMetniTesti(unittest.TestCase):
         self.assertIn("sayfa okuma", TUR_ADLARI["sayfa_okuma"])
         self.assertEqual(oneri(t), "1953’te")
         self.assertIn("Yapay zekâ sayfayı okurken işaretledi", ozet.kisa_aciklama(t))
-        self.assertIn("bağımsız ölçümde (K52)", ozet.sade_aciklama(t))
-        self.assertIn("Bağımsız ölçümde (K52)", ozet.kisa_aciklama(t))
+        self.assertIn("bağımsız ölçümde (K74)", ozet.sade_aciklama(t))
+        self.assertIn("Son bağımsız ölçümde (K74)", ozet.kisa_aciklama(t))
 
 
 class K50SuzgecTesti(unittest.TestCase):

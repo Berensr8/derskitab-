@@ -56,7 +56,13 @@ ONCELIKLI = ("yazim", "tutarlilik")  # yalnız bunlar olası hata; öncelik veri
 # sistemi yazmayan üç yapay zekâdan oluşan kurulla yapıldı; bazı alt satırlar geliştirme ölçümüdür
 # (satırın kendi metninde yazar). Kaynak: testseti/*_sonuclari.md. Sistem değişirse burası da güncellenmeli.
 OLCULEN_BASARI = [
-    ("Yazım ve noktalama", "Bağımsız 3 modelli kurulla, geliştirmede hiç kullanılmamış iki kitapta (K52, "
+    ("Yazım ve noktalama", "Son ölçüm (K74, 2026-12-18; Fen Bilimleri 6, Sosyal Bilgiler 5, 1. cilt; kod dbee2b8; "
+     "3 modelli kurul): kural ve hakem tespitlerinin %49'u (20/41, %34–64) gerçek hata; güven 1,0 grubu 5/5, 0,75 "
+     "grubu 9/25. A sayfalarındaki 33 gerçek hatanın kurallarla 5'i (%15), sayfa okuma açıkken 11'i (%33, %20–50) "
+     "bulundu; ön kayıttaki %30 ölçütü ilk kez tuttu. Sayfa okuma önerilerinin %38'i (23/60) gerçek hata, katkı +6; "
+     "Y4 tuttu, varsayılan açık kalır. Bulma ve sayfa okuma sonuçları kırılgan: yalnız ChatGPT ile Gemini'nin "
+     "hemfikir olduğu maddelerle bulma %26 (7/27), sayfa okuma isabeti %26 (12/47); ikisi de eşiğin altında. "
+     "Bir önceki ölçüm: bağımsız 3 modelli kurulla, geliştirmede hiç kullanılmamış iki kitapta (K52, "
      "2026-12-09: Fen Bilimleri 7, Sosyal Bilgiler 7; kod 0c8e100) varsayılan ayarda gösterilen tespitlerin %61'i "
      "(17/28, %42–76) gerçek hatadır. Önceki ölçümler: K49 %29 (18/63), K45 %26 (20/76), K42 %16 (4/25). Güven 1,0 "
      "grubu 4/6, 0,75 grubu 7/15; yanlış alarmların çoğu sözlük dışı özel ad ve okunuşlardan (morfoloji 7 hata, 8 "
@@ -68,27 +74,32 @@ OLCULEN_BASARI = [
      "eklenen K73 süzgeçleri henüz bağımsız ölçülmedi). Tamamı büyük "
      "harfli kelimelerdeki 'İ yerine I' uyarıları K49'da 0/18 çıktı; K50'den beri basılı harfe bakılır. Bilerek "
      "eklenen 56 hatanın 55'i gerileme setinde yakalanmıştır.",
-     "testseti/bagimsiz7_sonuclari.md (K52), testseti/bagimsiz4_sonuclari.md (K49), "
-     "testseti/bagimsiz3_sonuclari.md (K45), testseti/bagimsiz2_sonuclari.md (K42)"),
+     "testseti/bagimsiz8_sonuclari.md (K74), testseti/bagimsiz7_sonuclari.md (K52), "
+     "testseti/bagimsiz4_sonuclari.md (K49), testseti/bagimsiz3_sonuclari.md (K45), "
+     "testseti/bagimsiz2_sonuclari.md (K42)"),
     ("Yazım ve noktalama", "Kesme işareti (özel ad, kısaltma, sayı; gereksiz kesme): kitabın kendi metninde "
      "yaklaşık %56 (10/18); 31 gerçek tespitin ~21'i alıntılarda; denemede eksik kesmelerin yalnız ~%28'ini buldu.",
      "testseti/kesme_sonuclari.md (K34)"),
     ("Dilsel karmaşıklık (okunabilirlik)", "Yerel yapay zekâ açıksa paragraflara model karar verir (K58). "
-     "Geliştirmede kullanılmamış 2 kitapta bağımsız kurulla (K52, kod 0c8e100): işaretlenen paragrafların 13/30'u "
+     "Son ölçüm (K74, Fen Bilimleri 6 ve Sosyal Bilgiler 5, K70 talimatıyla): işaretlenen paragrafların 14/19'u "
+     "(%74, %51–88), işaretlenmeyenlerin 2/30'u (%7) zor bulundu; fark 67 puan (Fisher p < 0,001). %60 ölçütü "
+     "karar verilen işaretli paragraf 20'den az kaldığı için (19) ön kayıt gereği 'ölçülemedi'. Bir önceki ölçüm: "
+     "geliştirmede kullanılmamış 2 kitapta bağımsız kurulla (K52, kod 0c8e100): işaretlenen paragrafların 13/30'u "
      "(%43), işaretlenmeyenlerin 1/30'u (%3) zor bulundu; fark 40 puan (Fisher p = 0,0002). İşaret zor paragrafı "
      "ayırıyor, ama işaretlenenlerin yarıdan fazlası sınıf düzeyine uygun bulundu (%60 ölçütü tutmadı). Yapay zekâ "
      "kapalıyken kullanılan formüller (cümle ve kelime uzunluğu) zor paragrafı ayırt etmiyor: K57'de işaretlenenlerin "
-     "%20'si, işaretlenmeyenlerin %18'i zor bulundu. K52'den sonra modelin talimatı değişti (K70); yeni hâli "
-     "henüz bağımsız ölçülmedi.",
+     "%20'si, işaretlenmeyenlerin %18'i zor bulundu.",
      "testseti/bagimsiz7_sonuclari.md (K52), testseti/bagimsiz6_sonuclari.md (K57), "
      "testseti/okunabilirlik_sonuclari.md (K24)"),
     ("Bilgi tutarsızlığı", "Bilerek eklenen 35 çelişkinin 27'si bulundu (%77; çelişkileri sistemi geliştiren taraf "
-     "yazdı, kod d36da3f). Gerçek kitaplarda zayıf: K53'te (3 kitap, kod 1af6d4d) gösterilen 58 tespitin 0'ı gerçek "
+     "yazdı, kod d36da3f). Gerçek kitaplarda zayıf. Son ölçümde (K74, 2 yeni kitap, kod dbee2b8) gösterilen 5 "
+     "öncelikli tespitin 0'ı kurulca çelişki sayıldı (yanlış alarm Fen 6'da 5; ölçüt tutmadı); okuyucuların bulup "
+     "kurulun onayladığı 3 gerçek çelişkinin hiçbiri gösterilmedi (üçü de aday olmadı). K53'te (3 kitap, kod 1af6d4d) gösterilen 58 tespitin 0'ı gerçek "
      "çelişkiydi; K52'de (2 kitap, kod 0c8e100) sistem hiç tespit göstermedi (yanlış alarm 0) ve okuyucuların bulup "
      "kurulun onayladığı 3 gerçek çelişkinin hiçbirini göstermedi (biri aday çiftti, ikisi aday bile olmadı). Bulma "
      "oranı ölçülemedi (gerçek çelişki 5'ten az).",
-     "testseti/bagimsiz7_sonuclari.md (K52), testseti/bagimsiz5_sonuclari.md (K53), "
-     "testseti/tutarlilik_sonuclari.md (K20)"),
+     "testseti/bagimsiz8_sonuclari.md (K74), testseti/bagimsiz7_sonuclari.md (K52), "
+     "testseti/bagimsiz5_sonuclari.md (K53), testseti/tutarlilik_sonuclari.md (K20)"),
     ("Müfredat (programın anahtar kavramları)", "Kural tabanlı: kavram kitabın konu anlatımında hiç geçmiyorsa "
      "bildirilir. Bağımsız ölçümde (K52, 3 okuyucu, kitabın bütün metniyle) Sosyal Bilgiler 7'de bildirilen "
      "kavramların 5/7'si gerçekten kitapta yoktu (biri başka adla anlatılıyordu: cihad → gaza; biri yalnız "
@@ -100,11 +111,12 @@ OLCULEN_BASARI = [
      "birlikte bildirilenlerin 5/8'i doğru. Öğrenme çıktısı kapsamını dil modeliyle değerlendirme ölçütü geçemedi "
      "(ürüne alınmadı).",
      "testseti/bagimsiz7_sonuclari.md (K52), testseti/k62_sonuclari.md (K62), KARARLAR.md K31 ve eki"),
-    ("Ölçümlerin sınırı", "K52'de dört kriter de geliştirmede kullanılmamış kitaplarda bağımsız ölçüldü: yazım, "
+    ("Ölçümlerin sınırı", "K52 ve K74'te kriterler geliştirmede kullanılmamış kitaplarda bağımsız ölçüldü: yazım, "
      "tutarlılık ve okunabilirlik üç yapay zekâ modelinden oluşan kurulla (ChatGPT, Gemini, Claude; çoğunluk), "
-     "müfredat üç bağımsız okuyucuyla. Kurul gerçek uzman ya da öğrenci değildir; yalnız iki kitap ve tek sınıf "
-     "düzeyi (7) ölçüldü.",
-     "testseti/bagimsiz7_sonuclari.md, testseti/k52_on_kayit.md §9"),
+     "müfredat üç bağımsız okuyucuyla (K52, K62). Kurul gerçek uzman ya da öğrenci değildir; dört kitap ve üç sınıf "
+     "düzeyi (5, 6, 7) ölçüldü. K74'te sayım betiğindeki bir satır sonuçtan sonra ön kayıttaki tanıma çekildi "
+     "(Y2; iki sayı da sonuç belgesinde).",
+     "testseti/bagimsiz8_sonuclari.md, testseti/bagimsiz7_sonuclari.md, testseti/k74_on_kayit.md"),
     ("Kapsam dışı", "Bu sistem şunları denetlemez: bilgilerin dış kaynakla doğruluğu, anlatım bozukluğu, "
      "görsel/tablo/altyazı, kitabın tutarlı biçimde tekrarladığı bir yanlış.",
      "docs/yontem_incelemesi_2026-11-09.md (Bulgu 9)"),

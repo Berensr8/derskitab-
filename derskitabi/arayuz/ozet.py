@@ -34,22 +34,21 @@ _SADE_TUR = {"morfoloji": "kelime yazımı", "kitap_ici_zor_paragraf": "uzun cü
              "sik_yanlis": "sözlükte olmayan yazım", "tabi_tabii": "'tabii' yerine 'tabi'"}
 # Sistemin ölçülmüş başarısı, kullanıcının diliyle (kaynak: testseti/*_sonuclari.md; rapor.py OLCULEN_BASARI)
 GUVEN = {
-    "yazim": "Ne kadar güvenilir? Sistemi yazmayan üç yapay zekâdan oluşan kurulun son ölçümünde (K52, Fen Bilimleri "
-             "7 ve Sosyal Bilgiler 7) işaretlenenlerin yaklaşık üçte ikisi (%61, 17/28) gerçek hatadır; önceki "
-             "ölçümlerde %16–29'du. Yanlış alarmların çoğu sözlükte olmayan özel ad ve okunuşlardır. Kitaptaki doğal "
-             "hataların çoğunu bulamaz: 24 hatadan 3'ünü buldu; kaçanlar çoğunlukla virgül, noktalı virgül ve "
-             "adlarda büyük harf. Yapay zekâ hazırsa 'sayfa okuma' da çalışır: bulunanı 6'ya çıkardı, ama onun "
-             "önerilerinin yalnız üçte biri (%31) gerçek hatadır. Büyük harfle yazılmış kelimelerdeki 'İ yerine I' "
+    "yazim": "Ne kadar güvenilir? Sistemi yazmayan üç yapay zekâdan oluşan kurulun son ölçümünde (K74, Fen Bilimleri "
+             "6 ve Sosyal Bilgiler 5) işaretlenenlerin yaklaşık yarısı (%49, 20/41) gerçek hatadır; bir önceki "
+             "ölçümde (K52) %61, daha öncekilerde %16–29'du. Kurallar kitaptaki doğal hataların azını bulur: 33 "
+             "hatadan 5'ini buldu. Yapay zekâ hazırsa 'sayfa okuma' da çalışır: bulunanı 11'e (%33) çıkardı; onun "
+             "önerilerinin %38'i gerçek hatadır. Bu iki sonuç kırılgandır: yalnız iki kurul üyesinin hemfikir olduğu "
+             "maddelerle hesaplanınca eşiğin altında kalıyor. Büyük harfle yazılmış kelimelerdeki 'İ yerine I' "
              "uyarılarında basılı harfe bakılır: harf sayfada noktalıysa sorun PDF'tedir, uyarı düşük önceliğe "
              "iner. Her tespite mutlaka göz atın.",
 
     "okunabilirlik": "Ne kadar güvenilir? Yerel yapay zekâ açıksa paragraflara model karar verir. Son bağımsız "
-                     "ölçümde (K52, 2 yeni kitap) işaretlenen paragrafların %43'ü (13/30), işaretlenmeyenlerin %3'ü "
-                     "(1/30) kurulca zor bulundu: işaret zor paragrafı belirgin biçimde ayırıyor, ama işaretlenenlerin "
-                     "yarıdan fazlası sınıf düzeyine uygun bulundu. Yapay zekâ kapalıyken yalnız cümle ve kelime "
-                     "uzunluğuna bakılır; bu işaretler zor paragrafı ayırt etmiyor (önceki ölçümde %20'ye karşı %18). "
-                     "Bu ölçümden sonra modele verilen talimat değişti (K70: yarım kopmuş metin ve metinde açıklanan "
-                     "terim zorluk sayılmıyor); yeni hâli henüz bağımsız ölçülmedi.",
+                     "ölçümde (K74, 2 yeni kitap) işaretlenen paragrafların %74'ü (14/19), işaretlenmeyenlerin %7'si "
+                     "(2/30) kurulca zor bulundu: işaret zor paragrafı belirgin biçimde ayırıyor. Örnek küçüktür "
+                     "(19 işaretli paragraf). Bir önceki ölçümde (K52), talimat değişmeden önce, bu oranlar %43 ve "
+                     "%3'tü. Yapay zekâ kapalıyken yalnız cümle ve kelime uzunluğuna bakılır; bu işaretler zor "
+                     "paragrafı ayırt etmiyor (önceki ölçümde %20'ye karşı %18).",
 
     "mufredat": "Ne kadar güvenilir? Yalnız kitapta hiç geçmeyen kavramları yakalar; bir konunun yeterince "
                 "işlenip işlenmediğini değerlendirmez. İki bağımsız ölçümde (K52, K62; 4 kitap) bildirdiği kavramların "
@@ -57,10 +56,10 @@ GUVEN = {
                 "anlatılıyordu. Son ölçümde 'geçiyor' dediği 20 kavramın 20'si kitapta işleniyordu. Yalnız sözlükte "
                 "ya da bir etkinlikte geçen kavramı da 'geçiyor' sayar.",
     "tutarlilik": "Ne kadar güvenilir? Bilerek eklenen 35 çelişkinin 27'sini buldu (çelişkileri sistemi geliştiren "
-                  "taraf yazdı). Gerçek kitaplarda zayıftır: 3 yeni kitapta gösterdiği 58 uyarının hiçbiri gerçek "
-                  "çelişki değildi; son ölçümde (K52, 2 yeni kitap) hiç uyarı göstermedi, okuyucuların bulduğu 3 "
-                  "gerçek çelişkiyi de göstermedi. Uyarılar 'bu iki yeri karşılaştırın' anlamındadır, hata kanıtı "
-                  "değildir. Yalnız bir modelin uyardığı çelişkiler düşük önceliklidir.",
+                  "taraf yazdı). Gerçek kitaplarda zayıftır: son ölçümde (K74, 2 yeni kitap) gösterdiği 5 öncelikli "
+                  "uyarının hiçbiri kurulca çelişki sayılmadı ve okuyucuların bulduğu 3 gerçek çelişkiyi göstermedi; "
+                  "önceki ölçümlerde de (K52, K53) gerçek bir çelişki göstermedi. Uyarılar 'bu iki yeri karşılaştırın' "
+                  "anlamındadır, hata kanıtı değildir. Yalnız bir modelin uyardığı çelişkiler düşük önceliklidir.",
 
 }
 HAKEMSIZ = ("Bu incelemede yapay zekâ hakemi kapalıydı; açık olsaydı terim ve özel adlardan gelen yanlış "

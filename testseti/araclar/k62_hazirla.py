@@ -28,7 +28,7 @@ from derskitabi.satirlar import grup_metni, satir_gruplari  # noqa: E402
 OLCULEN = "00337b0"  # ön kayıt §7 sapma 1
 VERI = PROJE / "veri"
 CIKTI = VERI / "k62"
-PAKET = PROJE / "bagimsiz_degerlendirme8"
+PAKET = PROJE / "bagimsiz_degerlendirme8" / "eski_k62_mufredat"  # 18 Aralık: K74 paketi aynı klasöre geldiği için taşındı
 KITAPLAR = {"fen6": ("Fen Bilimleri 6", "Fen Bilimleri", 6, ["fenbilimleri6-1", "fenbilimleri6-2"]),
             "sosyal5": ("Sosyal Bilgiler 5", "Sosyal Bilgiler", 5, ["sosyalbilgiler5-1", "sosyalbilgiler5-2"])}
 OKUYUCULAR = ["chatgpt", "gemini", "claude"]

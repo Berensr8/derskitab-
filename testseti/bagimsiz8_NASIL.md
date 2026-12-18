@@ -12,6 +12,7 @@ Kurallar:
 - Cevap yarıda kesilirse "devam et" yaz; cevabın **tamamını** kaydet.
 - Model dosyayı yükleyemezse ya da tamamını okuyamadığını söylerse cevabı yine kaydet ve bana ne dediğini aynen
   söyle. Dosyayı kendin bölme.
+- Cevapları bu klasöre (`bagimsiz_degerlendirme8`) Not Defteri ile, aşağıdaki adlarla kaydet. `eski_k62_mufredat` klasörü 14 Aralık'taki müfredat ölçümünün; ona dokunma.
 - Üç model: **ChatGPT** (https://chatgpt.com), **Gemini** (https://gemini.google.com) ve **Claude**
   (https://claude.ai).
 - Claude'da: model olarak **Sonnet**'i seç (Opus değil); **gizli sohbet (incognito)** aç; bir Proje'nin içinde açma.

@@ -14,7 +14,7 @@ from pathlib import Path
 
 PROJE = Path(__file__).resolve().parents[2]
 sys.stdout.reconfigure(encoding="utf-8")
-CEVAP = PROJE / "bagimsiz_degerlendirme8" / "cevaplar"
+CEVAP = PROJE / "bagimsiz_degerlendirme8" / "eski_k62_mufredat" / "cevaplar"  # 18 Aralık: taşındı
 CIKTI = PROJE / "veri" / "k62"
 OKUYUCULAR = ["chatgpt", "gemini", "claude"]
 GUC = {"GEÇMİYOR": 0, "YALNIZ GEÇİYOR": 1, "İŞLENİYOR": 2}

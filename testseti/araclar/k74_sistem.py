@@ -21,7 +21,7 @@ import pymupdf
 
 PROJE = Path(__file__).resolve().parent.parent.parent
 sys.stdout.reconfigure(encoding="utf-8")
-OLCULECEK_SURUM = "KILIT"  # testseti/bagimsiz8_kilit.txt; sistem koşusundan hemen önce yazılır
+OLCULECEK_SURUM = "9c5d22c"  # testseti/bagimsiz8_kilit.txt (derskitabi/ 54dbb92 ile aynı)
 BEKLENEN_PYMUPDF = "1.28.2"
 CIKTI = PROJE / "veri" / "bagimsiz8"
 KITAPLAR = {"fen6c1": "Fen Bilimleri 6", "sosyal5c1": "Sosyal Bilgiler 5"}

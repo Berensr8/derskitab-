@@ -1,0 +1,30 @@
+# K74 kilidi 0: ölçülen kod (sistem koşusundan önce, 2026-12-18)
+
+Ön kayıt: testseti/k74_on_kayit.md (693d1ac). Havuz: veri/bagimsiz8/havuz.json (bfd7d652…).
+Koşu betiği: testseti/araclar/k74_sistem.py (ortak: k74_ortak.py).
+
+## Ölçülen kod: 9c5d22c
+
+`derskitabi/` bu commit'te 54dbb92 ile aynıdır. Ön kayıttan sonra `derskitabi/`'de yapılan değişiklikler
+(ön kayıt §2'nin izin verdiği, yalnız eski kitaplarla yapılan geliştirme):
+
+1. 54dbb92 — K75 yazım kuralları: hâl (şapka), itibariyle → itibarıyla, tabi → tabii, gök cismi (bitişik/ayrı),
+   Neolitik/Paleolitik… dönem adları, tırnaktan önce noktalama boşluğu. Dayanak TDK sözlüğü ve Yazım Kılavuzu.
+   Geliştirme yalnız veri/*_bloklar.json (16 kitap) ve K45/K49/K52 A sayfalarıyla.
+
+Ön kayıttan sonra kod değiştirmeyen kararlar: K76 (sayfa okuma ikinci kontrolü denendi, alınmadı).
+Bu iki kitabın (fen6c1, sosyal5c1) metnine, bloklarına ya da çıktısına geliştirme sırasında bakılmadı. Yalnız
+hedef sınıf çıkarımı (bir sayı) denetlendi: fen6c1 → 6, sosyal5c1 → 5; ön kayıtla aynı.
+
+Duman denemesi (koşudan önce, eski kitap): ürün hattı Fen 7'nin 16 sayfasında aynı ayarla hatasız çalıştı.
+
+## Takvim sapması (sonuç değil, zaman)
+
+Ön kayıtta ölçüm 19–20 Aralık hafta sonu yazıyordu. Öğrencinin bilgisayarı Cuma (18 Aralık) Ollama'ya ayrıldığı
+için sistem koşusu bir gün önce başlar. Böylece öğrencinin sohbetleri için sunumdan (22 Aralık) önce daha çok zaman
+kalır. Ölçümün düzeni, kitapları, örneklemi ve eşikleri değişmez.
+
+## Koşu
+
+Ayar: yazım, okunabilirlik, tutarlılık; yazım hakemi açık, sayfa okuma açık, sınıf belirtilmedi (ürün kitaptan
+okur). Müfredat çalıştırılmaz (ön kayıt §9). Sonuçlar koşu bitince aşağıya eklenir.

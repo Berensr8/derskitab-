@@ -90,3 +90,24 @@ Sosyal 5'te yeniden koşuda 3 sayfa (30, 58, 94) aynı sebeple atlandı. Atlanan
 - `ozet.json`: `8ab965d50d26fa5d25f9c3d1f73baf99352db4e2dfa94b74cb3913faf69f5ddf`
 
 Bu bölüm A okuması başlamadan commit edilir (kilit 1).
+
+## A cevapları geldi (2026-12-18 17:50–18:13, birleştirmeden önce)
+
+12 dosya, `bagimsiz_degerlendirme8/cevaplar/`, adlar NASIL.md'deki gibi (öğrenci kaydetti). Birleştirme
+betikleri (k74_yazim.py, k74_tutarlilik.py) bu klasörü ve bu adları okuyacak biçimde güncellendi (yalnız dosya
+yolu). Yazımda PDF yerine yedek düz metin kullanılan model olduysa öğrencinin bildirdiği gibi buraya eklenir.
+
+Parmak izleri (SHA-256, LF):
+
+- `A_tutarlilik_fen6c1_claude.txt` (871 bayt): `ea8141ed20b40494e85356742d549f6002583638956982a43c1cdeaeb35e8b26`
+- `A_tutarlilik_fen6c1_gemini.txt` (3487 bayt): `e15f0238296b23305de100d75dbdc5f29a29f67e04894a201d686a72aa6d08c9`
+- `A_tutarlilik_fen6c1_gpt.txt` (15532 bayt): `eb71d933c4f493cc224bd6a01fdd0c9b3650aa91f375512db089b98eb933500e`
+- `A_tutarlilik_sosyal5c1_claude.txt` (2823 bayt): `c5c347e6426ffa4b569e9aa0b41a14bf353b0f144af3ee1318965b889af9e4a5`
+- `A_tutarlilik_sosyal5c1_gemini.txt` (1563 bayt): `b3a2eee0a854c5ba66afd0be7d82ddfbf440ded792e7a067e961193959249992`
+- `A_tutarlilik_sosyal5c1_gpt.txt` (6359 bayt): `4661c78a46033211d9bfb9a0d2e14f687f99e28faf0101dbc13fb4a69aca3574`
+- `A_yazim_fen6c1_claude.txt` (1014 bayt): `44022cf069099566f7ab12c13adb26acf42db6bd0fea4c21ef29e5199d2513dc`
+- `A_yazim_fen6c1_gemini.txt` (943 bayt): `de0278089d5f14b5d9b6e8798c1ac4cef0c3b00bee54b6409af7e5ff29900028`
+- `A_yazim_fen6c1_gpt.txt` (1609 bayt): `90df6fa81293f3e9da4338cdb9b32716e6c01d7494c102bb3a1fc19a64644069`
+- `A_yazim_sosyal5c1_claude.txt` (2273 bayt): `b50149a75b6eada417c5f93d0804ecd94620c2f28e20a92c6430f5841b72d7e8`
+- `A_yazim_sosyal5c1_gemini.txt` (1803 bayt): `332a2698d45720967d9ac50b360ee8ec6d32d23616e92c46e5aafdf7bae8bb87`
+- `A_yazim_sosyal5c1_gpt.txt` (7629 bayt): `eaba842551be8a81fb0479018110df2bb69d24c1ab5535afc1f05dd36203ec08`

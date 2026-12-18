@@ -137,8 +137,8 @@ def sayfa_metni(kod: str) -> str:
 
 
 def dosya(kitap: str, okuyucu: str) -> Path | None:
-    adaylar = [p for p in PAKET.glob("*.txt")
-               if re.fullmatch(rf"{kitap}_({'|'.join(OKUYUCULAR[okuyucu])})", unicodedata.normalize("NFC", p.stem).lower())]
+    adaylar = [p for p in (PAKET / "cevaplar").glob("*.txt")  # NASIL: cevaplar/A_yazim_<kitap>_<okuyucu>.txt
+               if re.fullmatch(rf"a_yazim_{kitap}_({'|'.join(OKUYUCULAR[okuyucu])})", unicodedata.normalize("NFC", p.stem).lower())]
     return adaylar[0] if len(adaylar) == 1 else None
 
 
@@ -172,7 +172,7 @@ for kitap in KITAPLAR:
     for okuyucu in OKUYUCULAR:
         yol = dosya(kitap, okuyucu)
         if yol is None:
-            raise SystemExit(f"DUR: {kitap}/{okuyucu} yazım cevabı yok (beklenen ad: {kitap}_<gpt|gemini|claude>.txt)")
+            raise SystemExit(f"DUR: {kitap}/{okuyucu} yazım cevabı yok (beklenen ad: cevaplar/A_yazim_{kitap}_<gpt|gemini|claude>.txt)")
         satir_listesi = satirlar(yol)
         sayac[f"{kitap}/{okuyucu}"] = len(satir_listesi)
         for no, h in enumerate(satir_listesi, 1):

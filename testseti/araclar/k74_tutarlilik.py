@@ -82,7 +82,7 @@ def temiz(h: str) -> str:
 
 def dosya(kitap: str, okuyucu: str) -> Path | None:
     adaylar = []
-    for p in PAKET.glob("*.txt"):
+    for p in (PAKET / "cevaplar").glob("*.txt"):  # NASIL: cevaplar/A_tutarlilik_<kitap>_<okuyucu>.txt
         ad = unicodedata.normalize("NFC", p.stem).lower()
         if "tutarl" in ad and any(k in ad for k in DOSYA_KITAP[kitap]) and any(o in ad for o in OKUYUCULAR[okuyucu]):
             adaylar.append(p)

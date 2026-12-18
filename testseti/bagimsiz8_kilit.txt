@@ -144,3 +144,26 @@ Parmak izleri (SHA-256, LF):
 - `veri/bagimsiz8/yazim_B_anahtar.json`: `0f6abff3b88a81363747474d6802b8f5b451490ce3d62998847802f464505f17`
 - `veri/bagimsiz8/yazim_B_nufus.json`: `3bd473e13dc174b1e7c917d69bce275f162e8b99b9375fca3004fdafbbc2d73b`
 - `veri/bagimsiz8/yazim_kurul_anahtar.json`: `54013d39d75fd68ce64026462763ba3e42c7f7d4ef688ffd7f253c919044f54c`
+
+A okuması notu (öğrenci, 2026-12-18): yazımda üç model de 15 sayfalık PDF'i hata vermeden yükledi; yedek düz
+metin kullanılmadı.
+
+## Kurul cevapları geldi (2026-12-18, sayımdan önce)
+
+12 dosya, `bagimsiz_degerlendirme8/cevaplar/KURUL_*`; her dosyada bütün kimlikler var (yazım 145, tutarlılık
+bölüm başına 35, okunabilirlik 49; mekanik sayım).
+
+Parmak izleri (SHA-256, LF):
+
+- `KURUL_okunabilirlik_claude.txt`: `f83c8d62f39c9999e14caaf1352b8bad40693d14e949e6c52589cb4798b8fbf3`
+- `KURUL_okunabilirlik_gemini.txt`: `7ddd57946cb87502c15d543984251e8683ee32a90eb9168f5d319484fdd42ff6`
+- `KURUL_okunabilirlik_gpt.txt`: `5d4efc132a59aa2adf0cc84d679fc0be94c7baeeb510b921f3558b4d8c567fbf`
+- `KURUL_tutarlilik_bolum1_claude.txt`: `b790114093b35c549b8c59021352aad5911c4e68f28094a3b38cbd8239663734`
+- `KURUL_tutarlilik_bolum1_gemini.txt`: `bb8b79d2ada78039b7eb6e326ab48d805023450c5097652c522826911132fde7`
+- `KURUL_tutarlilik_bolum1_gpt.txt`: `8508935290601987849f6109772f952d0f0df433c1fc1d74e304a979f0c0d870`
+- `KURUL_tutarlilik_bolum2_claude.txt`: `a5d137e8d1b73a95789616a3ca586362626269890d69dc4547d8afa8b2424a0f`
+- `KURUL_tutarlilik_bolum2_gemini.txt`: `6a05b7e6edb1f3596de47547689c528f856313fad569908a02102ab5d387ff7c`
+- `KURUL_tutarlilik_bolum2_gpt.txt`: `b5507c5d10c403e8f7583b13c4c016f66f8deea23871cc8c2516b61e9714f8cf`
+- `KURUL_yazim_claude.txt`: `bd7b3e78f6698588d750b5ec6b858081a6b905030f24fc3e5fec68eb5590890e`
+- `KURUL_yazim_gemini.txt`: `2506e4f050aca3f546ac53db6f1ecb05da1ce3fb144f3a0103a8180e3af33294`
+- `KURUL_yazim_gpt.txt`: `a9b38aeedf161a12b98452524e26fd0bbeaab2532bff0060afd636febf4293fc`

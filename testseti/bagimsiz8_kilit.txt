@@ -167,3 +167,10 @@ Parmak izleri (SHA-256, LF):
 - `KURUL_yazim_claude.txt`: `bd7b3e78f6698588d750b5ec6b858081a6b905030f24fc3e5fec68eb5590890e`
 - `KURUL_yazim_gemini.txt`: `2506e4f050aca3f546ac53db6f1ecb05da1ce3fb144f3a0103a8180e3af33294`
 - `KURUL_yazim_gpt.txt`: `a9b38aeedf161a12b98452524e26fd0bbeaab2532bff0060afd636febf4293fc`
+
+## Sayım (2026-12-18, k74_oyla.py → veri/bagimsiz8/sonuc.json)
+
+Sayım betiği uyarlaması: blok yolu (k53_cumle.BLOK_YOLU) eklendi. Y2 satırı K52'den kalmıştı ve sayfa okuma KAPALI
+bulmayı eşikle karşılaştırıyordu (5/33 → "tutmadı"). Ön kayıt §4 (693d1ac) Y2'yi "varsayılan, sayfa okuma açık"
+diye tanımlıyor; satır bu tanıma çekildi (11/33 → "tuttu"). Bu hata sayımdan SONRA fark edildi; iki sayı da sonuç
+belgesinde yazılı. Sonuç: testseti/bagimsiz8_sonuclari.md.

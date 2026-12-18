@@ -27,7 +27,10 @@ import unicodedata
 from collections import Counter
 
 from k74_ortak import CIKTI, KITAPLAR, PAKET, PROJE, json_oku, sistem
+import k53_cumle
 from k53_cumle import ayni_cift, ayni_cumle, norm, yerlestir
+
+k53_cumle.BLOK_YOLU.update({k: CIKTI / f"{k}_bloklar.json" for k in KITAPLAR})  # ön kayıttaki bloklar
 from k53_ortak import json_yaz, katman as k53_katman
 
 KURUL = ("chatgpt", "gemini", "claude")
@@ -178,7 +181,7 @@ def yazim_olc(sonuc: dict) -> dict:
     katki = nac - nk
     r["olcut"] = {
         "Y1_isabet_35": tut(None if r["B1"]["oran"] is None else r["B1"]["oran"] >= 0.35),
-        "Y2_bulma_30": tut(None if not na else nk / na >= 0.30),
+        "Y2_bulma_30": tut(None if not na else nac / na >= 0.30),  # ön kayıt §4: varsayılan = sayfa okuma açık
         "Y3_oncelik_ters_degil": tut(None if n1(g1) < 5 or n1(g075) < 5 else g1["oran"] >= g075["oran"]),
         "Y4_sayfa_okuma": tut(None if r["B2"]["oran"] is None or not na else
                               r["B2"]["oran"] >= 0.30 and katki >= 3 and katki >= 0.10 * na),

@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from functools import lru_cache
+from pathlib import Path
 
 from k53_ortak import PROJE
 
@@ -31,11 +32,14 @@ def norm(s: str) -> str:
     return re.sub(r"\W+", " ", s).strip()
 
 
+BLOK_YOLU: dict[str, Path] = {}  # kitap → blok dosyası; yoksa veri/<kitap>_bloklar.json (K74 kitapları veri/bagimsiz8/'de)
+
+
 @lru_cache(maxsize=None)
 def havuz(kitap: str) -> tuple[list[str], dict[int, list[HavuzCumlesi]], list[int]]:
     """(paragraf metinleri, sayfa → cümleler, paragrafın ilk sayfası). Cümle, başladığı bloğun sayfasına bağlanır
     (tutarlilik.py gibi)."""
-    bloklar = bloklari_yukle(PROJE / "veri" / f"{kitap}_bloklar.json")
+    bloklar = bloklari_yukle(BLOK_YOLU.get(kitap, PROJE / "veri" / f"{kitap}_bloklar.json"))
     paragraflar, sayfalar, p_sayfa = [], {}, []
     for grup in satir_gruplari(bloklar):
         metin, baslar = grup_metni(grup)

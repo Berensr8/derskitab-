@@ -44,18 +44,19 @@ Kimlik | Karar | Sebep | Gerekçe (tek kısa cümle)
 PARAGRAFLAR:
 """
 
+ONBELLEK = json_oku(PROJE / "veri" / "okunabilirlik_onbellek.json")
 rnd = random.Random(f"{TOHUM}:okunabilirlik")
 maddeler, nufus = [], {}
 for kitap in KITAPLAR:
     sinif = sistem(kitap, "ozet")["kitap"]["sinif"]
-    onbellek = json_oku(CIKTI / kitap / "okunabilirlik_onbellek.json")
+    onbellek = ONBELLEK  # K61'den beri ortak önbellek (veri/okunabilirlik_onbellek.json)
     isaretli = {(t["sayfa_no"], t["blok_no"]) for t in sistem(kitap, "okunabilirlik_tespitler")}
     bloklar = birlesik_bloklar(bloklari_yukle(PROJE / "veri" / "bagimsiz8" / f"{kitap}_bloklar.json"))
     adaylar = [(b, s) for b in bloklar if b.tur == "paragraf" and (s := O.skorla(b.metin))
                and s.cumle_sayisi >= O.MIN_CUMLE and s.kelime_cumle >= O.BOZUK_KELIME_CUMLE]
     I, D, cevapsiz = [], [], 0
     for b, s in adaylar:
-        cevap = onbellek.get(json.dumps([O.ZORLUK_MODELI, sinif, b.metin], ensure_ascii=False))
+        cevap = onbellek.get(O.onbellek_anahtari(sinif, b.metin))  # ürünün anahtarı (talimat sürümü dahil)
         if cevap is None:
             cevapsiz += 1
         elif cevap.get("karar") == "ZOR":

@@ -48,24 +48,23 @@ Kaydet: `A_tutarlilik_fen6c1_gpt.txt` … (`gemini`, `claude`; aynısı `sosyal5
 
 Hepsi bitince (ya da bir iş bitince) bana "A cevapları geldi" de.
 
-## 2. adım: Kurul (oylama), yaklaşık 9 sohbet
+## 2. adım: Kurul (oylama), 12 sohbet
 
-A cevapları birleştirilip kilitlendikten sonra kurul dosyalarını hazırlayacağım. Kurul dosyalarında A'dan gelenler ve
-sistemin işaretledikleri karışık duruyor; hangisinin nereden geldiği belli değil. Bu sefer **dosya eklemiyorsun**:
-talimat dosyasının **tamamını** kopyalayıp sohbete yapıştırman yeterli (maddeler talimatın içinde).
+Kurul dosyalarında A'dan gelenler ve sistemin işaretledikleri karışık duruyor; hangisinin nereden geldiği belli
+değil. Bu sefer **dosya eklemiyorsun**: talimat dosyasını Not Defteri'nde aç, **tamamını** kopyalayıp sohbete
+yapıştır (maddeler talimatın içinde).
 
-| İş | Yapıştırılacak dosya |
-|---|---|
-| Yazım | `KURUL_yazim.txt` |
-| Tutarlılık | `KURUL_tutarlilik.txt` (80 KB'ı aşarsa `_bolum1`, `_bolum2` …) |
-| Okunabilirlik | `KURUL_okunabilirlik.txt` (60 paragraf, O01–O60) |
+| # | Yapıştırılacak dosya | Madde | Cevabı yapıştıracağın dosyalar (`cevaplar/` içinde) |
+|---|---|---|---|
+| 1 | `KURUL_yazim.txt` | K001–K145 | `KURUL_yazim_gpt.txt`, `_gemini.txt`, `_claude.txt` |
+| 2 | `KURUL_tutarlilik_bolum1.txt` | Ç001–Ç035 | `KURUL_tutarlilik_bolum1_gpt.txt`, `_gemini.txt`, `_claude.txt` |
+| 3 | `KURUL_tutarlilik_bolum2.txt` | Ç036–Ç070 | `KURUL_tutarlilik_bolum2_gpt.txt`, `_gemini.txt`, `_claude.txt` |
+| 4 | `KURUL_okunabilirlik.txt` | O01–O49 | `KURUL_okunabilirlik_gpt.txt`, `_gemini.txt`, `_claude.txt` |
 
-Her dosyayı üç modelde (ChatGPT, Gemini, Claude Sonnet gizli sohbet), her biri **yeni sohbette** yap. Bölümlü
-dosyalarda her bölüm ayrı sohbettir.
+Her satırı üç modelde (ChatGPT, Gemini, Claude Sonnet gizli sohbet), her biri **yeni sohbette** yap: 4 × 3 = 12.
 
-- Cevap yarıda kesilirse "devam et" yaz. **Talimatta yazan sayıda satırın hepsi gelmeli**; eksik gelirse bana söyle.
-- Kaydet: `KURUL_<iş>_<model>.txt`, örneğin `KURUL_yazim_gpt.txt`, `KURUL_tutarlilik_gemini.txt`,
-  `KURUL_okunabilirlik_claude.txt`.
+- Cevap yarıda kesilirse "devam et" yaz. **Maddelerin hepsi gelmeli** (ör. yazımda K001'den K145'e); eksik gelirse
+  bana söyle.
 - Yapıştırırken metin çok uzun diye kesilirse ya da model "dosya olarak ekle" derse, dosyayı ekleyip "ekteki
   talimatı uygula" yazabilirsin; hangisinde böyle yaptığını bana söyle.
 

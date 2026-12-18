@@ -17,8 +17,11 @@ import unicodedata
 from pathlib import Path
 
 from k74_ortak import CIKTI, KITAP_AD, KITAPLAR, PAKET, TOHUM, json_oku, ortam_kontrol, sistem
+import k53_cumle
 from k53_cumle import ayni_cift, cevre, yerlestir
 from k53_ortak import json_yaz, katman as k53_katman
+
+k53_cumle.BLOK_YOLU.update({k: CIKTI / f"{k}_bloklar.json" for k in KITAPLAR})  # ön kayıttaki bloklar
 
 ortam_kontrol()
 SINIR = {"T2": 10, "T3": 5, "T4": 5}

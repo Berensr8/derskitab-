@@ -41,7 +41,7 @@ def kucuk(s: str) -> str:
 
 def dosya(desen: str):
     """Paketteki tek dosya; ad küçük harfe ve i'ye indirgenerek `desen` (regex, tam eşleşme) ile bulunur."""
-    adaylar = [p for p in PAKET.glob("*.txt") if re.fullmatch(desen, kucuk(p.stem))]
+    adaylar = [p for p in (PAKET / "cevaplar").glob("*.txt") if re.fullmatch(desen, kucuk(p.stem))]  # NASIL adları
     if len(adaylar) != 1:
         raise SystemExit(f"DUR: '{desen}' için bir dosya bekleniyordu: {[p.name for p in adaylar]}")
     return adaylar[0]
@@ -113,12 +113,7 @@ def y_etiket(k: str) -> str:
 
 
 ya = {m["kimlik"]: m for m in json_oku(CIKTI / "yazim_kurul_anahtar.json")["maddeler"]}
-y_ham = {a: oku(dosya(rf"kurul_?{MODEL_ADI[a]}"), Y_KARAR, str.strip) for a in KURUL}
-# kilit: ChatGPT K045'i atladı; yalnız o satır aynı sohbette yeniden soruldu, K045 oyu yalnız oradan alınır
-assert "K045" not in y_ham["chatgpt"]
-ek = oku(dosya(r"kurul_gpt_k045"), Y_KARAR, str.strip)
-assert set(ek) == {"K045"}
-y_ham["chatgpt"].update(ek)
+y_ham = {a: oku(dosya(rf"kurul_yazim_{MODEL_ADI[a]}"), Y_KARAR, str.strip) for a in KURUL}
 for a in KURUL:
     assert set(y_ham[a]) == set(ya), f"yazım/{a}: eksik {sorted(set(ya) - set(y_ham[a]))[:5]}"
 y_oy = {a: {k: y_etiket(v) for k, v in y_ham[a].items()} for a in KURUL}
@@ -222,7 +217,7 @@ t_ham = {}
 for a in KURUL:
     t_ham[a] = {}
     for bolum in (1, 2):
-        oy = oku(dosya(rf"kurultutarlilik{bolum}_{MODEL_ADI[a]}"), T_KARAR, str.strip)
+        oy = oku(dosya(rf"kurul_tutarlilik_bolum{bolum}_{MODEL_ADI[a]}"), T_KARAR, str.strip)
         oy = {"Ç" + k[1:]: v for k, v in oy.items()}
         assert not set(oy) & set(t_ham[a]), f"tutarlılık/{a}: bölümler çakışıyor"
         t_ham[a].update(oy)
@@ -324,7 +319,7 @@ R["tutarlilik"]["ciftler"] = [{"kimlik": k, "kitap": m["kitap"], "sistem": siste
 # ==================================================================== OKUNABİLİRLİK
 O_KARAR = re.compile(r"(O\d{2})[\s|*\t]*(KOLAY|UYGUN|ZOR)")
 oa = {m["kimlik"]: m for m in json_oku(CIKTI / "okunabilirlik_kurul_anahtar.json")["maddeler"]}
-o_ham = {a: oku(dosya(rf"kurulokunabilirlik_{MODEL_ADI[a]}"), O_KARAR, str.strip) for a in KURUL}
+o_ham = {a: oku(dosya(rf"kurul_okunabilirlik_{MODEL_ADI[a]}"), O_KARAR, str.strip) for a in KURUL}
 for a in KURUL:
     assert set(o_ham[a]) == set(oa), f"okunabilirlik/{a}: eksik {sorted(set(oa) - set(o_ham[a]))[:5]}"
 o_oy = {a: {k: ("ZOR" if v == "ZOR" else "DEGIL") for k, v in o_ham[a].items()} for a in KURUL}

@@ -111,3 +111,36 @@ Parmak izleri (SHA-256, LF):
 - `A_yazim_sosyal5c1_claude.txt` (2273 bayt): `b50149a75b6eada417c5f93d0804ecd94620c2f28e20a92c6430f5841b72d7e8`
 - `A_yazim_sosyal5c1_gemini.txt` (1803 bayt): `332a2698d45720967d9ac50b360ee8ec6d32d23616e92c46e5aafdf7bae8bb87`
 - `A_yazim_sosyal5c1_gpt.txt` (7629 bayt): `eaba842551be8a81fb0479018110df2bb69d24c1ab5535afc1f05dd36203ec08`
+
+## Kilit 2: A birleştirme ve kurul dosyaları (2026-12-18, kurul başlamadan)
+
+Betikler: k74_yazim.py, k74_tutarlilik.py, k74_okunabilirlik.py (mekanik; Claude karar vermedi).
+Uyarlama düzeltmeleri (yalnız dosya yolu, A cevapları geldikten sonra, kurul öncesi): k53_cumle.py blok yolunu
+dışarıdan alabiliyor (K74 blokları veri/bagimsiz8/); k74_okunabilirlik.py ortak önbelleği ürünün anahtarıyla
+okuyor (K61'den beri veri/okunabilirlik_onbellek.json); k74_oyla.py cevaplar/ adlarını okuyor, K52'ye özgü
+K045 satırı çıkarıldı. İşaretli paragraflar kilitli tespitlerle birebir tuttu (betik denetliyor).
+
+- Yazım: B1 41, B2 60 (108'den), B3 0; A 80 satır → 44 madde (fen6c1 13, sosyal5c1 31), dayanaksız 8
+  (sayfa metninde yok); kurula 145 madde (K001–K145).
+- Tutarlılık: sistem örneklemi 38 (fen6c1 T1a 5, T1b 2, T2 9, T3 5, T4 5; sosyal5c1 T1a 0, T1b 1, T2 1, T3 5,
+  T4 5); A 34 benzersiz çift (fen6c1 22, sosyal5c1 12; 2'si sistem örnekleminde de var), dayanaksız 2;
+  kurula 70 çift, iki bölüm (Ç001–Ç035, Ç036–Ç070).
+- Okunabilirlik: fen6c1 223 paragraf değerlendirildi (İ 7, D 216), sosyal5c1 209 (İ 12, D 197), cevapsız 0;
+  kurula 49 paragraf (O01–O49).
+
+Parmak izleri (SHA-256, LF):
+
+- `bagimsiz_degerlendirme8/KURUL_okunabilirlik.txt`: `74590d7fa0a4a4590f35d8d827e6306ca129e9f937172d73ab0385f1d662e9d9`
+- `bagimsiz_degerlendirme8/KURUL_tutarlilik_bolum1.txt`: `ae576c2fed81bf79f3b0c8c44a0840f0a53a1b92809e33643247ecad42fdeb84`
+- `bagimsiz_degerlendirme8/KURUL_tutarlilik_bolum2.txt`: `f19e94086f21428a82b018a1a11d3bf5cb1517eaad46c33fae0fc2c7ca4cd803`
+- `bagimsiz_degerlendirme8/KURUL_yazim.txt`: `bf1af5a41952b80dcca3623458b02daa40c1a9ad988f2279cd916c73ed7288e3`
+- `veri/bagimsiz8/A_sayfa_listesi.json`: `9bc546a84cab3021e3e6640cab6ec5779269f6e7abb7f862128173f57d198b8d`
+- `veri/bagimsiz8/A_sistem_gizli.json`: `0cfd2ce56f9c47001746d20b4e01f5c1ec02314b3981ecda0316ef90c9e318b2`
+- `veri/bagimsiz8/okunabilirlik_kurul_anahtar.json`: `44027ad8e398017f58b70f599a2352c8d056a83aaf74dc5aea3980653d505590`
+- `veri/bagimsiz8/tutarlilik_A_birlesik.json`: `2d60522fc56a738cc55b39cada8346c73ba481011f5988db53744668bf5dee94`
+- `veri/bagimsiz8/tutarlilik_kurul_anahtar.json`: `9a1e7c21ba196a849639ce88edb865e06149ec8cf046e52a9e033331a38ec124`
+- `veri/bagimsiz8/tutarlilik_orneklem.json`: `1e4eceafb6622687a1b15eb4bb62fe93af3329da1558a787f6ebdd5bb1ffcf15`
+- `veri/bagimsiz8/yazim_A_birlesik.json`: `7efaf8ab7339f45402d4fb9562749209664ec6e007dbca937b14572c5c63e178`
+- `veri/bagimsiz8/yazim_B_anahtar.json`: `0f6abff3b88a81363747474d6802b8f5b451490ce3d62998847802f464505f17`
+- `veri/bagimsiz8/yazim_B_nufus.json`: `3bd473e13dc174b1e7c917d69bce275f162e8b99b9375fca3004fdafbbc2d73b`
+- `veri/bagimsiz8/yazim_kurul_anahtar.json`: `54013d39d75fd68ce64026462763ba3e42c7f7d4ef688ffd7f253c919044f54c`

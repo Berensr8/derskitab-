@@ -28,3 +28,19 @@ kalır. Ölçümün düzeni, kitapları, örneklemi ve eşikleri değişmez.
 
 Ayar: yazım, okunabilirlik, tutarlılık; yazım hakemi açık, sayfa okuma açık, sınıf belirtilmedi (ürün kitaptan
 okur). Müfredat çalıştırılmaz (ön kayıt §9). Sonuçlar koşu bitince aşağıya eklenir.
+
+## Sapma 1: koşu sırasında çökme, ölçülen kod dbee2b8 (2026-12-18)
+
+İlk koşu (9c5d22c, 14:49) Fen 6'yı bitirdi (5367 sn; bloklar ön kayıtla aynı). Sosyal 5'in özet adımı KeyError ile
+çöktü: K64'te eklenen düşük öncelik sebebi "tırnak içinde örnek kelime"nin `ozet.sade_aciklama`'da karşılığı yoktu
+(K52'deki "eski metin sayfası" çökmesinin benzeri; o zaman eklenen test yalnız inceleyiciyi denetliyordu).
+Yalnız Python hata izine bakıldı; kitabın metnine, bloklarına ve çıktısına bakılmadı.
+
+dbee2b8: açıklamalar `DUSUK_ONCELIK_SADE` sabitine taşındı, eksik olan eklendi; bütün düşük öncelik sebeplerinin
+karşılığını denetleyen test (389 test). Tespit üretmeyen bir adımdır; öbür açıklamaların metni aynıdır. Hiçbir
+doğruluk bilgisi görülmeden yapıldı (A okuması, kurul ve sayım başlamamıştı).
+
+Yapılan: Sosyal 5'in yarım klasörü `veri/bagimsiz8/sosyal5c1_cokme_9c5d22c/` adıyla kenara alındı (silinmedi),
+Sosyal 5 dbee2b8 ile baştan koşulur. Fen 6'nın 9c5d22c çıktısı `veri/bagimsiz8/fen6c1_9c5d22c/` olarak saklanır,
+Fen 6 da dbee2b8 ile yeniden koşulur ve iki çıktı bayt bayt karşılaştırılır (ön kayıt §2, K52 düzeni). Ölçülen
+çıktı dbee2b8'inkidir.

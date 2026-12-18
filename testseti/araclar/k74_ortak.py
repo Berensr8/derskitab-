@@ -16,7 +16,7 @@ sys.path.insert(0, str(PROJE))
 sys.stdout.reconfigure(encoding="utf-8")
 
 BEKLENEN_PYMUPDF = "1.28.2"
-OLCULECEK_SURUM = "9c5d22c"  # testseti/bagimsiz8_kilit.txt (derskitabi/ 54dbb92 ile aynı)
+OLCULECEK_SURUM = "dbee2b8"  # testseti/bagimsiz8_kilit.txt (9c5d22c + sapma 1: sade açıklama düzeltmesi)
 TOHUM = 20261219
 HAVUZ_SHA256 = "bfd7d652fa2fb7e84b925048af8867f2e3cf948396ce25b0ee9a8ad92c9ae9db"
 CIKTI = PROJE / "veri" / "bagimsiz8"  # git dışı: sistem çıktıları, anahtarlar

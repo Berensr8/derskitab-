@@ -290,7 +290,7 @@ def _ozet_sayfasi(ws, sonuclar: KitapSonuclari, kitap: str, sayfa_sayisi: int | 
 
     # Ölçülmüş başarı (geliştirme sırasında)
     r += 1
-    _hucre(ws, r, 1, "Sistemin ölçülmüş başarısı — her satırda hangi ölçüm olduğu yazar (K52: geliştirmede kullanılmamış kitaplarda bağımsız kurul)", yazi=_yazi(kalin=True, boyut=11))
+    _hucre(ws, r, 1, "Sistemin ölçülmüş başarısı — her satırda hangi ölçüm olduğu yazar (K52 ve K74: geliştirmede kullanılmamış kitaplarda bağımsız kurul)", yazi=_yazi(kalin=True, boyut=11))
     for i, (kriter, metin, kaynak) in enumerate(OLCULEN_BASARI, start=1):
         _hucre(ws, r + i, 1, kriter, alignment=Alignment(vertical="top"))
         _hucre(ws, r + i, 2, f"{metin} Kaynak: {kaynak}", alignment=Alignment(wrap_text=True, vertical="top"))

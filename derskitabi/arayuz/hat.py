@@ -8,6 +8,7 @@ Ayrı süreç olmasının sebebi: vazgeçilince süreç durdurulabilir, bir çö
 """
 
 import json
+import re
 import sys
 import time
 import traceback
@@ -23,6 +24,7 @@ class Ilerleme:
     def __init__(self, klasor: Path):
         self.yol = klasor / "ilerleme.jsonl"
         self.yol.write_text("", encoding="utf-8")
+        self.simdiki = None
 
     def yaz(self, **kayit) -> None:
         kayit["zaman"] = time.time()
@@ -30,10 +32,48 @@ class Ilerleme:
             f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
 
     def adim(self, kod: str, durum: str = "başladı", mesaj: str = "") -> None:
+        if durum == "başladı":
+            self.simdiki = kod
         self.yaz(adim=kod, durum=durum, mesaj=mesaj)
 
     def mesaj(self, kod: str, mesaj: str) -> None:
         self.yaz(adim=kod, durum="mesaj", mesaj=mesaj)
+
+
+class CanliModel:
+    """Modelin son soru ve cevaplarını <çıktı>/model_canli.json'a yazar; ilerleme ekranı bunu okuyup
+    "Yapay zekâ şu an ne yapıyor" kutusunda gösterir. Yalnız gösterim; sonuçları etkilemez."""
+    EN_COK = 4
+
+    def __init__(self, klasor: Path, il: "Ilerleme"):
+        self.yol, self.il, self.son, self.toplam = klasor / "model_canli.json", il, [], 0
+
+    @staticmethod
+    def _kisalt(deger, n: int):
+        if isinstance(deger, str):
+            deger = re.sub(r"[.…]{8,}", "……", deger)  # boşluk doldurma noktaları
+            return deger if len(deger) <= n else deger[: n - 1] + "…"
+        if isinstance(deger, dict):
+            return {k: CanliModel._kisalt(v, 400) for k, v in deger.items()}
+        if isinstance(deger, list):
+            return [CanliModel._kisalt(v, 400) for v in deger[:6]]
+        return deger
+
+    def __call__(self, olay: dict) -> None:
+        kayit = {"adim": self.il.simdiki, "model": olay.get("model"), "soru": self._kisalt(olay.get("soru", ""), 700),
+                 "zaman": time.time()}
+        if "cevap" in olay:
+            kayit.update(cevap=self._kisalt(olay["cevap"], 400), sure=olay.get("sure"))
+            self.toplam += 1
+            if self.son and "cevap" not in self.son[0] and self.son[0]["soru"] == kayit["soru"]:
+                self.son.pop(0)  # "düşünüyor" satırı yerini cevaba bırakır
+        self.son = [kayit] + self.son[: self.EN_COK - 1]
+        gecici = self.yol.with_suffix(".tmp")
+        gecici.write_text(json.dumps({"toplam": self.toplam, "son": self.son}, ensure_ascii=False), encoding="utf-8")
+        try:
+            gecici.replace(self.yol)
+        except OSError:
+            pass  # okunurken değiştirilemedi; bir sonraki soruda yazılır
 
 
 def ollama_durumu() -> str | None:
@@ -65,6 +105,8 @@ def calistir(klasor: Path) -> dict:
     pdf = Path(ayar["pdf"])
     secilen = set(ayar["kriterler"])
     il = Ilerleme(klasor)
+    from .. import yerel_model
+    yerel_model.DINLEYICI = CanliModel(klasor, il)
     baslangic = time.time()
     proje = Path(__file__).resolve().parents[2]
     (proje / "veri").mkdir(exist_ok=True)  # ortak önbellekler burada (git dışı)

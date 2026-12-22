@@ -95,6 +95,20 @@ input[type=text]:focus, select:focus { border-color: var(--murekkep); outline: n
 .adimlar .isaret { width: 18px; height: 18px; margin-top: 2px; }
 .adimlar .mesaj { grid-column: 2 / 4; font-size: 13px; color: var(--soluk); }
 .adimlar .zaman { font-size: 13px; font-variant-numeric: tabular-nums; }
+/* canlı model kutusu */
+.canli { margin: 18px 0 0; padding: 14px 16px; background: #1f1d1a; color: #e9e4d8; border-radius: 6px;
+  font: 13px/1.5 Consolas, "Cascadia Mono", "Courier New", monospace; }
+.canli h2 { font: 600 14px/1.4 var(--govde); margin: 0 0 4px; color: #fffdf8; }
+.canli .ipucu-canli { color: #a49c8c; margin: 0 0 10px; font-family: var(--govde); font-size: 12.5px; }
+.canli .c-olay { border-top: 1px solid #3a3631; padding: 8px 0; }
+.canli .c-olay:first-of-type { border-top: 0; }
+.canli .c-ust { color: #a49c8c; }
+.canli .c-soru { color: #f0c674; white-space: pre-wrap; word-break: break-word; }
+.canli .c-cevap { color: #9fd49f; white-space: pre-wrap; word-break: break-word; }
+.canli .dusunuyor { color: #8ab4f8; }
+.canli .dusunuyor::after { content: "…"; animation: yanip 1s steps(2) infinite; }
+@keyframes yanip { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .canli .dusunuyor::after { animation: none; } }
 .nokta { width: 10px; height: 10px; margin: 6px 4px; border-radius: 50%; background: var(--kalem); animation: nabiz 1.4s ease-in-out infinite; }
 @keyframes nabiz { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .nokta { animation: none; } }
@@ -241,7 +255,7 @@ const svg = ad => { const s = el("span"); s.innerHTML = SVG[ad]; return s.firstC
 const ONCELIK = { "yüksek": "öncelikli", "orta": "kontrol edilecek", "düşük": "düşük öncelikli" };
 const KRITER_KISA = { yazim: "Yazım", okunabilirlik: "Dil zorluğu", mufredat: "Müfredat", tutarlilik: "Çelişki" };
 
-const durum = { bilgi: null, sistem: null, zamanlayici: null, form: null, duyuru: "" };
+const durum = { bilgi: null, sistem: null, zamanlayici: null, form: null, duyuru: "", canli: null };
 
 // Ekran yeniden çizilince klavye odağı kaybolmasın: odaklı öğenin data-odak anahtarı saklanır, çizimden sonra geri verilir.
 function odakAnahtari() { return document.activeElement?.dataset?.odak || null; }
@@ -498,6 +512,18 @@ function ilerlemeEkrani(ana, veri) {
       el("span", { class: "zaman" }, zaman), o && o.mesaj ? el("span", { class: "mesaj" }, o.mesaj) : null));
   }
   ana.append(liste);
+  if (suruyor) {
+    const kutu = el("section", { class: "canli", "aria-label": "Yapay zekâ modelinin şu anki işi" });
+    ana.append(kutu);
+    const adAl = Object.fromEntries(veri.adimlar);
+    const ciz = (v) => canliCiz(kutu, v, adAl);
+    if (durum.canli && durum.canli.id === k.id) ciz(durum.canli.veri);
+    else kutu.hidden = true;
+    fetch(`/cikti/${k.id}/model_canli.json`, { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(v => { if (v) { durum.canli = { id: k.id, veri: v }; ciz(v); } })
+      .catch(() => {});
+  }
   duyur(suruyor ? (suanki ? `${suanki} sürüyor` : "İnceleme başladı") : baslik);
   if (suruyor) {
     ana.append(el("p", { class: "alt-bilgi", style: "margin-top:16px" }, "Bu sekmeyi kapatabilirsiniz; inceleme arka planda sürer ve Geçmiş'te görünür."),
@@ -506,6 +532,40 @@ function ilerlemeEkrani(ana, veri) {
           await api(`/api/inceleme/${k.id}/vazgec`, {}); yonlendir(); } } }, "İncelemeyi durdur"));
   } else {
     ana.append(el("p", {}, el("a", { href: "#/yeni" }, "Yeni inceleme başlat")));
+  }
+}
+
+const KARAR_ADI = { dogru: "doğru yazılmış", hata: "yazım hatası", belirsiz: "emin değil", celiski: "ÇELİŞKİ",
+  uyumlu: "uyumlu (çelişki yok)", ilgisiz: "ilgisiz", ZOR: "ZOR", UYGUN: "sınıfa uygun", KOLAY: "kolay" };
+function modelAdi(m) { return !m ? "model" : m.includes("gemma4") ? "gemma4" : m.includes("Turkish") ? "Turkish-Gemma" : m; }
+function cevapYazisi(c) {
+  if (c === null) return "geçerli bir cevap vermedi (sonuç değişmez, bu soru atlanır)";
+  if (Array.isArray(c.hatalar)) {
+    if (!c.hatalar.length) return "bu sayfada hata bulmadı";
+    return `${c.hatalar.length} öneri:\n` + c.hatalar.map(h => `  • «${h.kitaptaki || ""}» → «${h.onerilen || ""}»  (${h.gerekce || ""})`).join("\n");
+  }
+  if (c.karar !== undefined) {
+    let y = `karar: ${KARAR_ADI[c.karar] || c.karar}`;
+    if (c.sebep && c.sebep !== "YOK") y += `  (sebep: ${c.sebep})`;
+    if (c.oneri) y += `  · öneri: ${c.oneri}`;
+    const g = c.aciklama || c.gerekce;
+    return g ? `${y}\n${g}` : y;
+  }
+  return JSON.stringify(c);
+}
+function canliCiz(kutu, v, adAl) {
+  kutu.replaceChildren();
+  if (!v || !v.son || !v.son.length) { kutu.hidden = true; return; }
+  kutu.hidden = false;
+  kutu.append(el("h2", {}, "Yapay zekâ modeli şu an ne yapıyor"),
+    el("p", { class: "ipucu-canli" }, `Bu incelemede modele ${sayi(v.toplam)} soru soruldu. En yenisi üstte. Daha önce sorulmuş sorular kayıttan okunur ve burada görünmez.`));
+  for (const o of v.son) {
+    const bekliyor = !("cevap" in o);
+    kutu.append(el("div", { class: "c-olay" },
+      el("div", { class: "c-ust" }, `[${adAl[o.adim] || o.adim || "?"}] ${modelAdi(o.model)}` + (bekliyor ? "" : ` · ${String(o.sure).replace(".", ",")} sn`)),
+      el("div", { class: "c-soru" }, "► " + o.soru),
+      bekliyor ? el("div", { class: "dusunuyor" }, "◄ model düşünüyor")
+               : el("div", { class: "c-cevap" }, "◄ " + cevapYazisi(o.cevap))));
   }
 }
 

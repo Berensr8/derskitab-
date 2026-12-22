@@ -86,11 +86,25 @@ _DUSUNME_DESTEKLI: dict[str, bool] = {}
 # Sabit tohum (K61): None ise Ollama'ya tohum gönderilmez. Ölçümle karar verilir.
 TOHUM: int | None = None
 
+# Canlı izleme (arayüzün ilerleme ekranı): her model sorusunda önce {"model","soru"}, cevapta ayrıca
+# {"cevap","sure"} ile çağrılır. Yalnız gösterim içindir; hata verirse yok sayılır, sonucu etkilemez.
+DINLEYICI = None
+
+
+def _bildir(**olay) -> None:
+    if DINLEYICI is not None:
+        try:
+            DINLEYICI(olay)
+        except Exception:  # noqa: BLE001 — gösterim hatası incelemeyi durdurmamalı
+            pass
+
 
 def sohbet(model: str, sistem: str, soru: str, ozellikler: dict, num_predict: int,
            num_ctx: int = 4096) -> dict | None:
     """JSON şemasıyla (ozellikler: {alan: json-şema}) cevap ister; çözülemezse None."""
     yalniz_bu_model(model)
+    _bildir(model=model, soru=soru)
+    baslangic = time.time()
     govde = {"model": model, "stream": False,
              "format": {"type": "object", "properties": ozellikler, "required": list(ozellikler)},
              "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": num_predict,
@@ -108,6 +122,8 @@ def sohbet(model: str, sistem: str, soru: str, ozellikler: dict, num_predict: in
         cevap = istek("/api/chat", govde)
     icerik = re.sub(r"<think>.*?</think>", "", cevap["message"]["content"], flags=re.S)
     try:
-        return json.loads(icerik)
+        sonuc = json.loads(icerik)
     except json.JSONDecodeError:
-        return None
+        sonuc = None
+    _bildir(model=model, soru=soru, cevap=sonuc, sure=round(time.time() - baslangic, 1))
+    return sonuc

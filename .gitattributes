@@ -1,2 +1,5 @@
 # Kilitli test seti: satır sonları git tarafından değiştirilmesin (SHA-256 kilidi bozulmasın, K20)
 testseti/*.json -text
+
+# Windows başlatıcıları: GitHub'dan ZIP olarak inse de CRLF satır sonuyla insin (cmd LF ile şaşırabiliyor)
+*.bat text eol=crlf

@@ -137,10 +137,10 @@ def tutarlilik_adimi(pdf: Path, bloklar, sayfalar, klasor: Path) -> tuple[list |
 
 
 def mufredat_adimi(bloklar, hedef_sinif: int | None, klasor: Path) -> list | None:
-    """Kitabın programı veri/programlar'dan, sınıfı kapaktan bulunur; bulunamazsa adım atlanır (None)."""
+    """Kitabın programı kaynaklar/programlar'dan, sınıfı kapaktan bulunur; bulunamazsa adım atlanır (None)."""
     bulunan = mufredat.program_bul(bloklar, hedef_sinif)
     if bulunan is None:
-        print("  Kitaba uyan öğretim programı bulunamadı (veri/programlar; sınıf kapaktan okunur). Adım atlandı.")
+        print("  Kitaba uyan öğretim programı bulunamadı (kaynaklar/programlar; sınıf kapaktan okunur). Adım atlandı.")
         return None
     yol, sinif, ciktilar = bulunan
     tespitler = mufredat.kavram_kontrolu(bloklar, ciktilar)

@@ -441,7 +441,7 @@ def kavram_kontrolu(bloklar: list[Blok], ciktilar: list[Cikti],
     return tespitler
 
 
-PROGRAMLAR = Path(__file__).resolve().parents[2] / "veri" / "programlar"
+PROGRAMLAR = Path(__file__).resolve().parents[2] / "kaynaklar" / "programlar"
 EN_AZ_ESLESME = 0.5  # programın o sınıf kavramlarının en az yarısı kitapta geçmeli
 
 
@@ -473,7 +473,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="Müfredat uyumu (K31): programın anahtar kavramları kitapta geçiyor mu")
     ap.add_argument("pdf", type=Path)
-    ap.add_argument("--program", type=Path, help="Öğretim programı PDF'i (verilmezse veri/programlar'dan bulunur)")
+    ap.add_argument("--program", type=Path, help="Öğretim programı PDF'i (verilmezse kaynaklar/programlar'dan bulunur)")
     ap.add_argument("--sinif", type=int, help="Kitabın sınıfı (verilmezse programla birlikte bulunur)")
     ap.add_argument("--temalar", help='Kitabın kapsadığı temalar ("1-3"); verilmezse hepsi')
     ap.add_argument("--kapsam", action="store_true",
@@ -484,7 +484,7 @@ def main() -> None:
     if arg.program:
         ciktilar = [c for c in program_ciktilari(arg.program) if arg.sinif is None or c.sinif == arg.sinif]
     elif (bulunan := program_bul(bloklar, arg.sinif)) is None:
-        sys.exit("Kitaba uyan öğretim programı bulunamadı (veri/programlar).")
+        sys.exit("Kitaba uyan öğretim programı bulunamadı (kaynaklar/programlar).")
     else:
         yol, sinif, ciktilar = bulunan
         print(f"Program: {yol.name}, {sinif}. sınıf")

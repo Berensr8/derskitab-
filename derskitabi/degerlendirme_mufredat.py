@@ -122,7 +122,7 @@ def eksik_tema_olc(kitap, sinif, ciktilar, onbellek, cikan_tema=2) -> dict:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     onbellek = json.loads(ONBELLEK.read_text(encoding="utf-8")) if ONBELLEK.exists() else {}
-    programlar = {ad: mufredat.program_ciktilari(PROJE / "veri" / "programlar" / f"{ad}_programi.pdf")
+    programlar = {ad: mufredat.program_ciktilari(mufredat.PROGRAMLAR / f"{ad}_programi.pdf")
                   for ad in {p for p, _, _ in (KITAPLAR | DOGRULAMA).values()}}
     rapor = {}
     for ad, kume in (("gelistirme", KITAPLAR), ("dogrulama", DOGRULAMA)):

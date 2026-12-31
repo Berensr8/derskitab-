@@ -1,4 +1,6 @@
-# Kütüphaneler, her biri KARARLAR.md'de onaylandıkça buraya eklenir.
+# Ürünün kütüphaneleri. Python 3.11 ile geliştirildi (3.10–3.12 olur; numpy 1.26 3.13'te kurulmuyor).
+# Kurulum: KURULUM.bat ya da  python -m pip install -r requirements.txt
+# Yazım modeli eğitimi (isteğe bağlı, ürün kullanmaz): requirements-egitim.txt
 pymupdf==1.28.2  # K5: PDF'ten blok + bbox çıkarma
 NlpToolkit-MorphologicalAnalysis==1.0.52  # K13: yazım, ana denetçi (Starlang)
 zemberek-python==0.2.3  # K13: yazım, ikinci görüş

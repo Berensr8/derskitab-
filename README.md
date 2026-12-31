@@ -56,6 +56,7 @@ sebebi yazar.
 | Müfredat uyumu | Çalışır (Biyoloji, Fen Bilimleri, Sosyal Bilgiler kitapları) | — |
 | Bilgi tutarsızlığı | Çalışmaz | Çalışır |
 
+Ollama olmadan bir kitap birkaç dakika sürer: 185 sayfalık Biyoloji 9 kitabı 2,5 dakikada incelendi.
 Yapay zekâ adımları uzun sürer: 160–330 sayfalık üç kitapta bütün adımlar açıkken bir kitap 2 ile 5 saat arasında
 sürdü (Intel i7-13650HX, 32 GB, RTX 4060 Laptop). Uzun işlerden önce bilgisayarı şarja takın.
 

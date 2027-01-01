@@ -20,9 +20,10 @@ kitabın her yerde aynı biçimde tekrarladığı bir yanlış.
 
 - Windows 10 ya da 11
 - [Python 3.11](https://www.python.org/downloads/release/python-3119/) ("Windows installer (64-bit)").
-  3.10 ve 3.12 de olur; **3.13 ve sonrası olmaz**, kullanılan numpy sürümü onlarda kurulmuyor.
+  Program 3.11 ile geliştirildi ve denendi (3.10 ve 3.12 denenmedi); **3.13 ve sonrası olmaz**, kullanılan numpy
+  sürümü onlarda kurulmuyor.
   Kurulumun ilk ekranında **"Add python.exe to PATH"** kutusunu işaretleyin.
-- Kurulum sırasında internet (kütüphaneler yaklaşık 120 MB)
+- Kurulum sırasında internet (kütüphaneler yaklaşık 135 MB; kurulum 2–3 dakika)
 - İsteğe bağlı: yapay zekâ adımları için [Ollama](https://ollama.com), modeller için yaklaşık 15 GB disk ve
   en az 8 GB belleği olan bir ekran kartı
 

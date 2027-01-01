@@ -1,4 +1,4 @@
-# Ürünün kütüphaneleri. Python 3.11 ile geliştirildi (3.10–3.12 olur; numpy 1.26 3.13'te kurulmuyor).
+# Ürünün kütüphaneleri. Python 3.11 ile geliştirildi ve denendi (numpy 1.26 3.13 ve sonrasında kurulmuyor).
 # Kurulum: KURULUM.bat ya da  python -m pip install -r requirements.txt
 # Yazım modeli eğitimi (isteğe bağlı, ürün kullanmaz): requirements-egitim.txt
 pymupdf==1.28.2  # K5: PDF'ten blok + bbox çıkarma
@@ -7,3 +7,4 @@ zemberek-python==0.2.3  # K13: yazım, ikinci görüş
 numpy==1.26.4  # zemberek-python NumPy 2.x ile çalışmıyor (OverflowError)
 openpyxl==3.1.5  # K27: Excel inceleme raporu (editör kararı sütunlu)
 coverage==7.18.0  # yalnız geliştirme: birim test kapsama oranı (python -m coverage run -m unittest discover -s testler)
+setuptools<81  # Starlang ve Zemberek pkg_resources kullanır; Python 3.12 sanal ortamında setuptools kendiliğinden gelmez

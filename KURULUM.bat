@@ -1,7 +1,7 @@
 @echo off
 rem Ders Kitabi Inceleme - kurulum. Cift tiklayin; bilgisayar basina bir kez yapilir.
 rem Ne yapar: uygun Python'u bulur, proje klasorunde .venv sanal ortamini kurar,
-rem requirements.txt'teki kutuphaneleri indirir (yaklasik 120 MB) ve calistigini dener.
+rem requirements.txt'teki kutuphaneleri indirir (yaklasik 135 MB) ve calistigini dener.
 chcp 65001 >nul
 cd /d "%~dp0"
 title Ders Kitabi Inceleme - Kurulum
@@ -54,7 +54,7 @@ pause
 exit /b 0
 
 :python_yok
-echo Uygun Python bulunamadi. Bu proje Python 3.11 ile gelistirildi; 3.10-3.12 de olur.
+echo Uygun Python bulunamadi. Bu proje Python 3.11 ile gelistirildi ve denendi.
 echo 3.13 ve sonrasi olmaz: kullanilan numpy 1.26 surumu onlarda kurulmuyor.
 echo.
 echo 1. https://www.python.org/downloads/release/python-3119/ adresinden

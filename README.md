@@ -31,11 +31,12 @@ kitabın her yerde aynı biçimde tekrarladığı bir yanlış.
 
 1. Projeyi indirin: GitHub sayfasında **Code → Download ZIP**, sonra ZIP'i bir klasöre çıkarın.
    Ya da: `git clone https://github.com/Berensr8/derskitab-.git`
-2. **`KURULUM.bat`** dosyasına çift tıklayın. Python'u bulur, proje klasöründe `.venv` adlı bir sanal ortam kurar,
-   kütüphaneleri indirir ve çalıştığını dener. Bilgisayar başına bir kez yapılır.
-3. **`INCELE.bat`** dosyasına çift tıklayın. Program tarayıcıda açılır (`http://127.0.0.1:8770`;
-   yalnız bu bilgisayardan erişilir, kitap internete gönderilmez). Açılan siyah pencere açık kaldıkça program çalışır.
-4. Tarayıcıda kitabın PDF'ini seçin, incelenecek sayfaları ve kriterleri işaretleyin, sonuçların kaydedileceği
+2. Ana klasördeki **`INCELE.bat`** dosyasına çift tıklayın. Çift tıklanacak tek dosya budur.
+   - **İlk açılışta** önce kurulum kendiliğinden yapılır: Python bulunur, proje klasöründe `.venv` adlı bir sanal
+     ortam kurulur, kütüphaneler indirilir (2–3 dakika). Uygun Python yoksa pencere ne yapılacağını yazar.
+   - Sonra program tarayıcıda açılır (`http://127.0.0.1:8770`; yalnız bu bilgisayardan erişilir, kitap internete
+     gönderilmez). Açılan siyah pencere açık kaldıkça program çalışır. Sonraki açılışlar doğrudan programı açar.
+3. Tarayıcıda kitabın PDF'ini seçin, incelenecek sayfaları ve kriterleri işaretleyin, sonuçların kaydedileceği
    klasörü seçip incelemeyi başlatın. Adımlar ekranda ilerledikçe görünür.
 
 Ders kitabı PDF'leri bu projede yok (telif ve boyut). MEB ders kitapları
@@ -44,8 +45,9 @@ Ders kitabı PDF'leri bu projede yok (telif ve boyut). MEB ders kitapları
 **Yapay zekâ adımları (isteğe bağlı)**
 
 1. Ollama'yı [ollama.com](https://ollama.com) adresinden kurun.
-2. `OLLAMA_BASLAT.bat` ile Ollama'yı açın (bilgisayarı zorlamayacak ayarlarla başlatır).
-3. `MODELLERI_INDIR.bat` ile üç modeli indirin (yaklaşık 15 GB, bir kez).
+2. `araclar\OLLAMA_BASLAT.bat` ile Ollama'yı açın (bilgisayarı zorlamayacak ayarlarla başlatır).
+3. `araclar\MODELLERI_INDIR.bat` ile üç modeli indirin (yaklaşık 15 GB, bir kez).
+4. `INCELE.bat` ile programı açın; yapay zekâ adımları artık çalışır.
 
 Ollama olmadan da program açılır ve çalışır. Ollama kapalıysa ya da modeller eksikse ilgili adım atlanır ve ekranda
 sebebi yazar.
@@ -92,10 +94,17 @@ Sistemin başarısını ölçen kilitli test setleri ve sonuçları `testseti/` 
 | `testseti/` | Kilitli test setleri, ön kayıtlar, ölçüm sonuçları ve bunları üreten betikler |
 | `kaynaklar/` | Dış kaynaklar: kelime sıklık listesi, MEB öğretim programları (`programlar/`); kaynakları `BENIOKU.md`'de |
 | `belgeler/` | Proje tanımı |
-| `KURULUM.bat`, `INCELE.bat` | Kurulum ve programı açma |
-| `OLLAMA_BASLAT.bat`, `MODELLERI_INDIR.bat` | Yapay zekâ adımları için (isteğe bağlı) |
+| `INCELE.bat` | Programı açar; ilk açılışta kurulumu da yapar. **Çift tıklanacak tek dosya** |
+| `araclar/` | Gerekirse kullanılan yardımcılar (aşağıda) |
+
+`araclar/` klasöründekiler:
+
+| Dosya | Ne zaman |
+|---|---|
+| `OLLAMA_BASLAT.bat`, `MODELLERI_INDIR.bat` | Yapay zekâ adımları istenirse (isteğe bağlı) |
+| `KURULUM.bat` | Kurulumu onarmak için; normalde INCELE.bat kendisi çalıştırır |
 | `DEMO.bat` | Aynı incelemenin konsol sürümü (çıktılar `veri/demo/<kitap>/`) |
-| `GECE_EGITIM.bat`, `requirements-egitim.txt` | Yazım modeli deneyi (ürün kullanmaz; geliştirici için) |
+| `GECE_EGITIM.bat` | Yazım modeli deneyi (ürün kullanmaz; geliştirici için; `requirements-egitim.txt`) |
 
 Program çalışırken iki klasör kendiliğinden oluşur, git'e eklenmez: `veri/` (yapay zekâ cevaplarının önbelleği)
 ve `incelemeler/` (geçmiş incelemeler).

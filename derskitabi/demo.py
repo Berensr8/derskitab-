@@ -2,7 +2,7 @@
 ayrıca tespitler kitabın PDF'ine yorum notu olarak işlenir (notlu PDF, K26) ve editörün
 karar vereceği Excel raporu yazılır (K27).
 
-DEMO.bat'a çift tıklanarak (ya da PDF DEMO.bat'ın üzerine sürüklenerek) çalıştırılır.
+araclar/DEMO.bat'a çift tıklanarak (ya da PDF onun üzerine sürüklenerek) çalıştırılır.
 Çıktılar veri/demo/<kitap adı>/ klasörüne yazılır; seçilen PDF'e dokunulmaz.
 
 Kullanım:
@@ -94,7 +94,7 @@ def ollama_hazir_mi() -> str | None:
     """Ollama çalışıyor ve gereken modeller yüklü mü? Değilse sebebi döner."""
     modeller = yerel_model.yuklu_modeller()
     if modeller is None:
-        return "Ollama çalışmıyor (OLLAMA_BASLAT.bat ile başlatılabilir)"
+        return "Ollama çalışmıyor (araclar\\OLLAMA_BASLAT.bat ile başlatılabilir)"
     eksik = [m for m in (tutarlilik.GOMME_MODELI, tutarlilik.HAKEM_MODELI, tutarlilik.IKINCI_GORUS_MODELI)
              if m not in modeller and m + ":latest" not in modeller]
     return f"eksik model: {', '.join(eksik)}" if eksik else None

@@ -1,5 +1,5 @@
 # Ürünün kütüphaneleri. Python 3.11 ile geliştirildi ve denendi (numpy 1.26 3.13 ve sonrasında kurulmuyor).
-# Kurulum: KURULUM.bat ya da  python -m pip install -r requirements.txt
+# Kurulum: INCELE.bat ilk açılışta kendisi kurar (araclar\KURULUM.bat) ya da  python -m pip install -r requirements.txt
 # Yazım modeli eğitimi (isteğe bağlı, ürün kullanmaz): requirements-egitim.txt
 pymupdf==1.28.2  # K5: PDF'ten blok + bbox çıkarma
 NlpToolkit-MorphologicalAnalysis==1.0.52  # K13: yazım, ana denetçi (Starlang)

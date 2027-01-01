@@ -1,10 +1,13 @@
 @echo off
-rem Ders Kitabi Inceleme - kurulum. Cift tiklayin; bilgisayar basina bir kez yapilir.
+rem Ders Kitabi Inceleme - kurulum. INCELE.bat ilk acilista bunu kendisi calistirir;
+rem elle calistirmak yalniz kurulumu onarmak icin gerekir. /icten: INCELE.bat'tan cagrildi.
 rem Ne yapar: uygun Python'u bulur, proje klasorunde .venv sanal ortamini kurar,
 rem requirements.txt'teki kutuphaneleri indirir (yaklasik 135 MB) ve calistigini dener.
 chcp 65001 >nul
-cd /d "%~dp0"
-title Ders Kitabi Inceleme - Kurulum
+cd /d "%~dp0.."
+set "ICTEN="
+if /i "%~1"=="/icten" set "ICTEN=1"
+if not defined ICTEN title Ders Kitabi Inceleme - Kurulum
 
 set "PY="
 for %%V in (3.11 3.12 3.10) do (
@@ -35,19 +38,25 @@ echo.
 echo Kurulum deneniyor...
 ".venv\Scripts\python.exe" -c "import pymupdf, zemberek, openpyxl, tkinter; from MorphologicalAnalysis.FsmMorphologicalAnalyzer import FsmMorphologicalAnalyzer; print('Kutuphaneler hazir.')"
 if errorlevel 1 goto hata
+echo tamam> ".venv\kurulum_tamam.txt"
 
+if defined ICTEN (
+    echo Kurulum tamam.
+    echo.
+    exit /b 0
+)
 echo.
 echo ============================================================
-echo  Kurulum tamam. Programi acmak icin INCELE.bat'a cift tiklayin.
+echo  Kurulum tamam. Programi acmak icin ana klasordeki INCELE.bat'a cift tiklayin.
 echo ============================================================
 echo.
 where ollama >nul 2>&1
 if errorlevel 1 (
     echo Not: Ollama kurulu degil. Yazim, dilsel karmasiklik ve mufredat denetimi
     echo onsuz da calisir. Bilgi tutarsizligi ve yapay zeka destekli adimlar icin
-    echo https://ollama.com adresinden Ollama'yi kurup MODELLERI_INDIR.bat'i calistirin.
+    echo https://ollama.com adresinden Ollama'yi kurup araclar klasorundeki MODELLERI_INDIR.bat'i calistirin.
 ) else (
-    echo Ollama kurulu. Gereken yapay zeka modelleri icin MODELLERI_INDIR.bat'i calistirin.
+    echo Ollama kurulu. Gereken yapay zeka modelleri icin araclar klasorundeki MODELLERI_INDIR.bat'i calistirin.
 )
 echo.
 pause
@@ -60,7 +69,7 @@ echo.
 echo 1. https://www.python.org/downloads/release/python-3119/ adresinden
 echo    "Windows installer (64-bit)" dosyasini indirip kurun.
 echo 2. Kurulumun ilk ekraninda "Add python.exe to PATH" kutusunu isaretleyin.
-echo 3. Bu dosyaya yeniden cift tiklayin.
+echo 3. INCELE.bat'a yeniden cift tiklayin.
 echo.
 pause
 exit /b 1
@@ -68,8 +77,8 @@ exit /b 1
 :hata
 echo.
 echo Kurulum tamamlanamadi. Yukaridaki hata mesajina bakin; internet baglantisini
-echo kontrol edip bu dosyayi yeniden calistirin. Sorun devam ederse .venv klasorunu
-echo silip yeniden deneyin.
+echo kontrol edip INCELE.bat'i yeniden acin; kurulum kaldigi yerden devam eder.
+echo Sorun devam ederse proje klasorundeki .venv klasorunu silip yeniden deneyin.
 echo.
 pause
 exit /b 1

@@ -1,8 +1,8 @@
 @echo off
 rem Bilgi tutarsizligi ve yapay zeka destekli adimlar icin yerel modelleri indirir (yaklasik 15 GB).
-rem Once Ollama kurulu ve acik olmali: https://ollama.com  (acmak icin OLLAMA_BASLAT.bat)
+rem Once Ollama kurulu ve acik olmali: https://ollama.com  (acmak icin bu klasordeki OLLAMA_BASLAT.bat)
 chcp 65001 >nul
-cd /d "%~dp0"
+cd /d "%~dp0.."
 title Ders Kitabi Inceleme - Yapay zeka modelleri
 
 where ollama >nul 2>&1
@@ -13,7 +13,7 @@ if errorlevel 1 (
 )
 ollama list >nul 2>&1
 if errorlevel 1 (
-    echo Ollama calismiyor. Once OLLAMA_BASLAT.bat'i acin, o pencere acikken bu dosyayi yeniden calistirin.
+    echo Ollama calismiyor. Once araclar klasorundeki OLLAMA_BASLAT.bat'i acin, o pencere acikken bu dosyayi yeniden calistirin.
     pause
     exit /b 1
 )
@@ -31,7 +31,7 @@ ollama pull bge-m3 || goto hata
 ollama pull gemma4:12b-it-qat || goto hata
 ollama pull hf.co/ytu-ce-cosmos/Turkish-Gemma-9b-T1-GGUF:Q4_K_M || goto hata
 echo.
-echo Modeller hazir. INCELE.bat ile programi acabilirsiniz.
+echo Modeller hazir. Ana klasordeki INCELE.bat ile programi acabilirsiniz.
 pause
 exit /b 0
 

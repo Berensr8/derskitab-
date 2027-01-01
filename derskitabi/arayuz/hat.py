@@ -83,7 +83,7 @@ def ollama_durumu() -> str | None:
     modeller = yerel_model.yuklu_modeller()
     if modeller is None:
         return ("Bu denetim için bilgisayardaki yapay zekâ programı (Ollama) açık olmalı: proje klasöründeki "
-                "OLLAMA_BASLAT.bat'ı çalıştırıp sayfayı yenileyin.")
+                "araclar\\OLLAMA_BASLAT.bat'ı çalıştırıp sayfayı yenileyin.")
     eksik = [m for m in (tutarlilik.GOMME_MODELI, tutarlilik.HAKEM_MODELI, tutarlilik.IKINCI_GORUS_MODELI)
              if m not in modeller and m + ":latest" not in modeller]
     return f"Bilgisayardaki yapay zekâ programında gereken model yüklü değil: {', '.join(eksik)}." if eksik else None

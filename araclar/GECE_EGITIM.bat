@@ -3,8 +3,8 @@ rem Yazim modeli gece egitimi (K33): Vikipedi ciftleri -> veri -> egitim -> olcu
 rem Yarida kalirsa yeniden cift tiklayin: biten adimlar atlanir, egitim kayit noktasindan devam eder.
 rem Ek kutuphaneler: requirements-egitim.txt. Once: sarj aleti takili, oyunlar ve Ollama kapali, dizustu kapagi acik kalsin.
 chcp 65001 >nul
-cd /d "%~dp0"
-set HF_HOME=%~dp0modeller\.hf
+cd /d "%~dp0.."
+set "HF_HOME=%CD%\modeller\.hf"
 rem Gecici dosyalar icin genis bir klasor varsa (gelistiricinin bilgisayari) o kullanilir.
 if exist "D:\tmp_pip\" (
     set "TMP=D:\tmp_pip"

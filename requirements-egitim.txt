@@ -1,4 +1,4 @@
-# Yalnız yazım modeli deneyi (derskitabi/yazim_modeli, GECE_EGITIM.bat) için; ürün bunları kullanmaz.
+# Yalnız yazım modeli deneyi (derskitabi/yazim_modeli, araclar\GECE_EGITIM.bat) için; ürün bunları kullanmaz.
 # Önce requirements.txt kurulmalı. torch ekran kartı sürümü için:
 #   python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
 #   python -m pip install -r requirements-egitim.txt

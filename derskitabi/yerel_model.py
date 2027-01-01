@@ -4,7 +4,7 @@
   - Model değişirken diğer modeller bellekten boşaltılır (8 GB ekran kartında tek model).
   - sohbet(): JSON şemasıyla zorlanmış cevap; "düşünme" ayarını desteklemeyen modellerde
     ayarsız yeniden dener.
-Önce `ollama serve` (ya da OLLAMA_BASLAT.bat).
+Önce `ollama serve` (ya da araclar/OLLAMA_BASLAT.bat).
 """
 
 import json

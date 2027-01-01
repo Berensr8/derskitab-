@@ -54,9 +54,9 @@ where ollama >nul 2>&1
 if errorlevel 1 (
     echo Not: Ollama kurulu degil. Yazim, dilsel karmasiklik ve mufredat denetimi
     echo onsuz da calisir. Bilgi tutarsizligi ve yapay zeka destekli adimlar icin
-    echo https://ollama.com adresinden Ollama'yi kurup araclar klasorundeki MODELLERI_INDIR.bat'i calistirin.
+    echo ana klasordeki YAPAY_ZEKA_MODELLERINI_KUR.bat'i calistirin; Ollama'yi da o kurar.
 ) else (
-    echo Ollama kurulu. Gereken yapay zeka modelleri icin araclar klasorundeki MODELLERI_INDIR.bat'i calistirin.
+    echo Ollama kurulu. Gereken yapay zeka modelleri icin ana klasordeki YAPAY_ZEKA_MODELLERINI_KUR.bat'i calistirin.
 )
 echo.
 pause

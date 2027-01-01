@@ -6,4 +6,7 @@ rem Uzun islerden once bilgisayari sarja takin; Windows guc modunu "Dengeli" yap
 set OLLAMA_GPU_OVERHEAD=1073741824
 set OLLAMA_MAX_LOADED_MODELS=1
 set OLLAMA_NUM_PARALLEL=1
-ollama serve
+rem Ollama PATH'te yoksa varsayilan kurulum yeri kullanilir (yeni kurulduysa PATH henuz guncellenmemis olabilir).
+set "OLL=ollama"
+where ollama >nul 2>&1 || if exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" set "OLL=%LOCALAPPDATA%\Programs\Ollama\ollama.exe"
+"%OLL%" serve

@@ -31,7 +31,7 @@ kitabın her yerde aynı biçimde tekrarladığı bir yanlış.
 
 1. Projeyi indirin: GitHub sayfasında **Code → Download ZIP**, sonra ZIP'i bir klasöre çıkarın.
    Ya da: `git clone https://github.com/Berensr8/derskitab-.git`
-2. Ana klasördeki **`INCELE.bat`** dosyasına çift tıklayın. Çift tıklanacak tek dosya budur.
+2. Ana klasördeki **`INCELE.bat`** dosyasına çift tıklayın. Programı açmak için gereken tek dosya budur.
    - **İlk açılışta** önce kurulum kendiliğinden yapılır: Python bulunur, proje klasöründe `.venv` adlı bir sanal
      ortam kurulur, kütüphaneler indirilir (2–3 dakika). Uygun Python yoksa pencere ne yapılacağını yazar.
    - Sonra program tarayıcıda açılır (`http://127.0.0.1:8770`; yalnız bu bilgisayardan erişilir, kitap internete
@@ -44,10 +44,11 @@ Ders kitabı PDF'leri bu projede yok (telif ve boyut). MEB ders kitapları
 
 **Yapay zekâ adımları (isteğe bağlı)**
 
-1. Ollama'yı [ollama.com](https://ollama.com) adresinden kurun.
-2. `araclar\OLLAMA_BASLAT.bat` ile Ollama'yı açın (bilgisayarı zorlamayacak ayarlarla başlatır).
-3. `araclar\MODELLERI_INDIR.bat` ile üç modeli indirin (yaklaşık 15 GB, bir kez).
-4. `INCELE.bat` ile programı açın; yapay zekâ adımları artık çalışır.
+1. Ana klasördeki **`YAPAY_ZEKA_MODELLERINI_KUR.bat`** dosyasına çift tıklayın (bir kez). Ollama kurulu değilse
+   kurmayı teklif eder ([Ollama](https://ollama.com): modelleri bu bilgisayarın içinde çalıştıran ücretsiz program),
+   kapalıysa açar, sonra eksik modelleri onay sorarak indirir (yaklaşık 15 GB).
+2. `INCELE.bat` ile programı açın; yapay zekâ adımları artık çalışır. Program kullanılırken Ollama açık olmalı;
+   kapalıysa ekranda yazar, açmak için `araclar\OLLAMA_BASLAT.bat` yeterli.
 
 Ollama olmadan da program açılır ve çalışır. Ollama kapalıysa ya da modeller eksikse ilgili adım atlanır ve ekranda
 sebebi yazar.
@@ -94,14 +95,15 @@ Sistemin başarısını ölçen kilitli test setleri ve sonuçları `testseti/` 
 | `testseti/` | Kilitli test setleri, ön kayıtlar, ölçüm sonuçları ve bunları üreten betikler |
 | `kaynaklar/` | Dış kaynaklar: kelime sıklık listesi, MEB öğretim programları (`programlar/`); kaynakları `BENIOKU.md`'de |
 | `belgeler/` | Proje tanımı |
-| `INCELE.bat` | Programı açar; ilk açılışta kurulumu da yapar. **Çift tıklanacak tek dosya** |
+| `INCELE.bat` | Programı açar; ilk açılışta kurulumu da yapar |
+| `YAPAY_ZEKA_MODELLERINI_KUR.bat` | İsteğe bağlı: Ollama'yı ve yapay zekâ modellerini kurar (bir kez) |
 | `araclar/` | Gerekirse kullanılan yardımcılar (aşağıda) |
 
 `araclar/` klasöründekiler:
 
 | Dosya | Ne zaman |
 |---|---|
-| `OLLAMA_BASLAT.bat`, `MODELLERI_INDIR.bat` | Yapay zekâ adımları istenirse (isteğe bağlı) |
+| `OLLAMA_BASLAT.bat` | Ollama kapalıysa açar (bilgisayarı zorlamayacak ayarlarla) |
 | `KURULUM.bat` | Kurulumu onarmak için; normalde INCELE.bat kendisi çalıştırır |
 | `DEMO.bat` | Aynı incelemenin konsol sürümü (çıktılar `veri/demo/<kitap>/`) |
 | `GECE_EGITIM.bat` | Yazım modeli deneyi (ürün kullanmaz; geliştirici için; `requirements-egitim.txt`) |
